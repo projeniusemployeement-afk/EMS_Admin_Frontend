@@ -1,0 +1,18 @@
+.admin-chart-card { min-width:0;padding:18px 20px 15px;border:1px solid #e8edf3;border-radius:10px;background:#fff; }
+.admin-chart-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:14px; }
+.admin-chart-heading h3 { margin:0;color:#2d3e56;font-size:13px; }
+.admin-chart-heading p { margin:5px 0 0;color:#8e9aaa;font-size:10px; }
+.admin-chart-unit { padding:5px 8px;border-radius:20px;color:#65758b;background:#f3f6fa;font-size:9px;white-space:nowrap; }
+.admin-chart-scroll { max-width:100%;overflow-x:auto;overscroll-behavior-x:contain; }
+.admin-analytics-svg { display:block;overflow:visible;font-family:inherit; }
+.admin-chart-gridline { stroke:#edf1f5;stroke-width:1; }
+.admin-chart-axis { stroke:#cbd3df;stroke-width:1; }
+.admin-chart-tick,.admin-chart-x-label { fill:#8491a3;font-size:9px; }
+.admin-chart-axis-title { fill:#78879b;font-size:9px;font-weight:650; }
+.admin-chart-bar--present { fill:#4ba979; }.admin-chart-bar--grace { fill:#e2b34d; }.admin-chart-bar--delayed { fill:#d97862; }
+.admin-chart-legend { display:flex;flex-wrap:wrap;gap:15px;margin-top:8px;color:#63738a;font-size:9px; }
+.admin-chart-legend span { display:inline-flex;align-items:center;gap:6px; }
+.admin-legend-swatch { width:9px;height:9px;border-radius:2px; }.admin-legend-swatch--present { background:#4ba979; }.admin-legend-swatch--grace { background:#e2b34d; }.admin-legend-swatch--delayed { background:#d97862; }
+.admin-chart-disclaimer { margin:10px 0 0;color:#929eac;font-size:9px;line-height:1.5; }
+.admin-chart-absence-note { color:#8996a7;font-style:italic; }
+.admin-chart-empty { min-height:220px; }

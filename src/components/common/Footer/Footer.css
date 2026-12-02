@@ -1,0 +1,2 @@
+.admin-footer { border-top: 1px solid #edf0f5; padding: 15px 42px; display: flex; justify-content: space-between; color: #9aa4b1; font-size: 10px; }
+@media (max-width: 650px) { .admin-footer { padding: 13px 18px; flex-direction: column; gap: 5px; } }

@@ -1,0 +1,74 @@
+import { isDateKey } from "./dateUtils.js";
+export function parseTime(value) {
+  if (typeof value !== "string") return null;
+  const match = value.trim().match(/^(1[0-2]|0?[1-9]):([0-5]\d)(?::([0-5]\d))?\s*(AM|PM)$/i);
+  if (match) return (Number(match[1]) % 12 + (match[4].toUpperCase() === "PM" ? 12 : 0)) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0);
+  const time24 = value.trim().match(/^([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?$/);
+  if (!time24) return null;
+  return Number(time24[1]) * 3600 + Number(time24[2]) * 60 + Number(time24[3] || 0);
+}
+export function attendanceStatus(checkIn) {
+  const seconds = parseTime(checkIn);
+  if (seconds === null) return "Unknown";
+  if (seconds < 10 * 3600 + 30 * 60) return "Present";
+  if (seconds <= 10 * 3600 + 35 * 60) return "Grace Time";
+  return "Delayed";
+}
+export function monthlyPenalty(delayedArrivals) {
+  return Math.floor(Math.max(0, Number(delayedArrivals) || 0) / 2) * 0.5;
+}
+export function penaltyForRecords(records) {
+  const monthlyCounts = new Map();
+  validateAttendanceRecords(records).forEach(record => {
+    if (record.status !== "Delayed") return;
+    const employeeMonth = `${record.employeeId}:${record.date.slice(0, 7)}`;
+    monthlyCounts.set(employeeMonth, (monthlyCounts.get(employeeMonth) ?? 0) + 1);
+  });
+  return [...monthlyCounts.values()].reduce((sum, count) => sum + monthlyPenalty(count), 0);
+}
+export function validateAttendanceRecords(records) {
+  if (!Array.isArray(records)) return [];
+  const unique = new Map();
+  records.forEach(record => {
+    if (!record || typeof record !== "object" || !isDateKey(record.date) || typeof record.employeeId !== "string" || !record.employeeId.trim() || (parseTime(record.checkIn) === null && !["Absent", "Leave"].includes(record.status))) return;
+    const key = `${record.employeeId}:${record.date}`;
+    const clean = {
+      ...record,
+      id: typeof record.id === "string" && record.id ? record.id : `attendance-${record.employeeId}-${record.date}`,
+      checkOut: typeof record.checkOut === "string" && (!record.checkOut.trim() || parseTime(record.checkOut) !== null) ? record.checkOut : "",
+      location: typeof record.location === "string" ? record.location : "",
+      locationAddress: typeof record.locationAddress === "string" ? record.locationAddress : "",
+      locationCoordinates: typeof record.locationCoordinates === "string" ? record.locationCoordinates : "",
+      status: record.status && ["Present", "Grace Time", "Delayed", "Absent", "Leave"].includes(record.status) ? record.status : attendanceStatus(record.checkIn)
+    };
+    const prior = unique.get(key);
+    if (!prior) unique.set(key, clean);else unique.set(key, {
+      ...clean,
+      ...prior,
+      checkOut: prior.checkOut || clean.checkOut,
+      location: prior.location || clean.location,
+      locationAddress: prior.locationAddress || clean.locationAddress,
+      locationCoordinates: prior.locationCoordinates || clean.locationCoordinates
+    });
+  });
+  return [...unique.values()];
+}
+export function summarizeAttendance(records) {
+  const valid = validateAttendanceRecords(records);
+  const present = valid.filter(record => record.status === "Present").length;
+  const delayed = valid.filter(record => record.status === "Delayed").length;
+  const grace = valid.filter(record => record.status === "Grace Time").length;
+  const absent = valid.filter(record => record.status === "Absent").length;
+  const leave = valid.filter(record => record.status === "Leave").length;
+  const total = valid.length;
+  return {
+    total,
+    present,
+    delayed,
+    grace,
+    absent,
+    leave,
+    percentage: total ? Math.round(present / total * 100) : 0,
+    penalty: penaltyForRecords(valid)
+  };
+}

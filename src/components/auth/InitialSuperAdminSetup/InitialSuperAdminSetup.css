@@ -1,0 +1,11 @@
+.admin-initial-setup-card { width:min(100%,480px);max-height:calc(100vh - 32px);overflow-y:auto; }
+.admin-initial-setup-card .admin-login-logo { width:82px;height:82px; }
+.admin-initial-setup-card .admin-login-form { gap:11px; }
+.admin-initial-setup-card .admin-initial-setup-back,.admin-initial-setup-card .admin-initial-setup-link { color:#315fea;font-size:12px;font-weight:650;text-decoration:none; }
+.admin-initial-setup-card .admin-initial-setup-back:hover,.admin-initial-setup-card .admin-initial-setup-link:hover { text-decoration:underline; }
+.admin-initial-setup-card .admin-setup-retry { border:0;padding:0;color:#315fea;background:transparent;font:inherit;text-decoration:underline;cursor:pointer; }
+.admin-initial-setup-card .admin-form-success { display:grid;gap:10px;padding:14px;border:1px solid #b9e3ca;border-radius:9px;color:#246b45;background:#f0faf4;font-size:13px;line-height:1.5; }
+.admin-initial-setup-card .admin-form-success .admin-button { width:max-content;margin-top:3px;text-decoration:none; }
+.admin-login-shell[data-theme="dark"] .admin-initial-setup-card .admin-initial-setup-back,.admin-login-shell[data-theme="dark"] .admin-initial-setup-card .admin-initial-setup-link,.admin-login-shell[data-theme="dark"] .admin-initial-setup-card .admin-setup-retry { color:#9bb8ff; }
+.admin-login-shell[data-theme="dark"] .admin-initial-setup-card .admin-form-success { border-color:#285742;color:#b5e4c8;background:#173527; }
+@media(max-height:720px){.admin-initial-setup-card{padding:24px;gap:10px}.admin-initial-setup-card .admin-login-logo{width:64px;height:64px}}

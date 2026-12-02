@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildAccountCreatePayload } from "../src/utils/accountPayload.js";
+import { validateAccount } from "../src/utils/validationUtils.js";
+import { readListPage } from "../src/utils/apiListUtils.js";
+import { attendanceStatus, parseTime, validateAttendanceRecords } from "../src/utils/attendanceUtils.js";
+
+test("Admin create payload omits server-owned identifiers and confirmation fields", () => {
+  const form = { name: "Test Admin", role: "admin", department: "Operations", designation: "Coordinator", status: "active", password: "ValidAccountPass2026!", id: "", internalId: "unsafe", loginId: "legacy", employeeId: "client-id", email: "client@example.com", permissions: { dashboard: true } };
+  const payload = buildAccountCreatePayload(form);
+  assert.deepEqual(Object.keys(payload).sort(), ["department", "designation", "name", "password", "permissions", "role", "status"].sort());
+  assert.equal("confirmPassword" in payload, false);
+  assert.equal("id" in payload, false);
+  assert.equal("internalId" in payload, false);
+});
+
+test("Admin account edit validation accepts a unique email and rejects malformed or duplicate emails", () => {
+  const edited = { id: "user-1", name: "ANITA", email: "anita@example.com", role: "staff", password: "", confirmPassword: "" };
+  assert.equal(validateAccount(edited, [{ id: "user-1", email: "old@example.com" }, { id: "user-2", email: "other@example.com" }], { editing: true }), "");
+  assert.match(validateAccount({ ...edited, email: "invalid" }, [], { editing: true }), /valid work email/);
+  assert.match(validateAccount(edited, [{ id: "user-2", email: "ANITA@example.com" }], { editing: true }), /already assigned/);
+});
+
+test("Admin account list client reads rows and pagination from the API response envelope", () => {
+  const superAdminRow = { role: "super_admin" };
+  const adminRow = { role: "admin" };
+  assert.deepEqual(readListPage({ data: [superAdminRow, adminRow], pagination: { pages: 3 } }), { items: [superAdminRow, adminRow], pages: 3 });
+  assert.deepEqual(readListPage([adminRow]), { items: [], pages: 1 });
+});
+
+test("attendance classification keeps backend time and policy boundaries", () => {
+  assert.equal(parseTime("09:15:32"), 9 * 3600 + 15 * 60 + 32);
+  assert.equal(attendanceStatus("10:29:59"), "Present");
+  assert.equal(attendanceStatus("10:30:00"), "Grace Time");
+  assert.equal(attendanceStatus("10:35:00"), "Grace Time");
+  assert.equal(attendanceStatus("10:35:01"), "Delayed");
+});
+
+test("attendance records preserve validated server times", () => {
+  const records = validateAttendanceRecords([{ id: "attendance-1", employeeId: "STAFF-1", date: "2026-10-27", checkIn: "09:15:32", checkOut: "18:04:10", status: "Present" }]);
+  assert.equal(records.length, 1);
+  assert.equal(records[0].checkOut, "18:04:10");
+  assert.equal(records[0].status, "Present");
+});

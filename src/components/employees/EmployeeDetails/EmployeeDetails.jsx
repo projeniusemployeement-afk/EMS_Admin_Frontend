@@ -1,0 +1,30 @@
+import { useState } from "react";
+import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
+import "./EmployeeDetails.css";
+
+export default function EmployeeDetails({ employee, onDownloadIdCard }) {
+  const [downloading, setDownloading] = useState(false);
+  const [message, setMessage] = useState("");
+  async function downloadCard() {
+    setDownloading(true);
+    setMessage("");
+    try {
+      await onDownloadIdCard?.(employee);
+      setMessage("Employee ID card downloaded.");
+    } catch (error) {
+      setMessage(error.message || "The ID card could not be generated.");
+    } finally {
+      setDownloading(false);
+    }
+  }
+  const fields = [["Employee ID", employee.id], ["Login ID", employee.loginId], ["Email", employee.email], ["Department", employee.department], ["Job title", employee.designation], ["Date of Joining", employee.joinedDate || "Not Provided"]];
+  return <div className="admin-employee-profile">
+    <div className="admin-employee-profile-head">
+      <span>{employee.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>
+      <div><h3>{employee.name}</h3><StatusBadge>{employee.status}</StatusBadge></div>
+    </div>
+    <dl>{fields.map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value || "Not Provided"}</dd></div>)}</dl>
+    <div className="admin-form-actions"><button type="button" className="admin-button admin-button--primary" onClick={downloadCard} disabled={downloading}>{downloading ? "Preparing ID card…" : "Download ID Card"}</button></div>
+    {message && <p className={message === "Employee ID card downloaded." ? "admin-form-success" : "admin-form-error"} role="status">{message}</p>}
+  </div>;
+}

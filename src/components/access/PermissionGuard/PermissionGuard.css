@@ -1,0 +1,5 @@
+.admin-denied { min-height:60vh;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center; }
+.admin-denied>span { color:#d7e2f5;font-size:62px;font-weight:800;letter-spacing:-.06em; }
+.admin-denied .admin-page-header { margin:0 0 18px;align-items:center; }
+.admin-denied .admin-page-header p { max-width:430px; }
+.admin-storage-warning { position:fixed;left:50%;bottom:18px;z-index:40;transform:translateX(-50%);max-width:calc(100vw - 32px);padding:10px 14px;border:1px solid #f0dfb2;border-radius:7px;color:#8b6926;background:#fff9e9;font-size:10px; }

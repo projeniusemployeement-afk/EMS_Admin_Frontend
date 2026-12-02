@@ -1,0 +1,10 @@
+.admin-attendance-photo-meta { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.admin-attendance-photo-meta > div { display: grid; align-content: start; gap: 5px; min-width: 0; }
+.admin-attendance-photo-meta span { color: var(--admin-muted, #526176); font-size: 11px; }
+.admin-attendance-photo-meta b { overflow-wrap: anywhere; color: var(--admin-text, #17243a); font-size: 13px; }
+.admin-attendance-photo-viewer { display: grid; place-items: center; min-height: 220px; max-height: 64vh; overflow: auto; padding: 14px; border: 1px solid var(--admin-border, #dce3ed); border-radius: 10px; background: var(--admin-page, #f4f7fb); color: var(--admin-text, #17243a); }
+.admin-attendance-photo-viewer img { display: block; max-width: 100%; max-height: 60vh; object-fit: contain; border-radius: 6px; }
+.admin-attendance-photo-viewer p { margin: 0; color: var(--admin-muted, #526176); text-align: center; }
+.admin-attendance-photo-viewer .admin-attendance-photo-error { color: #a3382e; }
+.admin-app-shell[data-theme="dark"] .admin-attendance-photo-viewer .admin-attendance-photo-error { color: #ffaaa1; }
+@media (max-width: 700px) { .admin-attendance-photo-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

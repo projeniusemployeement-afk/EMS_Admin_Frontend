@@ -1,0 +1,4 @@
+.admin-empty-state { padding: 44px 20px; text-align: center; color: #8996a8; }
+.admin-empty-state > span { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #5678bb; background: #edf3ff; font-size: 22px; }
+.admin-empty-state h3 { margin: 12px 0 5px; color: #3d4d63; font-size: 14px; }
+.admin-empty-state p { margin: 0; font-size: 11px; }

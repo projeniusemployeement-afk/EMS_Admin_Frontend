@@ -1,0 +1,41 @@
+.admin-permission-list { display:grid;gap:0; }
+.admin-permission-list label,.admin-settings-list label { min-height:53px;display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:1px solid #eff1f5; }
+.admin-permission-list label:last-child,.admin-settings-list label:last-child { border-bottom:0; }
+.admin-permission-list b,.admin-permission-list small,.admin-settings-list b,.admin-settings-list small { display:block; }
+.admin-permission-list b,.admin-settings-list b { color:#43546c;font-size:11px; }
+.admin-permission-list small,.admin-settings-list small { margin-top:4px;color:#9aa5b2;font-size:9px; }
+.admin-permission-list input,.admin-settings-list input[type=checkbox] { accent-color:#3268d2; }
+.admin-permission-intro { margin:0 0 12px;color:#7e8b9c;font-size:11px;line-height:1.6; }
+.admin-settings-stack { display:grid;gap:15px; }
+.admin-settings-list { padding:4px 20px; }
+.admin-settings-list label>input[type=time] { padding:8px;border:1px solid #e0e6ee;border-radius:6px;color:#40516a;background:#fff;font-size:11px; }
+.admin-work-report-window-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:0 20px 16px; }
+.admin-work-report-window { min-width:0;padding:16px;border:1px solid #dce3ed;border-radius:10px;background:#fbfcfe; }
+.admin-work-report-window h3 { margin:0 0 12px;color:#243247;font-size:14px; }
+.admin-work-report-enabled { display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e7ebf1; }
+.admin-work-report-enabled b,.admin-work-report-enabled small { display:block; }
+.admin-work-report-enabled b { color:#43546c;font-size:11px; }
+.admin-work-report-enabled small,.admin-work-report-window>p { margin:4px 0 0;color:#66758a;font-size:11px; }
+.admin-work-report-enabled input { accent-color:#3268d2; }
+.admin-work-report-time-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px; }
+.admin-work-report-time-fields .admin-field { display:grid;gap:6px;color:#526176;font-size:11px; }
+.admin-work-report-time-fields input { box-sizing:border-box;width:100%;min-height:38px;padding:8px;border:1px solid #d5deea;border-radius:7px;background:#fff;color:#17243a; }
+.admin-work-report-time-fields input:disabled { opacity:.55; }
+.admin-work-report-save { display:flex;justify-content:flex-end;padding:0 20px 20px; }
+.admin-app-shell[data-theme="dark"] .admin-work-report-window { border-color:#35465f;background:#172337; }
+.admin-app-shell[data-theme="dark"] .admin-work-report-window h3,.admin-app-shell[data-theme="dark"] .admin-work-report-enabled b { color:#e4ebf5; }
+.admin-app-shell[data-theme="dark"] .admin-work-report-enabled small,.admin-app-shell[data-theme="dark"] .admin-work-report-window>p,.admin-app-shell[data-theme="dark"] .admin-work-report-time-fields .admin-field { color:#b9c7d9; }
+.admin-app-shell[data-theme="dark"] .admin-work-report-enabled { border-color:#35465f; }
+.admin-app-shell[data-theme="dark"] .admin-work-report-time-fields input { border-color:#35465f;background:#111c2c;color:#dbe5f2; }
+@media(max-width:700px) { .admin-work-report-window-grid { grid-template-columns:1fr;padding-inline:14px; } .admin-work-report-save { padding-inline:14px; } }
+.admin-settings-copy { color:#7f8c9d;font-size:11px;line-height:1.7; }
+.admin-permission-actions { display:flex;gap:7px;margin:0 0 12px; }
+.admin-permission-summary { display:grid;gap:5px;margin-top:15px;padding:11px 12px;border-radius:7px;background:#f8faff; }
+.admin-permission-summary b { color:#41536d;font-size:10px; }
+.admin-permission-summary small { color:#8693a5;font-size:9px;line-height:1.5; }
+.admin-access-feedback { margin:0 0 15px;line-height:1.6; }
+.admin-settings-account { display:flex;justify-content:space-between;align-items:center;gap:10px; }
+.admin-settings-account b,.admin-settings-account small { display:block; }
+.admin-settings-account b { color:#394b63;font-size:12px; }.admin-settings-account small { margin-top:4px;color:#8f9baa;font-size:9px; }
+.admin-settings-page-list { display:flex;flex-wrap:wrap;gap:7px;margin-top:17px; }
+.admin-settings-page-list span { padding:6px 9px;border:1px solid #e7ebf1;border-radius:20px;color:#738197;background:#fafbfd;font-size:9px; }

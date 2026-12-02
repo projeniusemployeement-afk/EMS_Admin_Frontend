@@ -1,0 +1,35 @@
+﻿.admin-home-actions { margin-top: 18px; }
+.admin-home-action-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 16px; }
+.admin-home-action { min-width: 0; min-height: 88px; display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid #edf0f5; border-radius: 8px; color: #3b4d66; text-decoration: none; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
+.admin-home-action:hover { transform: translateY(-1px); border-color: #cddcf5; background: #f9fbff; }
+.admin-home-action-icon { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 8px; color: #4775d4; background: #eef4ff; font-size: 12px; font-weight: 750; }
+.admin-home-action > span:nth-child(2) { min-width: 0; flex: 1; }
+.admin-home-action b, .admin-home-action small { display: block; }
+.admin-home-action b { color: #344760; font-size: 10px; }
+.admin-home-action small { margin-top: 5px; color: #929eae; font-size: 9px; line-height: 1.45; }
+.admin-home-action-arrow { color: #7b9be0; font-size: 12px; }
+.admin-home-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.admin-home-shortcuts-panel { grid-template-columns: minmax(0, 1fr); }
+.admin-home-list { padding: 3px 18px; }
+.admin-home-list-row, .admin-home-event { min-height: 55px; display: flex; align-items: center; gap: 11px; border-bottom: 1px solid #f0f2f6; }
+.admin-home-list-row:last-child, .admin-home-event:last-child { border-bottom: 0; }
+.admin-home-list-row { color: #52647c; text-decoration: none; }
+.admin-home-list-row:hover b { color: #3268d2; }
+.admin-home-list-row b { flex: 1; font-size: 10px; }
+.admin-home-pending-dot { width: 7px; height: 7px; border-radius: 50%; background: #e5b446; }
+.admin-home-count, .admin-home-total { min-width: 25px; height: 25px; display: grid; place-items: center; border-radius: 14px; color: #426ec6; background: #eff4ff; font-size: 10px; font-weight: 750; }
+.admin-home-total { padding: 0 8px; }
+.admin-home-event time { width: 42px; flex: 0 0 42px; color: #426ec6; font-size: 10px; font-weight: 750; }
+.admin-home-event > span:first-of-type > span:first-child { min-width: 0; flex: 1; }
+.admin-home-event b, .admin-home-event small { display: block; }
+.admin-home-event b { overflow: hidden; color: #4d5d73; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-home-event small { margin-top: 4px; color: #9aa5b3; font-size: 9px; }
+.admin-home-empty { margin: 0; padding: 16px 0; color: #97a2b0; font-size: 10px; line-height: 1.5; }
+.admin-home-shortcuts { display: grid; padding: 5px 18px; }
+.admin-home-shortcuts a { min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid #f0f2f6; color: #52647c; text-decoration: none; font-size: 10px; font-weight: 650; }
+.admin-home-shortcuts a:last-child { border-bottom: 0; }
+.admin-home-shortcuts a:hover { color: #3268d2; }
+.admin-home-shortcuts span { color: #7b9be0; }
+@media (max-width: 1120px) { .admin-home-action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 800px) { .admin-home-panels { grid-template-columns: 1fr; } }
+@media (max-width: 540px) { .admin-home-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 12px; } .admin-home-action { min-height: 82px; padding: 10px; gap: 8px; } .admin-home-action-arrow { display: none; } }

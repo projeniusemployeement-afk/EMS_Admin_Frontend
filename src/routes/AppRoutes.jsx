@@ -1,0 +1,228 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Layout from "../components/common/Layout/Layout.jsx";
+import { routeConfig, AccessDenied } from "./routeConfig.js";
+import { canAccessPage } from "../utils/permissionUtils.js";
+import { readStoredValue, writeStoredValue } from "../services/browserStorage.js";
+import { adminApi, getAll, getCurrentAdmin, getInitialSetupStatus, loginAdmin, logoutAdmin, registerInitialSuperAdmin } from "../services/api.js";
+import LoginPage from "../page/LoginPage.jsx";
+import InitialSetupPage from "../page/InitialSetupPage.jsx";
+
+const normalizeUser = user => user ? ({ ...user, id: user._id || user.id, employeeId: user.employeeId?.toUpperCase(), role: user.role, status: user.status, portal: user.role === "staff" ? "staff-portal" : "admin-portal" }) : null;
+const normalizeEmployee = item => ({ ...item, id: item.employeeId?.toUpperCase() || item.id, employeeId: item.employeeId?.toUpperCase() || item.employeeId, status: item.status === "On leave" ? "On leave" : item.status });
+function normalizeAttendanceLocation(location) {
+  if (typeof location === "string") {
+    const coordinates = location.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
+    return coordinates ? { address: "", coordinates: `${coordinates[1]}, ${coordinates[2]}` } : { address: location.trim(), coordinates: "" };
+  }
+  if (!location || typeof location !== "object") return { address: "", coordinates: "" };
+  const latitude = location.latitude;
+  const longitude = location.longitude;
+  const hasCoordinates = typeof latitude === "number" && Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 && typeof longitude === "number" && Number.isFinite(longitude) && longitude >= -180 && longitude <= 180;
+  return {
+    address: typeof location.address === "string" ? location.address.trim() : "",
+    coordinates: hasCoordinates ? `${String(location.latitude)}, ${String(location.longitude)}` : ""
+  };
+}
+const normalizeAttendance = item => {
+  const location = normalizeAttendanceLocation(item.location);
+  return { ...item, employeeId: item.employeeId?.toUpperCase(), checkIn: item.checkIn || item.checkin, checkOut: item.checkOut || item.checkout, rawLocation: item.location, location: location.address || location.coordinates, locationAddress: location.address, locationCoordinates: location.coordinates };
+};
+const normalizeLeave = item => ({ ...item, employeeId: item.employeeId?.toUpperCase() });
+const normalizeEvent = item => ({ ...item, id: item._id || item.id, status: ({ draft: "Draft", scheduled: "Scheduled", published: "Published" })[String(item.status).toLowerCase()] || "Draft" });
+const normalizeSettings = value => ({ weekStartsMonday: value?.weekStartsMonday ?? true, emailNotifications: value?.emailNotifications ?? true, leaveReviewReminders: value?.leaveReviewReminders ?? true, defaultAttendanceTime: value?.defaultAttendanceTime || "09:00", absenceCutoffTime: value?.absenceCutoffTime || "", morningUpdateEnabled: value?.morningUpdateEnabled ?? false, morningUpdateStartTime: value?.morningUpdateStartTime || "", morningUpdateEndTime: value?.morningUpdateEndTime || "", eveningUpdateEnabled: value?.eveningUpdateEnabled ?? false, eveningUpdateStartTime: value?.eveningUpdateStartTime || "", eveningUpdateEndTime: value?.eveningUpdateEndTime || "" });
+const ADMIN_THEME_KEY = "theme-v2";
+
+function landingPathFor(user) {
+  return routeConfig.find(route => canAccessPage(user, route.permission.slice(1)))?.path || "/access-denied";
+}
+
+export default function AppRoutes() {
+  const [account, setAccount] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [employees, setEmployees] = useState([]);
+  const [attendance, setAttendance] = useState([]);
+  const [attendanceLoading, setAttendanceLoading] = useState(false);
+  const [leaves, setLeaves] = useState([]);
+  const [events, setEvents] = useState([]);
+  const [calendarLoading, setCalendarLoading] = useState(false);
+  const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
+  const [settings, setSettings] = useState({ weekStartsMonday: true, emailNotifications: true, leaveReviewReminders: true, defaultAttendanceTime: "09:00", absenceCutoffTime: "", morningUpdateEnabled: false, morningUpdateStartTime: "", morningUpdateEndTime: "", eveningUpdateEnabled: false, eveningUpdateStartTime: "", eveningUpdateEndTime: "" });
+  const [theme, setTheme] = useState(() => readStoredValue(ADMIN_THEME_KEY, "light", value => value === "light" || value === "dark" ? value : null));
+  const [selectedEmployee, setSelectedEmployee] = useState(null);
+  const [notice, setNotice] = useState("");
+  const [path, setPath] = useState(() => window.location.pathname === "/" ? "/home" : window.location.pathname);
+  const [dataError, setDataError] = useState("");
+  const [setupRequired, setSetupRequired] = useState(false);
+  const [setupStatusLoading, setSetupStatusLoading] = useState(true);
+  const [setupStatusError, setSetupStatusError] = useState("");
+  const navigate = useCallback(next => { const target = new URL(next, window.location.href); window.history.pushState({}, "", `${target.pathname}${target.search}${target.hash}`); setPath(target.pathname); window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
+  const refreshData = useCallback(async user => {
+    const routes = routeConfig.filter(route => canAccessPage(user, route.permission.slice(1)));
+    const tasks = [];
+    const keys = [];
+    const add = (key, promise) => { keys.push(key); tasks.push(promise); };
+    if (routes.some(route => route.permission === "/employees")) add("employees", getAll("/users/employees"));
+    if (routes.some(route => route.permission === "/attendance")) add("attendance", getAll("/attendance/organization"));
+    if (routes.some(route => route.permission === "/reports")) add("report", adminApi.request("/reports/attendance?from=2000-01-01&to=2099-12-31"));
+    if (routes.some(route => route.permission === "/dashboard")) add("dashboard", adminApi.request("/dashboard/overview"));
+    if (routes.some(route => route.permission === "/leave")) add("leaves", getAll("/leaves"));
+    if (routes.some(route => route.permission === "/calendar")) add("events", getAll("/calendar"));
+    if (routes.some(route => route.permission === "/settings")) add("settings", adminApi.request("/settings"));
+    const results = await Promise.all(tasks);
+    const values = Object.fromEntries(keys.map((key, index) => [key, results[index]]));
+    if (values.employees) setEmployees(values.employees.map(normalizeEmployee));
+    if (values.attendance) {
+      const normalized = values.attendance.map(normalizeAttendance);
+      setAttendance(normalized);
+      if (!values.employees) setEmployees(current => current.length ? current : [...new Map(normalized.map(item => [item.employeeId, { id: item.employeeId, employeeId: item.employeeId, name: item.employeeName || item.employeeId, department: item.department || "", status: "Active" }])).values()]);
+    }
+    if (values.report?.records) setAttendance(values.report.records.map(normalizeAttendance));
+    if (values.report?.employees && !values.employees) setEmployees(values.report.employees.map(normalizeEmployee));
+    if (values.dashboard) setDashboardOverview(values.dashboard);
+    if (values.leaves) setLeaves(values.leaves.map(normalizeLeave));
+    if (values.events) setEvents(values.events.map(normalizeEvent));
+    if (values.settings) setSettings(normalizeSettings(values.settings));
+  }, []);
+  useEffect(() => {
+    if (!account || !["/calendar", "/home", "/dashboard", "/attendance", "/reports"].includes(path)) return undefined;
+    let active = true;
+    let loadingLatest = false;
+    const load = async () => {
+      if (loadingLatest) return;
+      loadingLatest = true;
+      const wantsCalendar = ["/calendar", "/home", "/dashboard"].includes(path) && canAccessPage(account, "calendar");
+      const wantsAttendance = path === "/attendance" && canAccessPage(account, "attendance");
+      const wantsReport = path === "/reports" && canAccessPage(account, "reports");
+      if (path === "/calendar") setCalendarLoading(true);
+      if (wantsAttendance || wantsReport) setAttendanceLoading(true);
+      try {
+        const [latestEvents, overview, attendanceRecords, report, employeeRecords] = await Promise.all([
+          wantsCalendar ? getAll("/calendar") : Promise.resolve(null),
+          path === "/dashboard" ? adminApi.request(`/dashboard/overview${window.location.search}`) : Promise.resolve(null),
+          wantsAttendance ? getAll("/attendance/organization") : Promise.resolve(null),
+          wantsReport ? adminApi.request("/reports/attendance?from=2000-01-01&to=2099-12-31") : Promise.resolve(null),
+          (wantsAttendance || wantsReport) && canAccessPage(account, "employees") ? getAll("/users/employees") : Promise.resolve(null)
+        ]);
+        if (!active) return;
+        if (latestEvents) setEvents(latestEvents.map(normalizeEvent));
+        if (overview) setDashboardOverview(overview);
+        if (attendanceRecords) setAttendance(attendanceRecords.map(normalizeAttendance));
+        if (report?.records) setAttendance(report.records.map(normalizeAttendance));
+        if (report?.employees) setEmployees(report.employees.map(normalizeEmployee));
+        if (employeeRecords) setEmployees(employeeRecords.map(normalizeEmployee));
+        setDataError("");
+      } catch (error) { if (active) setDataError(error.message || "Shared portal data could not be loaded."); }
+      finally {
+        loadingLatest = false;
+        if (active) { setCalendarLoading(false); setAttendanceLoading(false); }
+      }
+    };
+    load();
+    const timer = ["/calendar", "/attendance", "/reports", "/dashboard"].includes(path) ? window.setInterval(load, 60000) : null;
+    window.addEventListener("focus", load);
+    return () => { active = false; if (timer) window.clearInterval(timer); window.removeEventListener("focus", load); };
+  }, [path, account]);
+  const establishSession = useCallback(async user => {
+    const safeUser = normalizeUser(user);
+    if (!safeUser || !["admin", "super_admin"].includes(safeUser.role) || safeUser.status !== "active") throw new Error("This account cannot access the Admin Portal.");
+    setAccount(safeUser);
+    await refreshData(safeUser);
+    setDataError("");
+    navigate(landingPathFor(safeUser));
+  }, [navigate, refreshData]);
+  useEffect(() => {
+    let active = true;
+    getCurrentAdmin().then(user => user && establishSession(user)).catch(error => { if (error.status !== 401) setDataError(error.message); }).finally(() => active && setLoading(false));
+    const expire = () => { setAccount(null); if (window.location.pathname !== "/initial-setup") setPath("/login"); setDataError("Your session expired. Sign in again."); };
+    const pop = () => setPath(window.location.pathname === "/" ? "/home" : window.location.pathname);
+    const click = event => { const link = event.target.closest?.("a[data-admin-link]"); if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return; event.preventDefault(); navigate(link.href); };
+    window.addEventListener("admin-session-expired", expire); window.addEventListener("popstate", pop); document.addEventListener("click", click);
+    return () => { active = false; window.removeEventListener("admin-session-expired", expire); window.removeEventListener("popstate", pop); document.removeEventListener("click", click); };
+  }, [establishSession, navigate]);
+  useEffect(() => { writeStoredValue(ADMIN_THEME_KEY, theme); }, [theme]);
+  useEffect(() => { if (!notice) return undefined; const timer = window.setTimeout(() => setNotice(""), 3400); return () => window.clearTimeout(timer); }, [notice]);
+  const canRouteAccess = route => canAccessPage(account, route.permission.slice(1));
+  const visibleRoutes = useMemo(() => routeConfig.filter(route => canAccessPage(account, route.permission.slice(1))), [account]);
+  const route = routeConfig.find(item => item.path === path);
+  const pendingLeaveCount = leaves.filter(item => item.status === "Pending").length;
+  const refreshUnreadNotifications = useCallback(async () => {
+    if (!account || !canAccessPage(account, "notifications")) { setUnreadNotificationCount(0); return 0; }
+    try {
+      const result = await adminApi.request("/notifications/unread-count");
+      setUnreadNotificationCount(Number(result?.count) || 0);
+      return Number(result?.count) || 0;
+    } catch { return unreadNotificationCount; }
+  }, [account, unreadNotificationCount]);
+  useEffect(() => {
+    refreshUnreadNotifications();
+    if (!account || !canAccessPage(account, "notifications")) return undefined;
+    const timer = window.setInterval(refreshUnreadNotifications, 20000);
+    return () => window.clearInterval(timer);
+  }, [account, refreshUnreadNotifications]);
+  const fail = error => { setDataError(error.message || "The request could not be completed."); return false; };
+  async function mutate(pathname, method, body) { try { const result = await adminApi.request(pathname, { method, body }); setDataError(""); return result; } catch (error) { fail(error); throw error; } }
+  async function updateEmployee(item) { try { const saved = await mutate(`/users/employees/${encodeURIComponent(item._id || employees.find(employee => employee.id === item.id)?._id)}`, "PATCH", { ...item, employeeId: item.employeeId || item.id }); setEmployees(current => current.map(employee => employee.id === item.id ? normalizeEmployee(saved) : employee)); setSelectedEmployee(null); setNotice("Employee details updated."); return true; } catch { return false; } }
+  async function reviewLeave(id, status) { try { const saved = await mutate(`/leaves/${id}/review`, "PATCH", { status }); setLeaves(current => current.map(item => item.id === id ? normalizeLeave(saved) : item)); setNotice(`Leave request ${status.toLowerCase()}.`); return true; } catch { return false; } }
+  async function saveEvent(item) { try { const method = item.id ? "PATCH" : "POST"; const saved = await mutate(item.id ? `/calendar/${item.id}` : "/calendar", method, item); setEvents(current => [normalizeEvent(saved), ...current.filter(value => value.id !== item.id)]); setNotice(item.status === "Published" ? "Calendar event published." : "Calendar event saved as a draft."); return true; } catch { return false; } }
+  async function deleteEvent(id) { try { await mutate(`/calendar/${id}`, "DELETE"); setEvents(current => current.filter(item => item.id !== id)); return true; } catch { return false; } }
+  async function setEventStatus(id, status) { const item = events.find(event => event.id === id); return item ? saveEvent({ ...item, status }) : false; }
+  async function updateAccount(id, changes) { try {
+    if (id === account?.id) { const result = await mutate("/users/me", "PATCH", changes); const next = normalizeUser(result.user); setAccount(next); return next; }
+    const profile = Object.fromEntries(["name", "email", "department", "designation", "joinedDate"].filter(key => key in changes).map(key => [key, changes[key]]));
+    let result = accounts.find(user => user.id === id);
+    if (Object.keys(profile).length) result = await mutate(`/users/accounts/${id}`, "PATCH", profile);
+    if ("permissions" in changes) result = await mutate(`/users/accounts/${id}/permissions`, "PATCH", { permissions: changes.permissions });
+    if ("status" in changes) result = await mutate(`/users/accounts/${id}/status`, "PATCH", { status: changes.status });
+    setAccounts(current => current.map(user => user.id === id ? normalizeUser(result) : user));
+    if (result?.role === "staff" && (Object.keys(profile).length || "status" in changes)) {
+      try {
+        const [freshAccounts] = await Promise.all([getAll("/users/accounts"), refreshData(account)]);
+        setAccounts(freshAccounts.map(normalizeUser));
+      } catch { setDataError("Account changes were saved, but some portal views could not refresh. Reopen the page or retry the connection."); }
+    }
+    return result;
+  } catch { return false; } }
+  const [accounts, setAccounts] = useState([]);
+  const [dashboardOverview, setDashboardOverview] = useState(null);
+  const [profilePhotoUrl, setProfilePhotoUrl] = useState(null);
+  useEffect(() => {
+    let active = true; let objectUrl = null;
+    if (!account) { setProfilePhotoUrl(null); return undefined; }
+    adminApi.request("/users/me/photo", { responseType: "blob" }).then(blob => {
+      if (!active || !blob) return;
+      objectUrl = URL.createObjectURL(blob); setProfilePhotoUrl(objectUrl);
+    }).catch(() => { if (active) setProfilePhotoUrl(null); });
+    return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
+  }, [account?.id]);
+  useEffect(() => { if (account?.role === "super_admin" || (account?.role === "admin" && account.permissions?.["user-access"] === true)) getAll("/users/accounts").then(items => setAccounts(items.map(normalizeUser))).catch(fail); else setAccounts([]); }, [account]);
+  async function createAccount(item) { try { const saved = normalizeUser(await mutate("/users/accounts", "POST", item)); setAccounts(current => [saved, ...current]); if (saved.role === "staff" && canAccessPage(account, "employees")) setEmployees((await getAll("/users/employees")).map(normalizeEmployee)); await refreshUnreadNotifications(); return saved; } catch { return false; } }
+  async function resetAccountPassword(id, details) { try { await mutate(`/users/accounts/${encodeURIComponent(id)}/password`, "PUT", details); return true; } catch { return false; } }
+  async function logout() { try { await logoutAdmin(); } catch (error) { fail(error); } finally { setAccount(null); navigate("/login"); } }
+  const uiAccount = account;
+  const props = { account: uiAccount, profilePhotoUrl, onProfilePhotoChange: next => { setProfilePhotoUrl(previous => { if (previous) URL.revokeObjectURL(previous); return next; }); }, accounts, employees, attendance, attendanceLoading, leaves, events, calendarLoading, settings, dashboardOverview, loadDashboardMonth: async month => { navigate(`/dashboard?month=${encodeURIComponent(month)}`); try { const result = await adminApi.request(`/dashboard/overview?month=${encodeURIComponent(month)}`); setDashboardOverview(result); setDataError(""); return result; } catch (error) { setDataError(error.message || "Dashboard data could not be loaded."); throw error; } }, notice, setNotice, setEmployees, setAttendance, setLeaves, saveEvent, deleteEvent, setEventStatus, updateEmployee, reviewLeave, updateAccount, createAccount, resetAccountPassword, onLogout: logout, selectedEmployee, setSelectedEmployee, navigate, unreadNotificationCount, refreshUnreadNotifications, loadWorkReports: query => { const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== "" && value !== undefined)); return adminApi.request(`/work-reports/admin?${params}`, { includeMeta: true }); }, sendWorkSuggestion: (staffUserId, workDate, message) => adminApi.request(`/work-reports/admin/${encodeURIComponent(staffUserId)}/${encodeURIComponent(workDate)}/suggestions`, { method: "POST", body: { message } }), setSettings: async value => { const next = { ...(typeof value === "function" ? value(settings) : value) }; if (next.absenceCutoffTime === "") delete next.absenceCutoffTime; try { const saved = await mutate("/settings", "PATCH", next); setSettings(normalizeSettings(saved)); return true; } catch { return false; } }, isSuperAdmin: account?.role === "super_admin" };
+  const toggleTheme = () => setTheme(current => current === "dark" ? "light" : "dark");
+  const refreshSetupStatus = useCallback(async () => {
+    setSetupStatusLoading(true);
+    setSetupStatusError("");
+    try { setSetupRequired(Boolean((await getInitialSetupStatus())?.setupRequired)); }
+    catch (error) { setSetupStatusError(error.message || "Could not check first-time setup status."); }
+    finally { setSetupStatusLoading(false); }
+  }, []);
+  useEffect(() => { refreshSetupStatus(); }, [refreshSetupStatus]);
+  async function registerFirstAdmin(details) {
+    try {
+      const result = await registerInitialSuperAdmin(details);
+      setSetupRequired(false);
+      setSetupStatusError("");
+      await establishSession(result.user);
+    } catch (error) {
+      if (error.code === "SETUP_CLOSED") await refreshSetupStatus();
+      throw error;
+    }
+  }
+  if (path === "/initial-setup" && !account) return <InitialSetupPage theme={theme} onToggleTheme={toggleTheme} setupRequired={setupRequired} loading={setupStatusLoading} error={setupStatusError} onRetry={refreshSetupStatus} onRegister={registerFirstAdmin} />;
+  if (path === "/login" || !account) return <><LoginPage onLogin={async (id, password) => establishSession(await loginAdmin(id, password))} theme={theme} onToggleTheme={toggleTheme} loading={loading} setupRequired={setupRequired} setupStatusLoading={setupStatusLoading} setupStatusError={setupStatusError} onRetrySetupStatus={refreshSetupStatus} />{dataError && <p className="admin-notice" role="alert">{dataError}</p>}</>;
+  if (route && !canRouteAccess(route)) return <Layout routes={visibleRoutes} path={path} account={account} profilePhotoUrl={profilePhotoUrl} onLogout={logout} pendingLeaveCount={pendingLeaveCount} unreadNotificationCount={unreadNotificationCount} refreshUnreadNotifications={refreshUnreadNotifications} theme={theme} onToggleTheme={toggleTheme}><AccessDenied account={account} /></Layout>;
+  const Page = route ? route.page : AccessDenied;
+  return <Layout routes={visibleRoutes} path={path} account={account} profilePhotoUrl={profilePhotoUrl} onLogout={logout} pendingLeaveCount={pendingLeaveCount} unreadNotificationCount={unreadNotificationCount} refreshUnreadNotifications={refreshUnreadNotifications} theme={theme} onToggleTheme={toggleTheme}>{dataError && <div className="admin-alert" role="alert">{dataError}</div>}<Page {...props} />{notice && <div className="admin-notice" role="status">{notice}</div>}</Layout>;
+}

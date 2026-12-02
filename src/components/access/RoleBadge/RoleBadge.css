@@ -1,0 +1,2 @@
+.admin-role-badge { display:inline-flex;padding:5px 9px;border-radius:20px;color:#62738a;background:#eff2f6;font-size:9px;font-weight:750;text-transform:capitalize; }
+.admin-role-badge--super_admin { color:#7656a8;background:#f1ebfa; }.admin-role-badge--admin { color:#3d69bd;background:#eaf1ff; }.admin-role-badge--staff { color:#478262;background:#eaf7ef; }

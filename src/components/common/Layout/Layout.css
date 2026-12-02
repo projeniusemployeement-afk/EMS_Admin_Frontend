@@ -1,0 +1,232 @@
+﻿.admin-app-shell, .admin-login-shell { --admin-text: #17243a; --admin-muted: #526176; --admin-subtle: #63738a; --admin-border: #dce3ed; --admin-input-border: #aab6c6; --admin-surface: #fff; --admin-page: #f4f7fb; width: 100%; min-height: 100vh; color: var(--admin-text); background: var(--admin-page); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; -webkit-font-smoothing: antialiased; }
+.admin-app-shell *, .admin-login-shell * { box-sizing: border-box; }
+.admin-app-shell button, .admin-app-shell input, .admin-app-shell select, .admin-app-shell textarea, .admin-login-shell button, .admin-login-shell input, .admin-login-shell select, .admin-login-shell textarea { font: inherit; }
+.admin-app-shell button, .admin-login-shell button { cursor: pointer; }
+.admin-app-shell a, .admin-login-shell a { color: inherit; }
+.admin-app-shell :focus-visible, .admin-login-shell :focus-visible { outline: 3px solid #75a0f3; outline-offset: 2px; }
+.admin-shell-body { display: flex; align-items: stretch; min-height: calc(100vh - 72px); }
+.admin-app-shell { height: 100vh; overflow: hidden; }
+.admin-shell-body { height: calc(100vh - 72px); min-height: 0; overflow: hidden; }
+.admin-sidebar { flex-shrink: 0; }
+.admin-topbar { width: 100%; }
+.admin-main { min-width: 0; flex: 1; display: flex; flex-direction: column; background: #fbfcfe; }
+.admin-main { height: 100%; overflow-y: auto; }
+.admin-main-inner { width: min(100%, 1440px); padding: 35px 42px 48px; margin: 0 auto; flex: 1; }
+@media (max-width: 750px) { .admin-main-inner { padding: 25px 18px 36px; } }
+
+.admin-button { min-height: 36px; display: inline-flex; justify-content: center; align-items: center; gap: 7px; border: 1px solid transparent; border-radius: 7px; padding: 0 13px; font-size: 11px; font-weight: 700; transition: .15s ease; }
+.admin-button--primary { color: #fff !important; background: #3268d2; box-shadow: 0 2px 4px #285fc41c; }
+.admin-button--primary:hover { background: #2858ba; }
+.admin-button--secondary { color: #64748a !important; border-color: #e0e6ee; background: #fff; }
+.admin-button--secondary:hover { background: #f6f8fb; }
+.admin-button--danger { color: #fff !important; background: #c85c4d; }
+.admin-button--text { color: #4775d4 !important; padding: 0 5px; background: transparent; border: 0; }
+.admin-button:disabled { opacity: .5; cursor: not-allowed; }
+.admin-card { border: 1px solid #e8edf3; border-radius: 10px; background: #fff; box-shadow: 0 3px 14px #243b5a05; }
+.admin-card-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 17px 19px; border-bottom: 1px solid #edf0f5; }
+.admin-card-header h2, .admin-card-header h3 { margin: 0; color: #2a3b52; font-size: 13px; }
+.admin-card-header p { margin: 4px 0 0; color: #94a0af; font-size: 10px; }
+.admin-card-body { padding: 19px; }
+.admin-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.admin-toolbar select, .admin-select { min-height: 38px; padding: 0 11px; border: 1px solid #e2e7ee; border-radius: 7px; color: #586a81; background: #fff; font-size: 11px; }
+.admin-table-wrap { width: 100%; overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+.admin-table th { padding: 12px 14px; color: #94a0af; background: #fafbfd; border-bottom: 1px solid #edf0f5; font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .07em; }
+.admin-table td { padding: 13px 14px; border-bottom: 1px solid #f0f2f6; color: #5c6b80; font-size: 11px; }
+.admin-table tr:last-child td { border-bottom: 0; }
+.admin-table-primary { display: block; color: #2e3f56; font-weight: 700; }
+.admin-table-secondary { display: block; margin-top: 4px; color: #99a4b2; font-size: 9px; }
+.admin-table-actions { display: flex; gap: 8px; align-items: center; }
+.admin-form { display: grid; gap: 14px; }
+.admin-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.admin-field { display: grid; gap: 6px; color: #66768b; font-size: 10px; font-weight: 650; }
+.admin-field--full { grid-column: 1 / -1; }
+.admin-field input, .admin-field select, .admin-field textarea { width: 100%; min-height: 38px; padding: 9px 11px; border: 1px solid #e0e6ee; border-radius: 6px; outline: 0; color: #33445a; background: #fff; font-size: 11px; }
+.admin-field textarea { min-height: 92px; resize: vertical; }
+.admin-field input:focus, .admin-field select:focus, .admin-field textarea:focus { border-color: #7da0eb; box-shadow: 0 0 0 3px #4078df14; }
+.admin-form-error { color: #b64c42; font-size: 10px; line-height: 1.5; }
+.admin-form-success { color: #34805a; font-size: 10px; }
+.admin-form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 5px; }
+.admin-filter-select { min-height: 38px; border: 1px solid #e2e7ee; border-radius: 7px; padding: 0 11px; color: #5e6e83; background: #fff; font-size: 11px; }
+.admin-alert { margin: 0 0 16px; padding: 11px 14px; border: 1px solid #f0dfb2; border-radius: 7px; color: #8b6926; background: #fff9e9; font-size: 11px; }
+.admin-notice { position: fixed; right: 22px; bottom: 22px; z-index: 45; max-width: min(380px, calc(100vw - 44px)); padding: 12px 16px; border-radius: 8px; color: #fff; background: #263c5c; box-shadow: 0 8px 28px #17263d40; font-size: 11px; }
+.admin-metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 19px; }
+.admin-metric { position: relative; padding: 17px 18px; border: 1px solid #e8edf3; border-radius: 9px; background: #fff; }
+.admin-metric-label { color: #8794a6; font-size: 10px; }
+.admin-metric-value { display: block; margin-top: 11px; color: #263a55; font-size: 24px; font-weight: 750; letter-spacing: -.04em; }
+.admin-metric-note { display: block; margin-top: 4px; color: #9da8b5; font-size: 9px; }
+.admin-app-shell .admin-metric { color: var(--admin-text); border-color: var(--admin-border); background: var(--admin-surface); }
+.admin-app-shell .admin-metric-label,.admin-app-shell .admin-metric-note { color: var(--admin-muted); }
+.admin-app-shell .admin-metric-value { color: var(--admin-text); }
+.admin-section-gap { margin-top: 19px; }
+.admin-inline-link { color: #4775d4 !important; text-decoration: none; font-size: 10px; font-weight: 650; }
+@media (max-width: 1050px) { .admin-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .admin-metric-grid { grid-template-columns: 1fr 1fr; gap: 8px; } .admin-metric { padding: 13px; } .admin-metric-value { font-size: 20px; } .admin-form-grid { grid-template-columns: 1fr; } .admin-field--full { grid-column: auto; } }
+
+/* Readable defaults shared by every Admin page and control. */
+.admin-app-shell { --admin-page: #f5f7fb; }
+.admin-app-shell .admin-main-inner { padding-top: 32px; padding-bottom: 44px; }
+.admin-app-shell .admin-page-header { margin-bottom: 24px; }
+.admin-app-shell .admin-page-header h1 { line-height: 1.2; }
+.admin-app-shell .admin-main-inner :is(p,small,label,dt,dd,li) { font-size: max(11px, .75rem); line-height: 1.5; }
+.admin-app-shell .admin-main-inner small { color: #5c6c82; }
+.admin-app-shell .admin-main-inner p:not(.admin-form-error):not(.admin-form-success) { color: #596a80; }
+.admin-app-shell .admin-main-inner label { color: #52647c; }
+.admin-app-shell .admin-main-inner small { color: #5c6c82; }
+.admin-app-shell .admin-main-inner p:not(.admin-form-error):not(.admin-form-success) { color: #596a80; }
+.admin-app-shell .admin-main-inner label { color: #52647c; }
+.admin-app-shell .admin-main-inner :is(.admin-eyebrow,.admin-sidebar-caption,.admin-nav-group-title) { font-size: 10px; }
+.admin-app-shell .admin-page-header p,.admin-app-shell .admin-card-header p { color: var(--admin-muted); font-size: 12px; line-height: 1.55; }
+.admin-app-shell .admin-card-header h2,.admin-app-shell .admin-card-header h3 { font-size: 15px; }
+.admin-app-shell .admin-button,.admin-app-shell .admin-toolbar select,.admin-app-shell .admin-filter-select,.admin-app-shell .admin-select { font-size: 12px; }
+.admin-app-shell .admin-field { color: var(--admin-muted); font-size: 12px; }
+.admin-app-shell .admin-field input,.admin-app-shell .admin-field select,.admin-app-shell .admin-field textarea { color: #293b54; font-size: 13px; }
+.admin-app-shell .admin-month-field { display: flex; align-items: center; gap: 10px; min-height: 42px; }
+.admin-app-shell .admin-field input[type="month"] { width: 174px; min-width: 0; min-height: 40px; padding: 6px 9px; border-color: var(--admin-input-border); border-radius: 7px; background: var(--admin-surface); color: var(--admin-text); color-scheme: light; font-size: 13px; }
+.admin-app-shell .admin-month-field input[type="month"]:focus-visible { outline: 3px solid #587fe0; outline-offset: 2px; border-color: #587fe0; box-shadow: none; }
+.admin-app-shell .admin-table th { color: #5c6c82; font-size: 10px; }
+.admin-app-shell .admin-table td { color: #45566e; font-size: 12px; }
+.admin-app-shell .admin-table-secondary { color: #62738a; font-size: 11px; }
+.admin-app-shell .admin-alert { font-size: 12px; }
+.admin-app-shell .admin-metric-label,.admin-app-shell .admin-metric-note { color: var(--admin-muted); font-size: 11px; }
+.admin-app-shell :is(.admin-empty-inline,.admin-empty-state,.admin-home-empty,.admin-dashboard-footnote,.admin-chart-disclaimer,.admin-report-note) { color: #5f7086; font-size: 12px; line-height: 1.55; }
+.admin-app-shell .admin-notice { font-size: 13px; }
+.admin-app-shell .admin-nav-link { min-height: 42px; font-size: 13px; }
+.admin-app-shell .admin-brand small,.admin-app-shell .admin-sidebar-user small { font-size: 10px; }
+.admin-login-shell .admin-login-card :is(p,small,label) { font-size: 12px; line-height: 1.5; }
+.admin-app-shell .admin-footer { color: #64748a; font-size: 11px; }
+.admin-app-shell :is(.admin-chart-tick,.admin-chart-x-label,.admin-chart-axis-title,.admin-chart-legend,.admin-chart-disclaimer,.admin-department-sample) { font-size: 11px; }
+.admin-app-shell .admin-status { font-size: 11px; }
+.admin-app-shell .admin-footer { color: #64748a; font-size: 11px; }
+.admin-app-shell :is(.admin-chart-tick,.admin-chart-x-label,.admin-chart-axis-title,.admin-chart-legend,.admin-chart-disclaimer,.admin-department-sample) { font-size: 11px; }
+.admin-app-shell .admin-status { font-size: 11px; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-form-error { color: #ffaaa0; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-form-success { color: #9de0b7; }
+
+/* Refined light surfaces and controls. These rules are intentionally excluded from dark mode. */
+.admin-app-shell:not([data-theme="dark"]) { color-scheme: light; }
+.admin-app-shell:not([data-theme="dark"]) .admin-main { background: #f4f7fb; }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-card,.admin-metric,.admin-chart-card,.admin-event-card,.admin-modal,.admin-employee-profile,.admin-profile-summary,.admin-employee-summary-head,.admin-home-action,.admin-events-next,.admin-events-stats div,.admin-report-leave-grid>div,.admin-permission-summary,.admin-settings-page-list span) {
+  border-color: #dce3ed;
+  box-shadow: 0 2px 8px rgb(23 36 58 / 4%);
+}
+.admin-app-shell:not([data-theme="dark"]) .admin-card { background: #fff; }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-metric,.admin-chart-card,.admin-event-card,.admin-modal,.admin-employee-profile,.admin-profile-summary,.admin-employee-summary-head) { background: var(--admin-surface); }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-metric-label,.admin-metric-note,.admin-page-header p,.admin-card-header p,.admin-table-secondary,.admin-chart-legend,.admin-chart-disclaimer,.admin-dashboard-footnote,.admin-report-period,.admin-empty-inline,.admin-empty-state,.admin-home-empty,.admin-settings-copy,.admin-permission-summary small) { color: #526176; }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-metric-value,.admin-table-primary,.admin-card-header h2,.admin-card-header h3,.admin-page-header h1) { color: #17243a; }
+.admin-app-shell:not([data-theme="dark"]) .admin-table th { color: #43536a; background: #f5f7fa; border-color: #dce3ed; }
+.admin-app-shell:not([data-theme="dark"]) .admin-table td { color: #34445a; border-color: #e6ebf2; }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-field input,.admin-field select,.admin-field textarea,.admin-toolbar select,.admin-filter-select,.admin-select,.admin-search,.admin-search input) { color: #17243a; border-color: #c8d2df; background-color: #fff; }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-field input,.admin-field select,.admin-field textarea,.admin-toolbar select,.admin-filter-select,.admin-select,.admin-search,.admin-search input):focus-visible { outline: 3px solid #3568d4; outline-offset: 2px; border-color: #3568d4; }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-field input,.admin-field textarea,.admin-search input)::placeholder { color: #65758b; }
+.admin-app-shell:not([data-theme="dark"]) .admin-sidebar { background: #f8faff; border-color: #dce3ed; }
+.admin-app-shell:not([data-theme="dark"]) .admin-nav-link { color: #526176; }
+.admin-app-shell:not([data-theme="dark"]) .admin-nav-link:hover { color: #243b62; background: #edf2f9; }
+.admin-app-shell:not([data-theme="dark"]) .admin-nav-link--active { color: #285fc4; background: #e8efff; }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-button,.admin-inline-link,.admin-nav-link,.admin-home-action) { transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.admin-app-shell:not([data-theme="dark"]) .admin-home-action:hover { border-color: #b8c9e3; box-shadow: 0 4px 12px rgb(23 36 58 / 8%); }
+.admin-app-shell:not([data-theme="dark"]) :is(.admin-modal,.admin-card,.admin-chart-card) { border-radius: 12px; }
+.admin-app-shell[data-theme="dark"] :is(.admin-card,.admin-metric,.admin-chart-card,.admin-event-card,.admin-modal,.admin-employee-profile,.admin-profile-summary,.admin-employee-summary-head) { box-shadow: 0 2px 10px rgb(0 0 0 / 12%); }
+.admin-login-shell:not([data-theme="dark"]) .admin-login-card { border-color: #dce3ed; box-shadow: 0 8px 28px rgb(23 36 58 / 8%); }
+@media (prefers-reduced-motion: reduce) {
+  .admin-app-shell *, .admin-login-shell * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+.admin-app-shell :is(button,a,select,input,textarea) { transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+
+.admin-app-shell[data-theme="dark"] { --admin-text: #e4ebf5; --admin-muted: #c2cede; --admin-subtle: #adbbcf; --admin-border: #35465f; --admin-input-border: #64758e; --admin-surface: #172337; --admin-page: #0d1523; color-scheme: dark; color: var(--admin-text); background: var(--admin-page); transition: background-color .2s ease, color .2s ease; }
+.admin-app-shell[data-theme="dark"] .admin-main { background: #0d1523; }
+.admin-app-shell[data-theme="dark"] :is(.admin-page-header p,.admin-empty-state,.admin-loader,.admin-quick-links small,.admin-upcoming-row small,.admin-activity-row small,.admin-events-stats span,.admin-insight-label,.admin-dashboard-footnote,.admin-table-secondary,.admin-home-action small,.admin-home-event small,.admin-home-empty,.admin-account-form .admin-form-hint,.admin-permission-intro,.admin-settings-copy,.admin-permission-summary small,.admin-settings-account small,.admin-detail-grid small,.admin-report-section-title p,.admin-chart-tick,.admin-chart-x-label,.admin-chart-axis-title,.admin-chart-absence-note,.admin-employee-summary-head p,.admin-profile-meta small,.admin-profile-details small) { color: #b7c3d3; }
+.admin-app-shell[data-theme="dark"] :is(.admin-home-action b,.admin-home-event b,.admin-quick-links b,.admin-upcoming-row b,.admin-activity-row b,.admin-leave-overview b,.admin-detail-grid b,.admin-permission-list b,.admin-settings-list b,.admin-settings-account b,.admin-employee-profile strong,.admin-profile-details b) { color: #e1e9f4; }
+.admin-app-shell[data-theme="dark"] :is(.admin-inline-link,.admin-quick-links span,.admin-home-list-row:hover b) { color: #9bbcff !important; }
+.admin-app-shell[data-theme="dark"] :is(.admin-home-count,.admin-home-total,.admin-employee-summary-avatar,.admin-sidebar-avatar) { color: #c7d8ff; background: #263b61; }
+.admin-app-shell[data-theme="dark"] :is(.admin-home-list-row,.admin-home-shortcuts a,.admin-quick-links a,.admin-leave-overview div,.admin-detail-grid>div,.admin-permission-list,.admin-settings-list,.admin-settings-account,.admin-confirm-message,.admin-empty-state) { color: #c3cfdf; border-color: #35465f; background-color: #1b2a40; }
+.admin-app-shell[data-theme="dark"] .admin-home-shortcuts a { color: #c3cfdf; }
+.admin-app-shell[data-theme="dark"] .admin-role-switch { color: #c0ccdb; }
+.admin-app-shell[data-theme="dark"] .admin-brand { color: #edf3fb; }
+.admin-app-shell[data-theme="dark"] .admin-brand small { color: #aebbd0; }
+.admin-app-shell[data-theme="dark"] .admin-role-badge { color: #d4deec; background: #29374b; }
+.admin-app-shell[data-theme="dark"] .admin-role-badge--super_admin { color: #dfc9ff; background: #392c4e; }
+.admin-app-shell[data-theme="dark"] .admin-role-badge--admin { color: #bed4ff; background: #26395c; }
+.admin-app-shell[data-theme="dark"] .admin-role-badge--staff { color: #b8e4c7; background: #203d32; }
+.admin-app-shell[data-theme="dark"] .admin-sidebar-caption,.admin-app-shell[data-theme="dark"] .admin-nav-group-title { color: #afbdd0; }
+.admin-app-shell[data-theme="dark"] .admin-nav-count { color: #ffd6bd; background: #49352c; }
+.admin-app-shell[data-theme="dark"] .admin-empty-state h3 { color: #e4ebf5; }
+.admin-app-shell[data-theme="dark"] .admin-chart-unit { color: #d0daea; background: #29374b; }
+.admin-app-shell[data-theme="dark"] .admin-department-sample { fill: #c0ccdb; }
+.admin-app-shell[data-theme="dark"] .admin-chart-grid { stroke: #35465f; }
+.admin-app-shell[data-theme="dark"] .admin-report-empty { color: #c0ccdb !important; }
+.admin-app-shell[data-theme="dark"] .admin-permission-list label,.admin-app-shell[data-theme="dark"] .admin-settings-list label { border-color: #35465f; }
+.admin-app-shell[data-theme="dark"] .admin-detail-grid>div { border-color: #35465f; }
+.admin-app-shell[data-theme="dark"] .admin-role-switch select { color: #eef4fc; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-day--muted { color: #9baac0; }
+.admin-app-shell[data-theme="dark"] .admin-insight-label,.admin-app-shell[data-theme="dark"] .admin-events-next span,.admin-app-shell[data-theme="dark"] .admin-events-stats span { color: #c0ccdb; }
+.admin-app-shell[data-theme="dark"] .admin-upcoming-date,.admin-app-shell[data-theme="dark"] .admin-home-event time { color: #a9c2ff; }
+.admin-app-shell[data-theme="dark"] .admin-home-pending-dot { background: #efc568; }
+.admin-app-shell[data-theme="dark"] .admin-modal-header { border-color: #35465f; }
+.admin-app-shell[data-theme="dark"] .admin-profile-summary,.admin-app-shell[data-theme="dark"] .admin-employee-profile { color: #dce5f2; }
+.admin-app-shell[data-theme="dark"] .admin-denied { color: #dce5f2; }
+.admin-app-shell[data-theme="dark"] .admin-search { color: #c7d2e2; }
+.admin-app-shell[data-theme="dark"] .admin-search input { color: #e2eaf5; }
+.admin-app-shell[data-theme="dark"] .admin-home-shortcuts a:hover { color: #a9c2ff; }
+.admin-app-shell[data-theme="dark"] .admin-inline-link:hover { color: #c0d2ff !important; }
+.admin-app-shell[data-theme="dark"] .admin-home-action:hover { color: #eef4fc; }
+.admin-app-shell[data-theme="dark"] .admin-topbar,.admin-app-shell[data-theme="dark"] .admin-sidebar,.admin-app-shell[data-theme="dark"] .admin-card,.admin-app-shell[data-theme="dark"] .admin-metric,.admin-app-shell[data-theme="dark"] .admin-chart-card,.admin-app-shell[data-theme="dark"] .admin-employee-summary-head,.admin-app-shell[data-theme="dark"] .admin-event-card,.admin-app-shell[data-theme="dark"] .admin-employee-profile,.admin-app-shell[data-theme="dark"] .admin-profile-summary,.admin-app-shell[data-theme="dark"] .admin-modal,.admin-app-shell[data-theme="dark"] .admin-modal-header { color: #dbe5f2; background: #172337; border-color: #2a3950; }
+.admin-app-shell[data-theme="dark"] .admin-modal-header { background: #172337; }
+.admin-app-shell[data-theme="dark"] .admin-topbar,.admin-app-shell[data-theme="dark"] .admin-sidebar,.admin-app-shell[data-theme="dark"] .admin-card,.admin-app-shell[data-theme="dark"] .admin-metric,.admin-app-shell[data-theme="dark"] .admin-chart-card,.admin-app-shell[data-theme="dark"] .admin-employee-summary-head,.admin-app-shell[data-theme="dark"] .admin-modal { transition: background-color .2s ease, border-color .2s ease, color .2s ease; }
+.admin-app-shell[data-theme="dark"] .admin-nav-link { color: #a8b7cd; }
+.admin-app-shell[data-theme="dark"] .admin-nav-link:hover { color: #eef4ff; background: #22344e; }
+.admin-app-shell[data-theme="dark"] .admin-nav-link--active { color: #b9ceff; background: #263a5c; }
+.admin-app-shell[data-theme="dark"] .admin-sidebar-bottom,.admin-app-shell[data-theme="dark"] .admin-footer,.admin-app-shell[data-theme="dark"] .admin-table td,.admin-app-shell[data-theme="dark"] .admin-table th,.admin-app-shell[data-theme="dark"] .admin-home-list-row,.admin-app-shell[data-theme="dark"] .admin-home-event { border-color: #2a3950; }
+.admin-app-shell[data-theme="dark"] .admin-table th { color: #a7b5c9; background: #1c2a3e; }
+.admin-app-shell[data-theme="dark"] .admin-table td { color: #c2cede; }
+.admin-app-shell[data-theme="dark"] h1,.admin-app-shell[data-theme="dark"] h2,.admin-app-shell[data-theme="dark"] h3,.admin-app-shell[data-theme="dark"] h4,.admin-app-shell[data-theme="dark"] .admin-metric-value,.admin-app-shell[data-theme="dark"] .admin-card-header h2,.admin-app-shell[data-theme="dark"] .admin-card-header h3,.admin-app-shell[data-theme="dark"] .admin-table-primary,.admin-app-shell[data-theme="dark"] .admin-dashboard-insights b,.admin-app-shell[data-theme="dark"] .admin-events-next b,.admin-app-shell[data-theme="dark"] .admin-events-stats b,.admin-app-shell[data-theme="dark"] .admin-report-section-title h2,.admin-app-shell[data-theme="dark"] .admin-employee-summary-head h2,.admin-app-shell[data-theme="dark"] .admin-event-card h3,.admin-app-shell[data-theme="dark"] .admin-profile-summary h2 { color: #e4ebf5; }
+.admin-app-shell[data-theme="dark"] p,.admin-app-shell[data-theme="dark"] small,.admin-app-shell[data-theme="dark"] label,.admin-app-shell[data-theme="dark"] .admin-eyebrow,.admin-app-shell[data-theme="dark"] .admin-metric-label,.admin-app-shell[data-theme="dark"] .admin-metric-note,.admin-app-shell[data-theme="dark"] .admin-dashboard-footnote,.admin-app-shell[data-theme="dark"] .admin-table-secondary,.admin-app-shell[data-theme="dark"] .admin-report-period,.admin-app-shell[data-theme="dark"] .admin-chart-heading p,.admin-app-shell[data-theme="dark"] .admin-chart-legend,.admin-app-shell[data-theme="dark"] .admin-chart-disclaimer,.admin-app-shell[data-theme="dark"] .admin-employee-period-note { color: #a2b0c4; }
+.admin-app-shell[data-theme="dark"] .admin-button--secondary,.admin-app-shell[data-theme="dark"] .admin-filter-select,.admin-app-shell[data-theme="dark"] .admin-toolbar select,.admin-app-shell[data-theme="dark"] .admin-select,.admin-app-shell[data-theme="dark"] .admin-field input,.admin-app-shell[data-theme="dark"] .admin-field select,.admin-app-shell[data-theme="dark"] .admin-field textarea,.admin-app-shell[data-theme="dark"] .admin-search,.admin-app-shell[data-theme="dark"] .admin-search input,.admin-app-shell[data-theme="dark"] .admin-role-switch select,.admin-app-shell[data-theme="dark"] .admin-settings-list label>input[type=time] { color: #dbe5f2; border-color: #35465f; background: #111c2c; }
+.admin-app-shell[data-theme="dark"] .admin-search input::placeholder,.admin-app-shell[data-theme="dark"] .admin-field input::placeholder,.admin-app-shell[data-theme="dark"] .admin-field textarea::placeholder { color: #8797ad; }
+.admin-app-shell[data-theme="dark"] .admin-home-action,.admin-app-shell[data-theme="dark"] .admin-events-next,.admin-app-shell[data-theme="dark"] .admin-events-stats div,.admin-app-shell[data-theme="dark"] .admin-report-leave-grid>div,.admin-app-shell[data-theme="dark"] .admin-permission-summary,.admin-app-shell[data-theme="dark"] .admin-settings-page-list span { color: #c8d3e2; border-color: #35465f; background: #1b2a40; }
+.admin-app-shell[data-theme="dark"] .admin-home-action:hover { background: #22334c; border-color: #5776a8; }
+.admin-app-shell[data-theme="dark"] .admin-bar-track { background: #27364a; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-day { color: #cad5e4; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-day:hover,.admin-app-shell[data-theme="dark"] .admin-calendar-day--today:not(.admin-calendar-day--selected) { background: #263a5c; color: #c8d8ff; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-day--selected { color: #fff; background: #315fea; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-day--muted { color: #63728a; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-legend { border-color: #2a3950; color: #a2b0c4; }
+.admin-app-shell[data-theme="dark"] .admin-chart-svg text { fill: #aab8cb; }
+.admin-app-shell[data-theme="dark"] .admin-status { background: #29374b; color: #d0d9e5; }
+.admin-app-shell[data-theme="dark"] .admin-status--active,.admin-app-shell[data-theme="dark"] .admin-status--approved,.admin-app-shell[data-theme="dark"] .admin-status--present,.admin-app-shell[data-theme="dark"] .admin-status--published { color: #83d2a4; background: #173b31; }
+.admin-app-shell[data-theme="dark"] .admin-status--pending,.admin-app-shell[data-theme="dark"] .admin-status--grace-time,.admin-app-shell[data-theme="dark"] .admin-status--draft,.admin-app-shell[data-theme="dark"] .admin-status--on-leave { color: #e8c36b; background: #3c321d; }
+.admin-app-shell[data-theme="dark"] .admin-status--rejected,.admin-app-shell[data-theme="dark"] .admin-status--delayed,.admin-app-shell[data-theme="dark"] .admin-status--inactive { color: #ee9b8c; background: #432b2b; }
+.admin-app-shell[data-theme="dark"] .admin-report-note,.admin-app-shell[data-theme="dark"] .admin-storage-warning { color: #b4c3d8; border-color: #344761; background: #1a2b43; }
+.admin-app-shell[data-theme="dark"] .admin-alert { color: #e5c782; border-color: #5b4a27; background: #342b1b; }
+.admin-app-shell[data-theme="dark"] .admin-form-error { color: #ffaaa0; }
+.admin-app-shell[data-theme="dark"] .admin-form-success { color: #85d4a8; }
+.admin-app-shell[data-theme="dark"] .admin-notice { color: #f0f4fa; background: #263b5b; }
+.admin-app-shell[data-theme="dark"] .admin-modal-header button { color: #d0dae7; background: #26364d; }
+.admin-app-shell[data-theme="dark"] .admin-theme-toggle { color: #f2cb65; border-color: #3a4a61; background: #1b2a3e; }
+
+.admin-login-shell[data-theme="dark"] { color-scheme: dark; color: #e2e8f0; background: #0d1523; transition: background-color .2s ease, color .2s ease; }
+.admin-login-shell[data-theme="dark"] .admin-login-card { color: #dbe5f2; border-color: #2a3950; background: #172337; }
+.admin-login-shell[data-theme="dark"] .admin-login-card h1 { color: #e7edf6; }
+.admin-login-shell[data-theme="dark"] .admin-login-card>p,.admin-login-shell[data-theme="dark"] .admin-login-card>small { color: #a2b0c4; }
+.admin-login-shell[data-theme="dark"] .admin-login-card .admin-field { color: #c1cede; }
+.admin-login-shell[data-theme="dark"] .admin-login-card select { color: #dbe5f2; border-color: #35465f; background: #111c2c; }
+.admin-login-shell[data-theme="dark"] .admin-login-theme-toggle { color: #f2cb65; border-color: #3a4a61; background: #1b2a3e; }
+.admin-login-shell[data-theme="dark"] .admin-login-card .admin-initial-setup-link,.admin-login-shell[data-theme="dark"] .admin-login-card .admin-setup-retry { color:#9bb8ff; }
+
+/* Keep component-specific captions readable over the dark card surfaces. */
+.admin-app-shell[data-theme="dark"] .admin-main-inner :is(p,small,label,.admin-eyebrow,.admin-metric-label,.admin-metric-note,.admin-table-secondary,.admin-empty-inline,.admin-home-empty,.admin-home-action small,.admin-home-event small,.admin-dashboard-footnote,.admin-chart-legend,.admin-chart-disclaimer,.admin-report-period,.admin-insight-label,.admin-events-next span,.admin-events-stats span,.admin-employee-period-note,.admin-detail-grid small,.admin-profile-meta small,.admin-profile-details small,.admin-settings-copy,.admin-permission-summary small) { color: #c2cede; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner :is(.admin-home-action b,.admin-home-event b,.admin-home-list-row b,.admin-home-shortcuts a,.admin-quick-links b,.admin-upcoming-row b,.admin-activity-row b,.admin-leave-overview b,.admin-detail-grid b,.admin-permission-list b,.admin-settings-list b,.admin-settings-account b,.admin-employee-profile strong,.admin-profile-details b,.admin-table-primary,.admin-card-header h2,.admin-card-header h3) { color: #edf3fb; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-home-action { border-color: #405573; background: #1b2a40; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-home-action:hover { border-color: #7596cb; background: #223652; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-field { color: #c2cede; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-field input,.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-field select,.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-field textarea { color: #edf3fb; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-field input[type="month"] { border-color: var(--admin-input-border); background: var(--admin-surface); color: var(--admin-text); color-scheme: dark; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-month-field input[type="month"]:focus-visible { outline-color: #93adff; border-color: #93adff; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-table td { color: #d4deeb; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-table-secondary { color: #b7c5d8; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-form-error { color: #ffaaa0; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-form-success { color: #9de0b7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-app-shell *, .admin-login-shell * { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

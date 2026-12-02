@@ -1,0 +1,11 @@
+.admin-att-summary-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-att-summary-filters { display: grid; grid-template-columns: repeat(4, minmax(130px, 1fr)); gap: 14px; padding: 18px; margin-bottom: 16px; }
+.admin-att-summary-filters .admin-field { display: grid; gap: 7px; color: var(--admin-muted, #526176); font-size: 12px; }
+.admin-att-summary-filters select, .admin-att-summary-filters input { min-width: 0; padding: 10px; border: 1px solid var(--admin-border, #dce3ed); border-radius: 8px; background: var(--admin-page, #fff); color: var(--admin-text, #17243a); }
+.admin-att-summary-metrics { margin: 14px 0; }
+.admin-att-summary-rate { margin: 0 0 14px; color: var(--admin-muted, #526176); }
+.admin-att-summary-rate strong { color: var(--admin-text, #17243a); font-size: 20px; margin-left: 7px; }
+.admin-app-shell[data-theme="dark"] .admin-att-summary-filters :is(select, input) { color: #dbe5f2; background: #111c2c; border-color: #35465f; color-scheme: dark; }
+.admin-app-shell[data-theme="dark"] .admin-att-summary-filters .admin-field, .admin-app-shell[data-theme="dark"] .admin-att-summary-rate { color: #c2cede; }
+.admin-app-shell[data-theme="dark"] .admin-att-summary-rate strong { color: #edf3fb; }
+@media (max-width: 700px) { .admin-att-summary-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .admin-att-summary-actions { justify-content: flex-start; } }

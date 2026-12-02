@@ -1,0 +1,5 @@
+.admin-status { display: inline-flex; align-items: center; border-radius: 30px; padding: 5px 9px; background: #edf1f6; color: #6c7b91; font-size: 9px; font-weight: 700; white-space: nowrap; }
+.admin-status--active, .admin-status--approved, .admin-status--present, .admin-status--published { background: #e8f7ef; color: #37825b; }
+.admin-status--pending, .admin-status--grace-time, .admin-status--draft, .admin-status--on-leave { background: #fff5dc; color: #a37822; }
+.admin-status--rejected, .admin-status--delayed, .admin-status--inactive { background: #fff0ed; color: #b75c4a; }
+.admin-status--cancelled { background: #edf1f6; color: #526176; }

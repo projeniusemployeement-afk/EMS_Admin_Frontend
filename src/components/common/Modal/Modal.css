@@ -1,0 +1,8 @@
+.admin-modal-backdrop { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 20px; background: #17263d73; }
+.admin-modal { display:flex; flex-direction:column; width: min(100%, 520px); max-height: min(90vh, 850px); min-height:0; overflow:hidden; border-radius: 12px; background: #fff; box-shadow: 0 20px 70px #14213935; }
+.admin-modal--wide { width: min(100%, 760px); }
+.admin-modal-header { position:relative; flex:0 0 auto; display: flex; justify-content: space-between; align-items: center; gap:16px; padding: 20px 23px; border-bottom: 1px solid #edf0f5; background: #fff; }
+.admin-modal-header h2 { margin: 0; color: #22334b; font-size: 17px; }
+.admin-modal-header button { width: 28px; height: 28px; border: 0; border-radius: 50%; color: #8290a2; background: #f2f5f8; cursor: pointer; font-size: 19px; }
+.admin-modal-content { min-height:0; overflow:auto; padding: 22px 23px 24px; }
+@media(max-width:600px){.admin-modal-backdrop{padding:10px}.admin-modal{max-height:calc(100dvh - 20px)}.admin-modal--wide{width:100%}.admin-modal-header{padding:16px 18px}.admin-modal-content{padding:18px 18px 20px}}
