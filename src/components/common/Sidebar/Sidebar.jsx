@@ -35,6 +35,7 @@ export default function Sidebar({
         <small>{account?.role?.replaceAll("_", " ")}</small>
       </span>
     </div>
+    <div className="admin-sidebar-version">Version 1.0</div>
   </div>
 </aside>;
 }
