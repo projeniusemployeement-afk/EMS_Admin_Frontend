@@ -74,4 +74,19 @@
 .admin-event-details>div { display:grid; grid-template-columns:minmax(120px, .35fr) 1fr; gap:12px; padding-bottom:9px; border-bottom:1px solid #e8edf3; }
 .admin-event-details dt { color:#64748b; font-size:11px; font-weight:650; }
 .admin-event-details dd { margin:0; color:#25354b; font-size:12px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.admin-calendar-empty-icon svg { display:block; width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+.admin-upcoming-event__description { margin:0; color:#526176; font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-agenda .admin-event-card { border-color:#35465f; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-agenda .admin-event-card-top { color:#b7c3d3; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-agenda .admin-event-card h3 { color:#e4ebf5; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-agenda .admin-event-card p { color:#c2cede; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-agenda .admin-event-card>small { color:#aebbd0; }
+.admin-app-shell[data-theme="dark"] .admin-upcoming-event { border-color:#35465f; background:#172337; }
+.admin-app-shell[data-theme="dark"] .admin-upcoming-event time,.admin-app-shell[data-theme="dark"] .admin-upcoming-time { color:#c2cede; }
+.admin-app-shell[data-theme="dark"] .admin-upcoming-event__details b { color:#e4ebf5; }
+.admin-app-shell[data-theme="dark"] .admin-upcoming-event__details small,.admin-app-shell[data-theme="dark"] .admin-upcoming-event__description { color:#b7c3d3; }
+.admin-app-shell[data-theme="dark"] .admin-upcoming-event:hover { border-color:#526a91; background:#1b2a40; }
+.admin-app-shell[data-theme="dark"] .admin-event-details>div { border-color:#35465f; }
+.admin-app-shell[data-theme="dark"] .admin-event-details dt { color:#aebbd0; }
+.admin-app-shell[data-theme="dark"] .admin-event-details dd { color:#e4ebf5; }
 @media(max-width:700px) { .admin-upcoming-events { padding:0 10px 12px; } .admin-upcoming-event { grid-template-columns:minmax(0,1fr) auto; gap:7px 10px; } .admin-upcoming-event time,.admin-upcoming-time { grid-column:1/-1; } }@media(max-width:1050px){.admin-calendar-layout{grid-template-columns:1fr;}}

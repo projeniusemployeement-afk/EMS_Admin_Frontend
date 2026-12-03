@@ -5,7 +5,6 @@ import { adminApi } from "../../../services/api.js";
 import "./Navbar.css";
 
 const allowedDestinations = new Set(["/leave", "/calendar", "/attendance", "/employees"]);
-const notificationIcons = { leave: "▣", calendar: "▦", attendance: "◷", employee: "♙" };
 
 export default function Navbar({ account, profilePhotoUrl, onLogout, theme = "light", onToggleTheme, unreadNotificationCount = 0, refreshUnreadNotifications }) {
   const canViewNotifications = account?.role === "super_admin" || account?.permissions?.notifications === true;
@@ -52,16 +51,13 @@ export default function Navbar({ account, profilePhotoUrl, onLogout, theme = "li
       <span>ProJenius <small>ADMIN PORTAL</small></span>
     </a>
     <div className="admin-topbar-right">
-      <span className="admin-role-switch">{account?.role?.replaceAll("_", " ")} · {account?.name}</span>
+      <span className="admin-role-switch">{account?.role?.replaceAll("_", " ")} &#183; {account?.name}</span>
       {canViewNotifications && <div className="admin-notification-bell-wrap" ref={notificationRef}>
-        <button type="button" className="admin-notification-bell" aria-label={`Notifications, ${unreadNotificationCount} unread`} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)}>
-          <span aria-hidden="true">{"\u{1F514}"}</span>
-          {unreadNotificationCount > 0 && <i>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</i>}
-        </button>
+        <button type="button" className="admin-notification-bell" aria-label={`Notifications, ${unreadNotificationCount} unread`} aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen(value => !value)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>{unreadNotificationCount > 0 && <i>{unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}</i>}</button>
         {notificationsOpen && <div className="admin-notification-popover" role="dialog" aria-label="Latest notifications">
           <div className="admin-notification-popover-heading"><b>Notifications</b><span>{unreadNotificationCount} unread</span></div>
           {notificationsLoading && !latestNotifications.length ? <p className="admin-notification-popover-empty">Loading…</p> : latestNotifications.length ? <div className="admin-notification-popover-list">{latestNotifications.map(item => <a key={item.id} href={allowedDestinations.has(item.actionUrl) ? item.actionUrl : "/notifications"} data-admin-link className={`admin-notification-popover-item ${item.read ? "is-read" : "is-unread"}`} onClick={() => openNotification(item)}>
-            <span className="admin-notification-popover-icon" aria-hidden="true">{notificationIcons[item.kind] || "♧"}</span>
+            <span className="admin-notification-popover-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span>
             <span className="admin-notification-popover-copy"><b>{item.title}</b><small>{item.body}</small><time>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(item.time))}</time></span>
             {!item.read && <i className="admin-notification-popover-dot" />}
           </a>)}</div> : <p className="admin-notification-popover-empty">No notifications yet.</p>}

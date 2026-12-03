@@ -16,6 +16,9 @@
 .admin-theme-toggle:hover { transform: translateY(-1px); background: #f5f8ff; border-color: #bdcbed; }
 .admin-notification-bell-wrap { position:relative; }
 .admin-notification-bell { position:relative; width:36px; height:36px; display:grid; place-items:center; border:1px solid #e3e9f3; border-radius:50%; color:#526783; background:#fff; font-size:16px; cursor:pointer; }
+.admin-notification-bell>svg { display:block; width:18px; height:18px; }
+.admin-notification-popover-icon svg { display:block; width:17px; height:17px; }
+.admin-notification-bell>svg { display:block; width:18px; height:18px; }
 .admin-notification-bell:hover,.admin-notification-bell[aria-expanded="true"] { background:#f5f8ff; border-color:#bdcbed; }
 .admin-notification-bell>i { position:absolute; top:-5px; right:-6px; min-width:16px; height:16px; padding:0 3px; display:grid; place-items:center; border:2px solid #fff; border-radius:12px; color:#fff; background:#d74d4d; font-size:8px; font-style:normal; font-weight:750; }
 .admin-notification-popover { position:absolute; z-index:35; top:calc(100% + 12px); right:-42px; width:min(360px,calc(100vw - 28px)); overflow:hidden; border:1px solid #e3e9f3; border-radius:11px; background:#fff; box-shadow:0 14px 38px rgb(24 39 62 / 18%); }
@@ -35,6 +38,8 @@
 .admin-notification-popover-all { display:block; padding:11px 15px; color:#315fc0; text-decoration:none; font-size:10px; font-weight:650; text-align:center; }
 .admin-notification-popover-all:hover { background:#f5f8ff; }
 .admin-app-shell[data-theme="dark"] .admin-notification-bell,.admin-app-shell[data-theme="dark"] .admin-notification-popover,.admin-app-shell[data-theme="dark"] .admin-signout { border-color:#34445d; background:#172337; color:#e2eafa; }
+.admin-app-shell[data-theme="dark"] .admin-notification-bell { color:#e2eafa; }
+.admin-app-shell[data-theme="dark"] .admin-notification-bell { color:#e2eafa; }
 .admin-app-shell[data-theme="dark"] .admin-signout:hover { color:#ffb8b8; border-color:#805555; background:#35272d; }
 .admin-app-shell[data-theme="dark"] .admin-notification-popover-heading,.admin-app-shell[data-theme="dark"] .admin-notification-popover-item { border-color:#2a3950; }
 .admin-app-shell[data-theme="dark"] .admin-notification-popover-heading b,.admin-app-shell[data-theme="dark"] .admin-notification-popover-copy b { color:#e2eafa; }
