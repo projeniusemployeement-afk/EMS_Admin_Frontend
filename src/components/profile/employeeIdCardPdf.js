@@ -27,17 +27,32 @@ function formatJoiningDate(value, required) {
 
 async function replaceTemplatePlaceholders(pdfDoc, page, photoName) {
   const content = page.node.Contents();
-  const contentIndex = content?.asArray?.().findIndex(ref => pdfDoc.context.lookup(ref)?.constructor?.name === "PDFRawStream") ?? -1;
-  const originalContent = contentIndex >= 0 ? pdfDoc.context.lookup(content.asArray()[contentIndex]) : content;
-  if (!originalContent?.getContents) throw new Error("The official ID card template could not be read.");
-  let bytes;
-  try {
-    const stream = new Blob([originalContent.getContents()]).stream().pipeThrough(new DecompressionStream("deflate"));
-    bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  } catch {
-    throw new Error("The official ID card template could not be prepared.");
+  // Use pdf-lib's stream API rather than constructor names, which production
+  // minification can change. Page contents may also contain several streams.
+  const contentStreams = content?.asArray?.() ?? [content];
+  let contentIndex = -1;
+  let decoded;
+  for (let index = 0; index < contentStreams.length; index++) {
+    const stream = content?.asArray
+      ? pdfDoc.context.lookup(contentStreams[index])
+      : contentStreams[index];
+    if (typeof stream?.getContents !== "function") continue;
+    let candidate;
+    try {
+      const decompressed = new Blob([stream.getContents()]).stream().pipeThrough(new DecompressionStream("deflate"));
+      candidate = new Uint8Array(await new Response(decompressed).arrayBuffer());
+    } catch {
+      // Some valid PDF content streams are stored without compression.
+      candidate = stream.getContents();
+    }
+    const candidateText = new TextDecoder("latin1").decode(candidate);
+    if (PLACEHOLDER_BASELINES.every(([x, y]) => candidateText.includes(`${x} ${y} cm/c0 cs 1 1 1 scn`))) {
+      contentIndex = index;
+      decoded = candidateText;
+      break;
+    }
   }
-  const decoded = new TextDecoder("latin1").decode(bytes);
+  if (contentIndex < 0) throw new Error("The official ID card template could not be read.");
   const matched = new Set();
   const textBlock = /(q\s+[-\d.e+]+\s+0\s+0\s+[-\d.e+]+\s+([-\d.e+]+)\s+([-\d.e+]+)\s+cm\/c0 cs 1 1 1 scn\s+BT[\s\S]*?ET\s+Q)/g;
   let clean = decoded.replace(textBlock, (block, _whole, xText, yText) => {
@@ -61,7 +76,7 @@ async function replaceTemplatePlaceholders(pdfDoc, page, photoName) {
   const circularPhoto = `\nq\n${circlePath}\nW n\n${size} 0 0 ${size} ${x} ${y} cm\n${photoName} Do\nQ\nq\n1.25 w\n1 1 1 RG\n${circlePath}\nS\nQ\n`;
   clean = `${clean}${circularPhoto}`;
   const replacement = pdfDoc.context.register(pdfDoc.context.flateStream(new TextEncoder().encode(clean)));
-  if (contentIndex >= 0) content.set(contentIndex, replacement);
+  if (content?.asArray && contentIndex >= 0) content.set(contentIndex, replacement);
   else page.node.set(PDFName.of("Contents"), replacement);
 }
 
