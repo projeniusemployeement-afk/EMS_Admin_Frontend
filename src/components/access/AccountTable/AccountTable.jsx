@@ -6,7 +6,7 @@ export default function AccountTable({ accounts, onSelect, onToggle, onEdit, onR
     <table className="admin-table">
       <thead><tr><th>Account</th><th>Employee/Admin ID</th><th>Role</th><th>Portal</th><th>Status</th><th>Access</th></tr></thead>
       <tbody>{accounts.map(item => <tr key={item.id}>
-        <td><span className="admin-table-primary">{item.name}</span><span className="admin-table-secondary">{item.loginId} · {item.email}</span></td>
+        <td><span className="admin-table-primary">{item.name}</span><span className="admin-table-secondary">{item.loginId} · {item.email}{item.phone ? ` · ${item.phone}` : ""}</span></td>
         <td>{item.employeeId}</td>
         <td>{item.role.replaceAll("_", " ")}</td>
         <td>{item.portal === "staff-portal" ? "Staff Portal" : "Admin Portal"}</td>

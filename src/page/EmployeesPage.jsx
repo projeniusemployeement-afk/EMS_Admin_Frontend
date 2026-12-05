@@ -1,27 +1,51 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import SearchBar from "../components/common/SearchBar/SearchBar.jsx";
 import Modal from "../components/common/Modal/Modal.jsx";
 import EmployeeTable from "../components/employees/EmployeeTable/EmployeeTable.jsx";
-import EmployeeForm from "../components/employees/EmployeeForm/EmployeeForm.jsx";
 import EmployeeDetails from "../components/employees/EmployeeDetails/EmployeeDetails.jsx";
 import { adminApi } from "../services/api.js";
 import { downloadEmployeeCard } from "../components/profile/employeeIdCard.js";
 import { downloadReportPdf } from "../utils/reportExportBrowser.js";
 import { createCsvBlob } from "../utils/csvExport.js";
 import { downloadBlob } from "../utils/pdfExport.js";
+import AccountForm from "../components/access/AccountForm/AccountForm.jsx";
 import "../components/employees/EmployeeDetails/EmployeeDetails.css";
 export default function EmployeesPage({
   employees,
   updateEmployee,
   selectedEmployee,
-  setSelectedEmployee
+  setSelectedEmployee,
+  createAccount,
+  accounts = [],
+  account,
+  isSuperAdmin = false
 }) {
+  const canCreateEmployee = isSuperAdmin || account?.permissions?.["user-access"] === true;
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("All departments");
   const [status, setStatus] = useState("All statuses");
   const [modal, setModal] = useState("");
   const [editing, setEditing] = useState(null);
+  const [creating, setCreating] = useState(false);
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [createFeedback, setCreateFeedback] = useState("");
+  useEffect(() => { setPage(1); }, [search, department, status, month, year, fromDate, toDate, pageSize]);
+  useEffect(() => { setPage(1); }, [employees.length]);
+  useEffect(() => {
+    let active = true; let url = "";
+    if (modal === "details" && selectedEmployee?._id) adminApi.getEmployeeProfilePhoto(selectedEmployee._id).then(blob => {
+      if (!active) return; url = URL.createObjectURL(blob); setPhotoUrl(url);
+    }).catch(() => { if (active) setPhotoUrl(""); });
+    else setPhotoUrl("");
+    return () => { active = false; if (url) URL.revokeObjectURL(url); };
+  }, [modal, selectedEmployee?._id]);
   async function downloadEmployeeIdCard(employee) {
     if (!employee.joinedDate) throw new Error("Date of Joining is unavailable. Add it to this employee record before generating the card.");
     const photo = await adminApi.getEmployeeProfilePhoto(employee._id);
@@ -29,7 +53,12 @@ export default function EmployeesPage({
     try { await downloadEmployeeCard({ employee: { ...employee, id: employee.employeeId || employee.id }, photoUrl }); }
     finally { URL.revokeObjectURL(photoUrl); }
   }
-  const filtered = useMemo(() => employees.filter(item => [item.name, item.id, item.email, item.loginId, item.designation].join(" ").toLowerCase().includes(search.toLowerCase()) && (department === "All departments" || item.department === department) && (status === "All statuses" || item.status === status)), [employees, search, department, status]);
+  const filtered = useMemo(() => employees.filter(item => {
+    const joined = item.joinedDate || "";
+    return [item.name, item.id, item.email, item.loginId, item.designation, item.phone].join(" ").toLowerCase().includes(search.toLowerCase()) && (department === "All departments" || item.department === department) && (status === "All statuses" || item.status === status) && (!month || joined.slice(5, 7) === month) && (!year || joined.slice(0, 4) === year) && (!fromDate || joined >= fromDate) && (!toDate || joined <= toDate);
+  }), [employees, search, department, status, month, year, fromDate, toDate]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageItems = filtered.slice((page - 1) * pageSize, page * pageSize);
   function employeeExportRows() {
     return filtered.map(employee => [employee.name || "", employee.employeeId || employee.id || "", employee.department || "", employee.designation || "", employee.joinedDate || "", employee.status || "", employee.email || "", employee.phone || "", employee.loginId || ""]);
   }
@@ -56,7 +85,7 @@ export default function EmployeesPage({
     }, "employee-directory.pdf");
   }
   return <>
-<PageHeader title="Employees" description="View and manage employee accounts created through User access." />
+<PageHeader title="Employees" description="View and manage employee accounts created through User access." actionLabel={canCreateEmployee ? "Create Employee" : undefined} onAction={() => { setCreateFeedback(""); setCreating(true); }} />
   <div className="admin-card">
     <div className="admin-card-header">
       <div>
@@ -65,6 +94,7 @@ export default function EmployeesPage({
       </div>
     </div>
     <div className="admin-card-body">
+      {createFeedback && <p className="admin-form-success" role="status">{createFeedback}</p>}
       <div className="admin-toolbar">
         <SearchBar value={search} onChange={setSearch} placeholder="Search name, ID or email" />
         <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
@@ -81,11 +111,18 @@ export default function EmployeesPage({
           <button className="admin-button admin-button--primary" type="button" onClick={exportPdf}>Download PDF</button>
         </div>
       </div>
-<EmployeeTable employees={filtered} onView={item => {
+      <div className="admin-toolbar" aria-label="Joining date filters">
+        <select className="admin-filter-select" aria-label="Joining month" value={month} onChange={event => setMonth(event.target.value)}><option value="">All months</option>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={String(i + 1).padStart(2, "0")}>{new Date(2000, i).toLocaleString("en", { month: "long" })}</option>)}</select>
+        <select className="admin-filter-select" aria-label="Joining year" value={year} onChange={event => setYear(event.target.value)}><option value="">All years</option>{[...new Set(employees.map(item => item.joinedDate?.slice(0, 4)).filter(Boolean))].sort((a,b) => b.localeCompare(a)).map(value => <option key={value}>{value}</option>)}</select>
+        <label className="admin-field">From date<input type="date" value={fromDate} max={toDate || undefined} onChange={event => setFromDate(event.target.value)} /></label><label className="admin-field">To date<input type="date" value={toDate} min={fromDate || undefined} onChange={event => setToDate(event.target.value)} /></label>
+        <button className="admin-button admin-button--secondary" type="button" onClick={() => { setSearch(""); setDepartment("All departments"); setStatus("All statuses"); setMonth(""); setYear(""); setFromDate(""); setToDate(""); }}>Clear filters</button>
+      </div>
+      <EmployeeTable employees={pageItems} onView={item => {
           setSelectedEmployee(item);
           setModal("details"); }} />
+      <div className="admin-employee-pagination"><label>Rows per page <select className="admin-filter-select" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option value="10">10</option><option value="25">25</option><option value="50">50</option></select></label><span>Page {Math.min(page, pageCount)} of {pageCount}</span><button className="admin-button admin-button--secondary" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button>{Array.from({ length: pageCount }, (_, i) => i + 1).map(number => <button className={`admin-button ${number === page ? "admin-button--primary" : "admin-button--secondary"}`} type="button" key={number} onClick={() => setPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}>Next</button></div>
     </div>
 </div>{modal === "details" && selectedEmployee && <Modal title="Employee details" onClose={() => setModal("")}>
-    <EmployeeDetails employee={selectedEmployee} onDownloadIdCard={downloadEmployeeIdCard} />
-  </Modal>}</>;
+    <EmployeeDetails employee={selectedEmployee} photoUrl={photoUrl} onDownloadIdCard={downloadEmployeeIdCard} />
+  </Modal>}{creating && canCreateEmployee && <Modal title="Create Employee" onClose={() => setCreating(false)} wide><AccountForm accounts={accounts} staffOnly onCancel={() => setCreating(false)} onSave={async item => { const saved = await createAccount(item); if (!saved) return false; setCreating(false); setCreateFeedback(`Employee account created for ${saved.name}.`); return true; }} /></Modal>}</>;
 }

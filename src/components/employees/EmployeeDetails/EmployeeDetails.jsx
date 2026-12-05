@@ -2,7 +2,7 @@ import { useState } from "react";
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
 import "./EmployeeDetails.css";
 
-export default function EmployeeDetails({ employee, onDownloadIdCard }) {
+export default function EmployeeDetails({ employee, onDownloadIdCard, photoUrl = "" }) {
   const [downloading, setDownloading] = useState(false);
   const [message, setMessage] = useState("");
   async function downloadCard() {
@@ -17,10 +17,10 @@ export default function EmployeeDetails({ employee, onDownloadIdCard }) {
       setDownloading(false);
     }
   }
-  const fields = [["Employee ID", employee.id], ["Login ID", employee.loginId], ["Email", employee.email], ["Department", employee.department], ["Job title", employee.designation], ["Date of Joining", employee.joinedDate || "Not Provided"]];
+  const fields = [["Employee ID", employee.employeeId || employee.id], ["Login ID", employee.loginId], ["Work email", employee.email], ["Phone number", employee.phone], ["Department", employee.department], ["Designation", employee.designation], ["Date of Joining", employee.joinedDate || "Not Provided"], ["Employment status", employee.status], ["Account role", employee.role || "Staff"]];
   return <div className="admin-employee-profile">
     <div className="admin-employee-profile-head">
-      <span>{employee.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>
+      {photoUrl ? <img className="admin-profile-avatar-photo" src={photoUrl} alt={`${employee.name} profile`} /> : <span>{employee.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}
       <div><h3>{employee.name}</h3><StatusBadge>{employee.status}</StatusBadge></div>
     </div>
     <dl>{fields.map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value || "Not Provided"}</dd></div>)}</dl>

@@ -4,6 +4,7 @@ const CREATE_FIELDS = [
   "department",
   "designation",
   "joinedDate",
+  "phone",
   "status",
   "permissions",
   "password"

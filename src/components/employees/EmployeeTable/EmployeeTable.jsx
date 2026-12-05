@@ -14,6 +14,7 @@ export default function EmployeeTable({
         <th>Employee ID</th>
         <th>Department</th>
         <th>Job title</th>
+        <th>Phone</th>
         <th>Date of Joining</th>
         <th>Status</th>
         <th>Actions</th>
@@ -28,6 +29,7 @@ export default function EmployeeTable({
         <td>{item.id}</td>
         <td>{item.department}</td>
         <td>{item.designation}</td>
+        <td>{item.phone || "Not Provided"}</td>
         <td>{item.joinedDate || "Not Provided"}</td>
         <td>
           <StatusBadge>{item.status}</StatusBadge>

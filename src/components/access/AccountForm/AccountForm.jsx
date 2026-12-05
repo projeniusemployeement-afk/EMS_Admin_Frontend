@@ -12,6 +12,7 @@ const blank = {
   department: "",
   designation: "",
   joinedDate: "",
+  phone: "",
   role: "admin",
   status: "active",
   permissions: {},
@@ -36,6 +37,7 @@ export default function AccountForm({
       designation: DESIGNATIONS.includes(initial.designation) ? initial.designation : "Other",
       customDesignation: DESIGNATIONS.includes(initial.designation) ? "" : initial.designation,
       joinedDate: initial.joinedDate || "",
+      phone: initial.phone || "",
       permissions: Object.fromEntries(ADMIN_PAGES.map(page => [page.id, initial.permissions?.[page.id] === true])),
       password: "", confirmPassword: ""
     };
@@ -66,6 +68,7 @@ export default function AccountForm({
       department: (form.department === "Other" ? form.customDepartment : form.department).trim(),
       designation: (form.designation === "Other" ? form.customDesignation : form.designation).trim(),
       joinedDate: form.joinedDate || "",
+      phone: form.phone.trim(),
       ...(!editing ? { role: form.role, status: form.status, permissions: form.role === "admin" ? form.permissions ?? {} : {} } : (!statusReadOnly ? { status: form.status } : {}))
     };
     setSaving(true);
@@ -123,6 +126,7 @@ export default function AccountForm({
     <label className="admin-field">Designation<select value={form.designation} onChange={change("designation")} required><option value="">Choose designation</option>{DESIGNATIONS.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
     {form.designation === "Other" && <label className="admin-field">Custom designation<input value={form.customDesignation || ""} onChange={change("customDesignation")} required /></label>}
     <label className="admin-field">Date of Joining<input type="date" value={form.joinedDate || ""} onChange={change("joinedDate")} required={!editing && form.role === "staff"} /><small>{form.role === "staff" ? "Required for employee accounts." : "Optional for Admin accounts."}</small></label>
+    <label className="admin-field">Phone number<input type="tel" autoComplete="tel" value={form.phone || ""} onChange={change("phone")} maxLength="40" pattern="[+0-9().\s-]{7,40}" title="Enter 7–20 digits, with optional +, spaces, parentheses, dots or hyphens." /><small>Enter a phone number with 7–20 digits.</small></label>
     {editing ? <label className="admin-field">Role<input className="admin-generated-input" value={form.role === "staff" ? "Staff" : "Admin"} readOnly /></label> : <label className="admin-field">Role<select value={staffOnly ? "staff" : form.role} onChange={changeRole} disabled={staffOnly}>
         {!staffOnly && <option value="admin">Admin</option>}
         <option value="staff">Staff</option>
