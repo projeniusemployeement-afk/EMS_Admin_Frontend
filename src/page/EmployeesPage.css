@@ -1,0 +1,129 @@
+.admin-employee-toolbar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1.35fr) minmax(145px, .8fr) minmax(145px, .8fr) minmax(230px, 1.45fr) auto;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.admin-employee-toolbar > .admin-search,
+.admin-employee-toolbar > .admin-filter-select,
+.admin-joining-date-filter > .admin-filter-select,
+.admin-joining-date-values > .admin-filter-select {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+}
+
+.admin-employee-toolbar > .admin-search {
+  min-height: 38px;
+}
+
+.admin-joining-date-filter {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-joining-date-values {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.admin-joining-date-values--range .admin-field {
+  min-width: 0;
+  gap: 5px;
+}
+
+.admin-joining-date-values--range input {
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 8px;
+}
+
+.admin-employee-toolbar .admin-report-downloads {
+  align-self: start;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+
+.admin-employee-toolbar .admin-report-downloads .admin-button {
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.admin-employee-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 14px;
+}
+
+.admin-employee-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+@media (max-width: 1250px) {
+  .admin-employee-toolbar {
+    grid-template-columns: minmax(200px, 1.3fr) repeat(2, minmax(140px, .8fr));
+  }
+
+  .admin-joining-date-filter {
+    grid-column: span 2;
+    grid-template-columns: minmax(180px, .8fr) minmax(230px, 1.2fr);
+    align-items: start;
+  }
+
+  .admin-employee-toolbar .admin-report-downloads {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 720px) {
+  .admin-employee-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-employee-toolbar > .admin-search,
+  .admin-joining-date-filter {
+    grid-column: 1 / -1;
+  }
+
+  .admin-joining-date-filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-employee-toolbar .admin-report-downloads {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+@media (max-width: 400px) {
+  .admin-employee-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-employee-toolbar > .admin-search,
+  .admin-joining-date-filter,
+  .admin-employee-toolbar .admin-report-downloads {
+    grid-column: 1;
+  }
+
+  .admin-employee-toolbar .admin-report-downloads {
+    width: 100%;
+  }
+
+  .admin-employee-toolbar .admin-report-downloads .admin-button {
+    flex: 1;
+    padding-inline: 8px;
+  }
+}

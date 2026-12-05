@@ -11,6 +11,7 @@ import { createCsvBlob } from "../utils/csvExport.js";
 import { downloadBlob } from "../utils/pdfExport.js";
 import AccountForm from "../components/access/AccountForm/AccountForm.jsx";
 import "../components/employees/EmployeeDetails/EmployeeDetails.css";
+import "./EmployeesPage.css";
 export default function EmployeesPage({
   employees,
   updateEmployee,
@@ -28,6 +29,7 @@ export default function EmployeesPage({
   const [modal, setModal] = useState("");
   const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(false);
+  const [joiningMode, setJoiningMode] = useState("");
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -36,7 +38,7 @@ export default function EmployeesPage({
   const [pageSize, setPageSize] = useState(10);
   const [photoUrl, setPhotoUrl] = useState("");
   const [createFeedback, setCreateFeedback] = useState("");
-  useEffect(() => { setPage(1); }, [search, department, status, month, year, fromDate, toDate, pageSize]);
+  useEffect(() => { setPage(1); }, [search, department, status, joiningMode, month, year, fromDate, toDate, pageSize]);
   useEffect(() => { setPage(1); }, [employees.length]);
   useEffect(() => {
     let active = true; let url = "";
@@ -55,8 +57,9 @@ export default function EmployeesPage({
   }
   const filtered = useMemo(() => employees.filter(item => {
     const joined = item.joinedDate || "";
-    return [item.name, item.id, item.email, item.loginId, item.designation, item.phone].join(" ").toLowerCase().includes(search.toLowerCase()) && (department === "All departments" || item.department === department) && (status === "All statuses" || item.status === status) && (!month || joined.slice(5, 7) === month) && (!year || joined.slice(0, 4) === year) && (!fromDate || joined >= fromDate) && (!toDate || joined <= toDate);
-  }), [employees, search, department, status, month, year, fromDate, toDate]);
+    const matchesJoiningDate = !joiningMode || (joiningMode === "month" && joined.slice(5, 7) === month && (!year || joined.slice(0, 4) === year)) || (joiningMode === "year" && joined.slice(0, 4) === year) || (joiningMode === "range" && (!fromDate || joined >= fromDate) && (!toDate || joined <= toDate));
+    return [item.name, item.id, item.email, item.loginId, item.designation, item.phone].join(" ").toLowerCase().includes(search.toLowerCase()) && (department === "All departments" || item.department === department) && (status === "All statuses" || item.status === status) && matchesJoiningDate;
+  }), [employees, search, department, status, joiningMode, month, year, fromDate, toDate]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const pageItems = filtered.slice((page - 1) * pageSize, page * pageSize);
   function employeeExportRows() {
@@ -95,28 +98,34 @@ export default function EmployeesPage({
     </div>
     <div className="admin-card-body">
       {createFeedback && <p className="admin-form-success" role="status">{createFeedback}</p>}
-      <div className="admin-toolbar">
+      <div className="admin-employee-toolbar">
         <SearchBar value={search} onChange={setSearch} placeholder="Search name, ID or email" />
-        <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
+        <select className="admin-filter-select" aria-label="Department" value={department} onChange={event => setDepartment(event.target.value)}>
           <option>All departments</option>{[...new Set(employees.map(item => item.department))].map(item =>
           <option key={item}>{item}</option>)}</select>
-        <select className="admin-filter-select" value={status} onChange={event => setStatus(event.target.value)}>
+        <select className="admin-filter-select" aria-label="Employment status" value={status} onChange={event => setStatus(event.target.value)}>
           <option>All statuses</option>
           <option>Active</option>
           <option>On leave</option>
           <option>Inactive</option>
         </select>
+        <div className="admin-joining-date-filter">
+          <select className="admin-filter-select" aria-label="Joining Date filter mode" value={joiningMode} onChange={event => { setJoiningMode(event.target.value); setMonth(""); setYear(""); setFromDate(""); setToDate(""); }}>
+            <option value="">Joining Date: All</option><option value="month">By Month</option><option value="year">By Year</option><option value="range">Custom Date Range</option>
+          </select>
+          {joiningMode === "month" && <div className="admin-joining-date-values">
+            <select className="admin-filter-select" aria-label="Joining month" value={month} onChange={event => setMonth(event.target.value)}><option value="">Choose month</option>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={String(i + 1).padStart(2, "0")}>{new Date(2000, i).toLocaleString("en", { month: "long" })}</option>)}</select>
+            <select className="admin-filter-select" aria-label="Joining year (optional)" value={year} onChange={event => setYear(event.target.value)}><option value="">Any year</option>{[...new Set(employees.map(item => item.joinedDate?.slice(0, 4)).filter(Boolean))].sort((a,b) => b.localeCompare(a)).map(value => <option key={value}>{value}</option>)}</select>
+          </div>}
+          {joiningMode === "year" && <select className="admin-filter-select" aria-label="Joining year" value={year} onChange={event => setYear(event.target.value)}><option value="">Choose year</option>{[...new Set(employees.map(item => item.joinedDate?.slice(0, 4)).filter(Boolean))].sort((a,b) => b.localeCompare(a)).map(value => <option key={value}>{value}</option>)}</select>}
+          {joiningMode === "range" && <div className="admin-joining-date-values admin-joining-date-values--range"><label className="admin-field">From<input type="date" aria-label="Joining date from" value={fromDate} max={toDate || undefined} onChange={event => setFromDate(event.target.value)} /></label><label className="admin-field">To<input type="date" aria-label="Joining date to" value={toDate} min={fromDate || undefined} onChange={event => setToDate(event.target.value)} /></label></div>}
+        </div>
         <div className="admin-report-downloads" aria-label="Export employee directory">
           <button className="admin-button admin-button--secondary" type="button" onClick={exportCsv}>Download CSV</button>
           <button className="admin-button admin-button--primary" type="button" onClick={exportPdf}>Download PDF</button>
         </div>
       </div>
-      <div className="admin-toolbar" aria-label="Joining date filters">
-        <select className="admin-filter-select" aria-label="Joining month" value={month} onChange={event => setMonth(event.target.value)}><option value="">All months</option>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={String(i + 1).padStart(2, "0")}>{new Date(2000, i).toLocaleString("en", { month: "long" })}</option>)}</select>
-        <select className="admin-filter-select" aria-label="Joining year" value={year} onChange={event => setYear(event.target.value)}><option value="">All years</option>{[...new Set(employees.map(item => item.joinedDate?.slice(0, 4)).filter(Boolean))].sort((a,b) => b.localeCompare(a)).map(value => <option key={value}>{value}</option>)}</select>
-        <label className="admin-field">From date<input type="date" value={fromDate} max={toDate || undefined} onChange={event => setFromDate(event.target.value)} /></label><label className="admin-field">To date<input type="date" value={toDate} min={fromDate || undefined} onChange={event => setToDate(event.target.value)} /></label>
-        <button className="admin-button admin-button--secondary" type="button" onClick={() => { setSearch(""); setDepartment("All departments"); setStatus("All statuses"); setMonth(""); setYear(""); setFromDate(""); setToDate(""); }}>Clear filters</button>
-      </div>
+      <div className="admin-employee-filter-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => { setSearch(""); setDepartment("All departments"); setStatus("All statuses"); setJoiningMode(""); setMonth(""); setYear(""); setFromDate(""); setToDate(""); }}>Clear filters</button></div>
       <EmployeeTable employees={pageItems} onView={item => {
           setSelectedEmployee(item);
           setModal("details"); }} />
