@@ -33,7 +33,6 @@ export default function AttendancePage({
     const now = new Date();
     return { from: `${toMonthKey(now)}-01`, to: toDateKey(new Date(now.getFullYear(), now.getMonth() + 1, 0)) };
   });
-  const [period, setPeriod] = useState("This Month");
   const [rangeAttendance, setRangeAttendance] = useState([]);
   const [rangeLoading, setRangeLoading] = useState(true);
   const [rangeError, setRangeError] = useState("");
@@ -58,23 +57,6 @@ export default function AttendancePage({
   const valid = useMemo(() => validateAttendanceRecords(rangeAttendance), [rangeAttendance]);
   const filtered = filterAttendanceRecords(valid, { employees, employeeId, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
   const summary = summarizeAttendance(filtered);
-  const selectPeriod = value => {
-    setPeriod(value);
-    if (value === "Custom Range") return;
-    const today = new Date();
-    let start, end;
-    if (value === "This Month") {
-      start = new Date(today.getFullYear(), today.getMonth(), 1);
-      end = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-    } else if (value === "Last Month") {
-      start = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-      end = new Date(today.getFullYear(), today.getMonth(), 0);
-    } else {
-      end = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6);
-    }
-    setRange({ from: toDateKey(start), to: toDateKey(end) });
-  };
   return <>
   <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." />
   <div className="admin-metric-grid">
@@ -107,12 +89,9 @@ export default function AttendancePage({
       </div>
     </div>
     <div className="admin-card-body">
-      <div className="admin-toolbar">
-        <div className="admin-attendance-range">
-          <label className="admin-field">From Date<input type="date" max={range.to} value={range.from} onChange={event => { const from = event.target.value; setPeriod("Custom Range"); setRange(current => ({ from, to: current.to < from ? from : current.to })); }} /></label>
-          <label className="admin-field">To Date<input type="date" min={range.from} value={range.to} onChange={event => { const to = event.target.value; setPeriod("Custom Range"); setRange(current => ({ from: current.from > to ? to : current.from, to })); }} /></label>
-        </div>
-        <label className="admin-field admin-attendance-period">Period<select value={period} onChange={event => selectPeriod(event.target.value)}><option>This Month</option><option>Last Month</option><option>Last 7 Days</option><option>Custom Range</option></select></label>
+      <div className="admin-toolbar admin-attendance-toolbar">
+        <label className="admin-field">From Date<input type="date" max={range.to} value={range.from} onChange={event => { const from = event.target.value; setRange(current => ({ from, to: current.to < from ? from : current.to })); }} /></label>
+        <label className="admin-field">To Date<input type="date" min={range.from} value={range.to} onChange={event => { const to = event.target.value; setRange(current => ({ from: current.from > to ? to : current.from, to })); }} /></label>
         <SearchBar value={search} onChange={setSearch} placeholder="Search employee" />
         <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
           <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...attendance.map(item => item.department)].filter(Boolean))].map(item =>
