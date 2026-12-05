@@ -53,6 +53,17 @@ export function validateAttendanceRecords(records) {
   });
   return [...unique.values()];
 }
+export function filterAttendanceRecords(records, { month, date = "", employees = [], employeeId = "All employees", department = "All departments", employeeType = "All employee types", status = "All statuses", search = "", checkout = "", onTime = false } = {}) {
+  const valid = validateAttendanceRecords(records);
+  const people = new Map(employees.map(person => [person.id, person]));
+  const normalizedSearch = search.toLowerCase();
+  return valid.filter(item => {
+    const person = people.get(item.employeeId);
+    const recordStatus = item.status || attendanceStatus(item.checkIn);
+    const type = person?.employeeType || person?.employmentType || person?.type || item.employeeType || item.employmentType || item.type || "";
+    return (!month || item.date.startsWith(month)) && (!date || item.date === date) && (!checkout || (checkout === "incomplete" && !item.checkOut)) && (!onTime || ["Present", "Grace Time"].includes(recordStatus)) && (employeeId === "All employees" || item.employeeId === employeeId) && (department === "All departments" || (person?.department || item.department) === department) && (employeeType === "All employee types" || type === employeeType) && (status === "All statuses" || recordStatus === status) && `${person?.name ?? item.employeeName ?? ""} ${item.employeeId}`.toLowerCase().includes(normalizedSearch);
+  }).sort((a, b) => b.date.localeCompare(a.date) || a.employeeId.localeCompare(b.employeeId));
+}
 export function summarizeAttendance(records) {
   const valid = validateAttendanceRecords(records);
   const present = valid.filter(record => record.status === "Present").length;

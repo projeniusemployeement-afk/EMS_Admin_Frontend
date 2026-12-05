@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildAccountCreatePayload } from "../src/utils/accountPayload.js";
 import { validateAccount } from "../src/utils/validationUtils.js";
 import { readListPage } from "../src/utils/apiListUtils.js";
-import { attendanceStatus, parseTime, validateAttendanceRecords } from "../src/utils/attendanceUtils.js";
+import { attendanceStatus, filterAttendanceRecords, parseTime, validateAttendanceRecords } from "../src/utils/attendanceUtils.js";
 
 test("Admin create payload omits server-owned identifiers and confirmation fields", () => {
   const form = { name: "Test Admin", role: "admin", department: "Operations", designation: "Coordinator", status: "active", password: "ValidAccountPass2026!", id: "", internalId: "unsafe", loginId: "legacy", employeeId: "client-id", email: "client@example.com", permissions: { dashboard: true } };
@@ -41,4 +41,19 @@ test("attendance records preserve validated server times", () => {
   assert.equal(records.length, 1);
   assert.equal(records[0].checkOut, "18:04:10");
   assert.equal(records[0].status, "Present");
+});
+
+test("attendance filters combine date, employee, department, type, status and search without shifting date keys", () => {
+  const records = [
+    { id: "a1", employeeId: "STAFF-1", date: "2026-10-27", checkIn: "09:15:32", department: "Ops" },
+    { id: "a2", employeeId: "STAFF-1", date: "2026-10-28", checkIn: "09:15:32", department: "Ops" },
+    { id: "a3", employeeId: "STAFF-2", date: "2026-10-27", checkIn: "10:40:00", department: "Finance" }
+  ];
+  const employees = [
+    { id: "STAFF-1", name: "Asha Rao", department: "Ops", employeeType: "Permanent" },
+    { id: "STAFF-2", name: "Ben Das", department: "Finance", employeeType: "Contract" }
+  ];
+  const filtered = filterAttendanceRecords(records, { month: "2026-10", date: "2026-10-27", department: "Ops", employeeType: "Permanent", status: "Present", search: "asha", employees });
+  assert.deepEqual(filtered.map(record => record.id), ["a1"]);
+  assert.deepEqual(filterAttendanceRecords(records, { month: "2026-10", date: "", employees }).map(record => record.id), ["a2", "a1", "a3"]);
 });

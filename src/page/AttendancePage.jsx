@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
-import { attendanceStatus, summarizeAttendance, validateAttendanceRecords } from "../utils/attendanceUtils.js";
-import { formatDate, toMonthKey } from "../utils/dateUtils.js";
+import { attendanceStatus, filterAttendanceRecords, summarizeAttendance, validateAttendanceRecords } from "../utils/attendanceUtils.js";
+import { formatDate, isDateKey, toMonthKey } from "../utils/dateUtils.js";
 import StatusBadge from "../components/common/StatusBadge/StatusBadge.jsx";
 import EmptyState from "../components/common/EmptyState/EmptyState.jsx";
 import SearchBar from "../components/common/SearchBar/SearchBar.jsx";
@@ -12,30 +12,27 @@ export default function AttendancePage({
   attendanceLoading = false
 }) {
   const query = new URLSearchParams(window.location.search);
-  const selectedDate = query.get("date") || "";
-  const [month, setMonth] = useState(() => selectedDate.slice(0, 7) || toMonthKey());
+  const initialDate = query.get("date") || "";
+  const [month, setMonth] = useState(() => (isDateKey(initialDate) ? initialDate.slice(0, 7) : "") || toMonthKey());
+  const [selectedDate, setSelectedDate] = useState(() => isDateKey(initialDate) ? initialDate : "");
   const [employeeId, setEmployeeId] = useState("All employees");
   const [department, setDepartment] = useState("All departments");
+  const [employeeType, setEmployeeType] = useState("All employee types");
   const [status, setStatus] = useState(() => query.get("status") || "All statuses");
   const checkoutFilter = query.get("checkout") || "";
   const onTimeFilter = query.get("ontime") === "true";
   const [search, setSearch] = useState("");
   const [photoRecord, setPhotoRecord] = useState(null);
   const valid = useMemo(() => validateAttendanceRecords(attendance), [attendance]);
-  const monthRecords = valid.filter(item => item.date.startsWith(month));
-  const filtered = valid.filter(item => {
-    const person = employees.find(employee => employee.id === item.employeeId);
-    const recordStatus = item.status || attendanceStatus(item.checkIn);
-    return item.date.startsWith(month) && (!selectedDate || item.date === selectedDate) && (!checkoutFilter || (checkoutFilter === "incomplete" && !item.checkOut)) && (!onTimeFilter || ["Present", "Grace Time"].includes(recordStatus)) && (employeeId === "All employees" || item.employeeId === employeeId) && (department === "All departments" || (person?.department || item.department) === department) && (status === "All statuses" || recordStatus === status) && `${person?.name ?? item.employeeName ?? ""} ${item.employeeId}`.toLowerCase().includes(search.toLowerCase());
-  }).sort((a, b) => b.date.localeCompare(a.date) || a.employeeId.localeCompare(b.employeeId));
-  const summary = summarizeAttendance(employeeId === "All employees" ? monthRecords : monthRecords.filter(item => item.employeeId === employeeId));
+  const filtered = filterAttendanceRecords(valid, { month, date: selectedDate, employees, employeeId, department, employeeType, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
+  const summary = summarizeAttendance(filtered);
   return <>
   <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." />
   <div className="admin-metric-grid">
     <div className="admin-metric">
-      <span className="admin-metric-label">Attendance records</span>
+      <span className="admin-metric-label">Monthly Attendance Records</span>
       <b className="admin-metric-value">{summary.total}</b>
-      <small className="admin-metric-note">Selected month</small>
+      <small className="admin-metric-note">For the selected month</small>
     </div>
     <div className="admin-metric">
       <span className="admin-metric-label">Present</span>
@@ -62,12 +59,15 @@ export default function AttendancePage({
     </div>
     <div className="admin-card-body">
       <div className="admin-toolbar">
-        <label className="admin-field admin-month-field">Month<input type="month" value={month} onChange={event => setMonth(event.target.value)} />
+        <label className="admin-field admin-month-field">Month<input type="month" value={month} onChange={event => { setMonth(event.target.value); setSelectedDate(""); }} />
         </label>
+        <label className="admin-field admin-date-field">Date<input type="date" value={selectedDate} onChange={event => { const date = event.target.value; setSelectedDate(date); if (date) setMonth(date.slice(0, 7)); }} /></label>
         <SearchBar value={search} onChange={setSearch} placeholder="Search employee" />
         <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
           <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...attendance.map(item => item.department)].filter(Boolean))].map(item =>
           <option key={item}>{item}</option>)}</select>
+        <select className="admin-filter-select" value={employeeType} onChange={event => setEmployeeType(event.target.value)}>
+          <option>All employee types</option>{[...new Set(employees.map(item => item.employeeType || item.employmentType || item.type).filter(Boolean))].map(item => <option key={item}>{item}</option>)}</select>
         <select className="admin-filter-select" value={employeeId} onChange={event => setEmployeeId(event.target.value)}>
           <option>All employees</option>{employees.map(item =>
           <option key={item.id} value={item.id}>{item.name}</option>)}</select>
