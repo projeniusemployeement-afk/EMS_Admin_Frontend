@@ -237,3 +237,8 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-app-shell *, .admin-login-shell * { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Keep the attendance search input transparent inside its bordered control. */
+.admin-app-shell .admin-main-inner .admin-attendance-toolbar .admin-search { box-sizing: border-box; border: 1px solid var(--admin-input-border); border-radius: 7px; background: var(--admin-surface); }
+.admin-app-shell .admin-main-inner .admin-attendance-toolbar .admin-search input { flex: 1 1 auto; width: 0; min-width: 0; height: 36px; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: var(--admin-text); }
+.admin-app-shell .admin-main-inner .admin-attendance-toolbar .admin-search:focus-within { outline: 3px solid #3568d4; outline-offset: 2px; border-color: #3568d4; }
