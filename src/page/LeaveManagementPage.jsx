@@ -67,7 +67,6 @@ export default function LeaveManagementPage({
               <th>Leave type</th>
               <th>Dates</th>
               <th>Days</th>
-              <th>Submitted</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -81,7 +80,6 @@ export default function LeaveManagementPage({
               <td>{item.type}</td>
               <td>{formatDate(item.startDate)} – {formatDate(item.endDate)}</td>
               <td>{item.days}</td>
-              <td>{formatDate(item.submittedAt)}</td>
               <td>
                 <StatusBadge>{item.status}</StatusBadge>
               </td>

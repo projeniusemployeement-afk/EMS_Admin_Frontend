@@ -23,11 +23,7 @@ const normalizeRangeAttendance = item => {
     locationCoordinates: coordinateText
   };
 };
-export default function AttendancePage({
-  attendance = [],
-  employees,
-  attendanceLoading = false
-}) {
+export default function AttendancePage({ employees = [] }) {
   const query = new URLSearchParams(window.location.search);
   const [range, setRange] = useState(() => {
     const now = new Date();
@@ -35,8 +31,8 @@ export default function AttendancePage({
   });
   const [rangeAttendance, setRangeAttendance] = useState([]);
   const [rangeLoading, setRangeLoading] = useState(true);
+  const [rangeLoaded, setRangeLoaded] = useState(false);
   const [rangeError, setRangeError] = useState("");
-  const [employeeId, setEmployeeId] = useState("All employees");
   const [department, setDepartment] = useState("All departments");
   const [status, setStatus] = useState(() => query.get("status") || "All statuses");
   const checkoutFilter = query.get("checkout") || "";
@@ -45,17 +41,35 @@ export default function AttendancePage({
   const [photoRecord, setPhotoRecord] = useState(null);
   useEffect(() => {
     let active = true;
+    let requestPending = false;
+    let loaded = false;
     const params = new URLSearchParams({ from: range.from, to: range.to });
     setRangeLoading(true);
-    setRangeError("");
-    adminApi.getAll(`/attendance/organization?${params}`)
-      .then(records => { if (active) setRangeAttendance(records.map(normalizeRangeAttendance)); })
-      .catch(error => { if (active) { setRangeAttendance([]); setRangeError(error.message || "Attendance records could not be loaded."); } })
-      .finally(() => { if (active) setRangeLoading(false); });
-    return () => { active = false; };
+    setRangeLoaded(false);
+    const loadRange = async () => {
+      if (!active || requestPending || (loaded && document.visibilityState === "hidden")) return;
+      requestPending = true;
+      setRangeError("");
+      try {
+        const records = await adminApi.getAll(`/attendance/organization?${params}`);
+        if (!active) return;
+        const nextAttendance = records.map(normalizeRangeAttendance);
+        setRangeAttendance(current => JSON.stringify(current) === JSON.stringify(nextAttendance) ? current : nextAttendance);
+        loaded = true;
+        setRangeLoaded(true);
+      } catch (error) {
+        if (active) setRangeError(error.message || "Attendance records could not be loaded.");
+      } finally {
+        requestPending = false;
+        if (active) setRangeLoading(false);
+      }
+    };
+    loadRange();
+    const timer = window.setInterval(loadRange, 5 * 60 * 1000);
+    return () => { active = false; window.clearInterval(timer); };
   }, [range.from, range.to]);
   const valid = useMemo(() => validateAttendanceRecords(rangeAttendance), [rangeAttendance]);
-  const filtered = filterAttendanceRecords(valid, { employees, employeeId, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
+  const filtered = filterAttendanceRecords(valid, { employees, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
   const summary = summarizeAttendance(filtered);
   return <>
   <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." />
@@ -94,15 +108,14 @@ export default function AttendancePage({
         <label className="admin-field">To Date<input type="date" min={range.from} value={range.to} onChange={event => { const to = event.target.value; setRange(current => ({ from: current.from > to ? to : current.from, to })); }} /></label>
         <SearchBar value={search} onChange={setSearch} placeholder="Search employee" />
         <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
-          <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...attendance.map(item => item.department)].filter(Boolean))].map(item =>
+          <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...rangeAttendance.map(item => item.department)].filter(Boolean))].map(item =>
           <option key={item}>{item}</option>)}</select>
-        <select className="admin-filter-select" value={employeeId} onChange={event => setEmployeeId(event.target.value)}>
-          <option>All employees</option>{employees.map(item =>
-          <option key={item.id} value={item.id}>{item.name}</option>)}</select>
         <select className="admin-filter-select" value={status} onChange={event => setStatus(event.target.value)}>
           <option>All statuses</option>{["Present", "Grace Time", "Delayed", "Absent", "Leave"].map(item =>
           <option key={item}>{item}</option>)}</select>
-      </div>{(attendanceLoading || rangeLoading) ? <p className="admin-empty-inline" role="status">Refreshing attendance records…</p> : rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : filtered.length ? <div className="admin-table-wrap">
+      </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records…</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
+        {rangeError && <p className="admin-form-error" role="alert">Attendance refresh failed: {rangeError}. Showing the last loaded records.</p>}
+        {filtered.length ? <div className="admin-table-wrap">
         <table className="admin-table">
           <thead>
             <tr>
@@ -129,11 +142,12 @@ export default function AttendancePage({
               <td>
                 <StatusBadge>{item.status || attendanceStatus(item.checkIn)}</StatusBadge>
               </td>
-              <td><button type="button" className="admin-button admin-button--secondary" onClick={() => setPhotoRecord({ ...item, employeeName: person?.name ?? item.employeeName })}>View photo</button></td>
+              <td>{item.hasPhoto === true && ["Present", "Grace Time", "Delayed"].includes(item.status || attendanceStatus(item.checkIn)) && <button type="button" className="admin-button admin-button--secondary" onClick={() => setPhotoRecord({ ...item, employeeName: person?.name ?? item.employeeName })}>View photo</button>}</td>
             </tr>;
                         })}</tbody>
         </table>
-      </div> : <EmptyState title="No attendance records" description="There are no records for the selected filters." />}</div>
+      </div> : <EmptyState title="No attendance records" description="There are no records for the selected filters." />}
+      </>}</div>
   </div>
   {photoRecord && <AttendancePhotoPreview record={photoRecord} onClose={() => setPhotoRecord(null)} />}
 </>;

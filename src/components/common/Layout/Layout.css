@@ -28,7 +28,7 @@
 .admin-card-header p { margin: 4px 0 0; color: #94a0af; font-size: 10px; }
 .admin-card-body { padding: 19px; }
 .admin-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-.admin-attendance-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; }
+.admin-attendance-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.35fr) repeat(2, minmax(0, 1fr)); align-items: end; gap: 10px; }
 .admin-attendance-toolbar > .admin-field { min-width: 0; gap: 6px; }
 .admin-attendance-toolbar input[type="date"], .admin-attendance-toolbar select { width: 100%; min-width: 0; min-height: 38px; height: 38px; padding: 0 9px; }
 .admin-attendance-toolbar .admin-search { width: 100%; min-width: 0; min-height: 38px; height: 38px; }

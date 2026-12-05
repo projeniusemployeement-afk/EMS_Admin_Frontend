@@ -62,7 +62,6 @@ export default function AppRoutes() {
     const keys = [];
     const add = (key, promise) => { keys.push(key); tasks.push(promise); };
     if (routes.some(route => route.permission === "/employees")) add("employees", getAll("/users/employees"));
-    if (routes.some(route => route.permission === "/attendance")) add("attendance", getAll("/attendance/organization"));
     if (routes.some(route => route.permission === "/reports")) add("report", adminApi.request("/reports/attendance?from=2000-01-01&to=2099-12-31"));
     if (routes.some(route => route.permission === "/dashboard")) add("dashboard", adminApi.request("/dashboard/overview"));
     if (routes.some(route => route.permission === "/leave")) add("leaves", getAll("/leaves"));
@@ -71,11 +70,6 @@ export default function AppRoutes() {
     const results = await Promise.all(tasks);
     const values = Object.fromEntries(keys.map((key, index) => [key, results[index]]));
     if (values.employees) setEmployees(values.employees.map(normalizeEmployee));
-    if (values.attendance) {
-      const normalized = values.attendance.map(normalizeAttendance);
-      setAttendance(normalized);
-      if (!values.employees) setEmployees(current => current.length ? current : [...new Map(normalized.map(item => [item.employeeId, { id: item.employeeId, employeeId: item.employeeId, name: item.employeeName || item.employeeId, department: item.department || "", status: "Active" }])).values()]);
-    }
     if (values.report?.records) setAttendance(values.report.records.map(normalizeAttendance));
     if (values.report?.employees && !values.employees) setEmployees(values.report.employees.map(normalizeEmployee));
     if (values.dashboard) setDashboardOverview(values.dashboard);
@@ -84,29 +78,26 @@ export default function AppRoutes() {
     if (values.settings) setSettings(normalizeSettings(values.settings));
   }, []);
   useEffect(() => {
-    if (!account || !["/calendar", "/home", "/dashboard", "/attendance", "/reports"].includes(path)) return undefined;
+    if (!account || !["/calendar", "/home", "/dashboard", "/reports"].includes(path)) return undefined;
     let active = true;
     let loadingLatest = false;
     const load = async () => {
       if (loadingLatest) return;
       loadingLatest = true;
       const wantsCalendar = ["/calendar", "/home", "/dashboard"].includes(path) && canAccessPage(account, "calendar");
-      const wantsAttendance = path === "/attendance" && canAccessPage(account, "attendance");
       const wantsReport = path === "/reports" && canAccessPage(account, "reports");
       if (path === "/calendar") setCalendarLoading(true);
-      if (wantsAttendance || wantsReport) setAttendanceLoading(true);
+      if (wantsReport) setAttendanceLoading(true);
       try {
-        const [latestEvents, overview, attendanceRecords, report, employeeRecords] = await Promise.all([
+        const [latestEvents, overview, report, employeeRecords] = await Promise.all([
           wantsCalendar ? getAll("/calendar") : Promise.resolve(null),
           path === "/dashboard" ? adminApi.request(`/dashboard/overview${window.location.search}`) : Promise.resolve(null),
-          wantsAttendance ? getAll("/attendance/organization") : Promise.resolve(null),
           wantsReport ? adminApi.request("/reports/attendance?from=2000-01-01&to=2099-12-31") : Promise.resolve(null),
-          (wantsAttendance || wantsReport) && canAccessPage(account, "employees") ? getAll("/users/employees") : Promise.resolve(null)
+          wantsReport && canAccessPage(account, "employees") ? getAll("/users/employees") : Promise.resolve(null)
         ]);
         if (!active) return;
         if (latestEvents) setEvents(latestEvents.map(normalizeEvent));
         if (overview) setDashboardOverview(overview);
-        if (attendanceRecords) setAttendance(attendanceRecords.map(normalizeAttendance));
         if (report?.records) setAttendance(report.records.map(normalizeAttendance));
         if (report?.employees) setEmployees(report.employees.map(normalizeEmployee));
         if (employeeRecords) setEmployees(employeeRecords.map(normalizeEmployee));
@@ -114,11 +105,11 @@ export default function AppRoutes() {
       } catch (error) { if (active) setDataError(error.message || "Shared portal data could not be loaded."); }
       finally {
         loadingLatest = false;
-        if (active) { setCalendarLoading(false); setAttendanceLoading(false); }
+        if (active) { setCalendarLoading(false); if (wantsReport) setAttendanceLoading(false); }
       }
     };
     load();
-    const timer = ["/calendar", "/attendance", "/reports", "/dashboard"].includes(path) ? window.setInterval(load, 60000) : null;
+    const timer = ["/calendar", "/reports", "/dashboard"].includes(path) ? window.setInterval(load, 60000) : null;
     window.addEventListener("focus", load);
     return () => { active = false; if (timer) window.clearInterval(timer); window.removeEventListener("focus", load); };
   }, [path, account]);
