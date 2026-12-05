@@ -13,18 +13,16 @@ export default function AttendancePage({
 }) {
   const query = new URLSearchParams(window.location.search);
   const initialDate = query.get("date") || "";
-  const [month, setMonth] = useState(() => (isDateKey(initialDate) ? initialDate.slice(0, 7) : "") || toMonthKey());
   const [selectedDate, setSelectedDate] = useState(() => isDateKey(initialDate) ? initialDate : "");
   const [employeeId, setEmployeeId] = useState("All employees");
   const [department, setDepartment] = useState("All departments");
-  const [employeeType, setEmployeeType] = useState("All employee types");
   const [status, setStatus] = useState(() => query.get("status") || "All statuses");
   const checkoutFilter = query.get("checkout") || "";
   const onTimeFilter = query.get("ontime") === "true";
   const [search, setSearch] = useState("");
   const [photoRecord, setPhotoRecord] = useState(null);
   const valid = useMemo(() => validateAttendanceRecords(attendance), [attendance]);
-  const filtered = filterAttendanceRecords(valid, { month, date: selectedDate, employees, employeeId, department, employeeType, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
+  const filtered = filterAttendanceRecords(valid, { date: selectedDate, employees, employeeId, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
   const summary = summarizeAttendance(filtered);
   return <>
   <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." />
@@ -59,15 +57,11 @@ export default function AttendancePage({
     </div>
     <div className="admin-card-body">
       <div className="admin-toolbar">
-        <label className="admin-field admin-month-field">Month<input type="month" value={month} onChange={event => { setMonth(event.target.value); setSelectedDate(""); }} />
-        </label>
-        <label className="admin-field admin-date-field">Date<input type="date" value={selectedDate} onChange={event => { const date = event.target.value; setSelectedDate(date); if (date) setMonth(date.slice(0, 7)); }} /></label>
+        <label className="admin-field admin-date-field">Date<input type="date" value={selectedDate} onChange={event => setSelectedDate(event.target.value)} /></label>
         <SearchBar value={search} onChange={setSearch} placeholder="Search employee" />
         <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
           <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...attendance.map(item => item.department)].filter(Boolean))].map(item =>
           <option key={item}>{item}</option>)}</select>
-        <select className="admin-filter-select" value={employeeType} onChange={event => setEmployeeType(event.target.value)}>
-          <option>All employee types</option>{[...new Set(employees.map(item => item.employeeType || item.employmentType || item.type).filter(Boolean))].map(item => <option key={item}>{item}</option>)}</select>
         <select className="admin-filter-select" value={employeeId} onChange={event => setEmployeeId(event.target.value)}>
           <option>All employees</option>{employees.map(item =>
           <option key={item.id} value={item.id}>{item.name}</option>)}</select>
