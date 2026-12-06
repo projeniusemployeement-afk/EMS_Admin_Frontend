@@ -11,6 +11,8 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [deletingAll, setDeletingAll] = useState(false);
+  const [selected, setSelected] = useState(() => new Set());
+  const [deletingSelected, setDeletingSelected] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -28,6 +30,15 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
   }, [refresh]);
 
   const unreadCount = items.filter(item => !item.read).length;
+  const selectedCount = items.filter(item => selected.has(item.id)).length;
+  function selectAll() { setSelected(new Set(items.map(item => item.id))); }
+  function deselectAll() { setSelected(new Set()); }
+  async function markUnread(item) {
+    if (!item.read) return;
+    setItems(current => current.map(row => row.id === item.id ? { ...row, read: false } : row));
+    try { await adminApi.request(`/notifications/${encodeURIComponent(item.id)}/unread`, { method: "PATCH", body: {} }); await refreshUnreadNotifications(); }
+    catch (requestError) { setError(requestError.message || "Notification could not be marked as unread."); refresh(); }
+  }
   async function markRead(item) {
     if (item.read) return;
     setItems(current => current.map(row => row.id === item.id ? { ...row, read: true } : row));
@@ -73,6 +84,19 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     } catch (requestError) { setError(requestError.message || "Notifications could not be deleted."); }
     finally { setDeletingAll(false); }
   }
+  async function deleteSelected() {
+    const ids = items.filter(item => selected.has(item.id)).map(item => item.id);
+    if (!ids.length || deletingSelected || !window.confirm(`Delete ${ids.length} selected notification${ids.length === 1 ? "" : "s"}? This cannot be undone.`)) return;
+    setDeletingSelected(true); setError(""); setNotice("");
+    try {
+      const result = await adminApi.request("/notifications/selected/delete", { method: "POST", body: { ids } });
+      setItems(current => current.filter(item => !ids.includes(item.id)));
+      setSelected(new Set());
+      await refreshUnreadNotifications?.();
+      setNotice(`${result?.deleted || 0} selected notification${result?.deleted === 1 ? "" : "s"} deleted.`);
+    } catch (requestError) { setError(requestError.message || "Selected notifications could not be deleted."); }
+    finally { setDeletingSelected(false); }
+  }
   function openNotification(item) {
     markRead(item);
     if (destinations.has(item.actionUrl)) navigate(item.actionUrl);
@@ -82,12 +106,17 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     <header className="admin-notifications-heading">
       <h1>Notifications</h1>
       <span className="admin-notifications-unread">{unreadCount} unread</span>
+      <span className="admin-notifications-selected">{selectedCount} selected</span>
+      <button type="button" className="admin-notifications-mark-all" onClick={selectAll} disabled={!items.length || selectedCount === items.length}>Select all</button>
+      <button type="button" className="admin-notifications-mark-all" onClick={deselectAll} disabled={!selectedCount}>Deselect all</button>
+      <button type="button" className="admin-button admin-button--danger" onClick={deleteSelected} disabled={!selectedCount || deletingSelected}>{deletingSelected ? "Deleting…" : `Delete selected${selectedCount ? ` (${selectedCount})` : ""}`}</button>
       <button type="button" className="admin-notifications-mark-all" onClick={markAllRead} disabled={!unreadCount}>Mark all as read</button>
       <button type="button" className="admin-button admin-button--danger admin-notifications-delete-all" onClick={deleteAll} disabled={!items.length || deletingAll}>{deletingAll ? "Deleting…" : "Delete all"}</button>
     </header>
     {notice && <p className="admin-notifications-success" role="status">{notice}</p>}
     {error && <p className="admin-notifications-error" role="alert">{error}</p>}
-    {loading ? <p className="admin-notifications-empty" role="status">Loading notifications…</p> : items.length ? <div className="admin-notification-list">{items.map(item => <article key={item.id} className={`admin-notification-row ${item.read ? "is-read" : "is-unread"}`}>
+    {loading ? <p className="admin-notifications-empty" role="status">Loading notifications…</p> : items.length ? <div className="admin-notification-list">{items.map(item => <article key={item.id} className={`admin-notification-row ${item.read ? "is-read" : "is-unread"} ${selected.has(item.id) ? "is-selected" : ""}`}>
+      <label className="admin-notification-select"><input type="checkbox" checked={selected.has(item.id)} onChange={() => setSelected(current => { const next = new Set(current); next.has(item.id) ? next.delete(item.id) : next.add(item.id); return next; })} aria-label={`Select ${item.title}`} /></label>
       <span className={`admin-notification-icon admin-notification-icon--${item.kind}`} aria-hidden="true">{icons[item.kind] || icons.system}</span>
       <div className="admin-notification-content">
         <h2>{item.title}</h2>
@@ -96,7 +125,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
       </div>
       <span className={`admin-notification-read-indicator ${item.read ? "is-read" : "is-unread"}`} aria-label={item.read ? "Read" : "Unread"} title={item.read ? "Read" : "Unread"} />
       {destinations.has(item.actionUrl) && <button type="button" className="admin-notification-open" onClick={() => openNotification(item)}>Open</button>}
-      {!item.read && <button type="button" className="admin-notification-open" onClick={() => markRead(item)}>Mark read</button>}
+      {item.read ? <button type="button" className="admin-notification-open" onClick={() => markUnread(item)}>Mark unread</button> : <button type="button" className="admin-notification-open" onClick={() => markRead(item)}>Mark read</button>}
       <button type="button" className="admin-notification-open" aria-label={`Delete ${item.title}`} onClick={() => deleteItem(item)}>Delete</button>
     </article>)}</div> : <p className="admin-notifications-empty">No notifications yet.</p>}
   </section>;

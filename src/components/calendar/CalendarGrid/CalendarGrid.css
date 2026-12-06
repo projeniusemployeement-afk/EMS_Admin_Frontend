@@ -90,3 +90,14 @@
 .admin-app-shell[data-theme="dark"] .admin-event-details dt { color:#aebbd0; }
 .admin-app-shell[data-theme="dark"] .admin-event-details dd { color:#e4ebf5; }
 @media(max-width:700px) { .admin-upcoming-events { padding:0 10px 12px; } .admin-upcoming-event { grid-template-columns:minmax(0,1fr) auto; gap:7px 10px; } .admin-upcoming-event time,.admin-upcoming-time { grid-column:1/-1; } }@media(max-width:1050px){.admin-calendar-layout{grid-template-columns:1fr;}}
+.admin-calendar-selectors { display:flex;justify-content:center;gap:8px;margin-top:8px; }
+.admin-calendar-event-dot { position:absolute;left:calc(50% - 2px);bottom:4px;width:5px;height:5px;border-radius:50%;background:#3978d4; }
+.admin-calendar-event-dot--holiday { transform:translateX(-6px);background:#e56b45; }.admin-calendar-event-dot--meeting { transform:translateX(6px);background:#8b5bc7; }
+.admin-calendar-day--selected .admin-calendar-event-dot { background:#fff; }
+.admin-calendar-selectors label { display:flex;align-items:center;gap:5px;color:#64748b;font-size:11px; }
+.admin-calendar-selectors select { min-height:32px;padding:4px 8px;border:1px solid var(--admin-border,#dce3ed);border-radius:6px;background:var(--admin-card,#fff);color:var(--admin-text,#17243a);font:inherit; }
+.admin-calendar-legend { flex-wrap:wrap;gap:10px;align-items:center;font-size:11px; }
+.admin-calendar-legend-dot.company { background:#3978d4; }.admin-calendar-legend-dot.holiday { background:#e56b45; }.admin-calendar-legend-dot.meeting { background:#8b5bc7; }
+.admin-event-card { border-left:3px solid #3978d4;padding-left:10px; }.admin-event-card--holiday { border-left-color:#e56b45; }.admin-event-card--meeting { border-left-color:#8b5bc7; }
+.admin-event-category { padding:4px 8px;border-radius:20px;background:#e8f0ff;color:#285da9;font-size:11px;font-weight:700; }.admin-event-category--holiday { background:#fff0e9;color:#a74424; }.admin-event-category--meeting { background:#f2eaff;color:#68439b; }
+.admin-app-shell[data-theme="dark"] .admin-event-category { background:#233958;color:#bdd2ff; }.admin-app-shell[data-theme="dark"] .admin-event-category--holiday { background:#4b2a22;color:#ffc1a4; }.admin-app-shell[data-theme="dark"] .admin-event-category--meeting { background:#38264e;color:#d8baff; }

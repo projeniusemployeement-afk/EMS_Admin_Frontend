@@ -5,6 +5,11 @@
 .admin-notifications-mark-all:disabled { color:#9aa5b4; cursor:default; }
 .admin-notification-list { display:grid; }
 .admin-notification-row { display:flex; align-items:flex-start; gap:12px; padding:15px 2px; border-bottom:1px solid #e9edf3; }
+.admin-notification-row.is-selected { background:color-mix(in srgb,#4879e5 9%,transparent); }
+.admin-notification-select { display:grid;place-items:center;min-width:26px;min-height:32px;cursor:pointer; }
+.admin-notification-select input { width:18px;height:18px;accent-color:#3568d4; }
+.admin-notifications-selected { color:#315fc0;font-size:12px;font-weight:700; }
+.admin-notifications-heading button { min-height:38px;padding-inline:12px;font-size:12px; }
 .admin-notification-row:first-child { border-top:1px solid #e9edf3; }
 .admin-notification-icon { width:25px; height:25px; flex:0 0 25px; display:grid; place-items:center; color:#4268b1; font-size:15px; }
 .admin-notification-icon--leave { color:#a37822; }
