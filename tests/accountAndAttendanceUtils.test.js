@@ -4,6 +4,7 @@ import { buildAccountCreatePayload } from "../src/utils/accountPayload.js";
 import { validateAccount } from "../src/utils/validationUtils.js";
 import { readListPage } from "../src/utils/apiListUtils.js";
 import { attendanceStatus, filterAttendanceRecords, parseTime, summarizeAttendance, validateAttendanceRecords, workingHoursBetween } from "../src/utils/attendanceUtils.js";
+import { compareMonthlySummaries, paginateMonthlySummaries, previousMonthKey, summaryExportRows } from "../src/utils/attendanceSummaryUtils.js";
 
 test("Admin create payload omits server-owned identifiers and confirmation fields", () => {
   const form = { name: "Test Admin", role: "admin", department: "Operations", designation: "Coordinator", status: "active", password: "ValidAccountPass2026!", id: "", internalId: "unsafe", loginId: "legacy", employeeId: "client-id", email: "client@example.com", permissions: { dashboard: true } };
@@ -62,6 +63,34 @@ test("working hours show Pending until check-out and calculate completed duratio
   assert.equal(workingHoursBetween("09:00:00", ""), "Pending");
   assert.equal(workingHoursBetween("09:00:00", "17:30:00"), "8h 30m");
   assert.equal(workingHoursBetween("17:00:00", "09:00:00"), "Pending");
+});
+
+test("monthly employee pagination returns ten rows and clamps the page", () => {
+  const employees = Array.from({ length: 23 }, (_, index) => ({ employeeId: `EMP-${index}` }));
+  assert.equal(paginateMonthlySummaries(employees, 1).rows.length, 10);
+  assert.equal(paginateMonthlySummaries(employees, 3).rows.length, 3);
+  assert.deepEqual(paginateMonthlySummaries(employees, 8), { page: 3, pages: 3, rows: employees.slice(20) });
+});
+
+test("monthly comparison handles year boundaries, missing prior data, and zero percentage baselines", () => {
+  assert.equal(previousMonthKey("2026-01"), "2025-12");
+  assert.equal(previousMonthKey("2026-13"), "");
+  const current = { summaries: [{ employeeId: "EMP-1", presentDays: 3, approvedLeaveDays: 0, absentDays: 0, delayedEntries: 1, permissionDays: null, halfDays: null, lateEntryDeduction: 0, attendanceCredit: 3, eligibleWorkingDays: 3 }] };
+  const prior = { summaries: [{ employeeId: "EMP-1", presentDays: 0, approvedLeaveDays: 0, absentDays: 0, delayedEntries: 0, permissionDays: null, halfDays: null, lateEntryDeduction: 0, attendanceCredit: 0, eligibleWorkingDays: 0 }] };
+  const rows = compareMonthlySummaries(current, prior, "EMP-1");
+  assert.equal(rows.find(item => item.key === "presentDays").difference, 3);
+  assert.equal(rows.find(item => item.key === "attendancePercentage").current, 100);
+  assert.equal(rows.find(item => item.key === "attendancePercentage").previous, null);
+  assert.equal(rows.find(item => item.key === "attendancePercentage").percentageChange, null);
+});
+
+test("monthly CSV rows use selected employee summaries and keep unsupported policy fields explicit", () => {
+  const rows = summaryExportRows([{ employeeName: "Asha", employeeId: "EMP-1", department: "Ops", totalWorkingDays: 20, presentDays: 18, approvedLeaveDays: 1, absentDays: 1, delayedEntries: 2, lateEntryDeduction: 0.5, attendancePercentage: 95 }]);
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0][6], 2);
+  assert.equal(rows[0][7], 0.5);
+  assert.equal(rows[0][8], "Unavailable");
+  assert.equal(rows[0][9], "Unavailable");
 });
 
 test("attendance filters combine date, employee, department, type, status and search without shifting date keys", () => {

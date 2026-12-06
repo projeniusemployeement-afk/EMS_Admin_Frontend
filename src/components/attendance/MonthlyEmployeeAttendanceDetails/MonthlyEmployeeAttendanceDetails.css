@@ -1,0 +1,28 @@
+.admin-monthly-employee-tools { display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px; }
+.admin-monthly-employee-tools p { margin:0;color:var(--admin-muted,#526176);font-size:12px; }
+.admin-monthly-kpis { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px; }
+.admin-monthly-kpis span { display:flex;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid var(--admin-border,#dce3ed);border-radius:8px;color:var(--admin-muted,#526176);font-size:10px; }
+.admin-monthly-kpis b { color:var(--admin-text,#17243a);font-variant-numeric:tabular-nums; }
+.admin-monthly-calendar { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px; }
+.admin-monthly-calendar-weekday { padding:6px;text-align:center;color:var(--admin-muted,#526176);font-size:10px; }
+.admin-monthly-calendar-day,.admin-monthly-calendar-empty { min-width:0;min-height:64px;padding:6px;border:1px solid var(--admin-border,#dce3ed);border-radius:7px;background:var(--admin-surface,#fff);color:var(--admin-text,#17243a);text-align:left; }
+.admin-monthly-calendar-day { display:flex;flex-direction:column;gap:4px; }
+.admin-monthly-calendar-day span { font-weight:750;font-size:12px; }
+.admin-monthly-calendar-day small { overflow:hidden;text-overflow:ellipsis;font-size:9px;white-space:nowrap; }
+.admin-monthly-calendar-day--present { background:#e8f7ef;border-color:#c5e9d4;color:#287249; }
+.admin-monthly-calendar-day--delayed { background:#fff0ed;border-color:#f2d0c8;color:#ad5546; }
+.admin-monthly-calendar-day--absent { background:#fff0ed;border-color:#f2d0c8;color:#ad3f36; }
+.admin-monthly-calendar-day--leave { background:#e9f1ff;border-color:#ceddf7;color:#416db5; }
+.admin-monthly-calendar-day--permission { background:#f1eaff;border-color:#ddcff8;color:#7652a8; }
+.admin-monthly-calendar-day--half-day { background:#fff5dc;border-color:#f0e0aa;color:#9b7420; }
+.admin-monthly-calendar-day--neutral { background:#f2f4f7;border-color:#e2e6ec;color:#68768a; }
+.admin-monthly-calendar-day.is-selected { outline:2px solid #3268d2;outline-offset:1px; }
+.admin-monthly-calendar-legend { display:flex;flex-wrap:wrap;gap:9px 15px;margin:12px 0 18px; }
+.admin-monthly-calendar-legend span { display:inline-flex;align-items:center;gap:6px;color:var(--admin-muted,#526176);font-size:10px; }
+.admin-monthly-legend-dot { width:9px;height:9px;border-radius:50%;background:#8a96a5; }
+.admin-monthly-legend-dot--present { background:#37825b; }.admin-monthly-legend-dot--delayed { background:#b75c4a; }.admin-monthly-legend-dot--absent { background:#b33f36; }.admin-monthly-legend-dot--leave { background:#416db5; }.admin-monthly-legend-dot--permission { background:#7652a8; }.admin-monthly-legend-dot--half-day { background:#c28d20; }.admin-monthly-legend-dot--neutral { background:#8994a3; }
+.admin-monthly-selected-day,.admin-monthly-deduction-history,.admin-monthly-correction-counts,.admin-monthly-daily-list { margin-top:16px;padding-top:14px;border-top:1px solid var(--admin-border,#dce3ed); }
+.admin-monthly-selected-day h3,.admin-monthly-deduction-history h3,.admin-monthly-correction-counts h3,.admin-monthly-daily-list h3 { margin:0 0 10px;color:var(--admin-text,#17243a);font-size:13px; }
+.admin-monthly-selected-day p,.admin-monthly-deduction-history p,.admin-monthly-correction-counts p { color:var(--admin-muted,#526176);font-size:11px;line-height:1.5; }
+.admin-monthly-deduction-history>small { display:block;margin-top:8px;color:var(--admin-muted,#526176);font-size:10px; }
+@media(max-width:700px) { .admin-monthly-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }.admin-monthly-calendar { gap:3px; }.admin-monthly-calendar-day,.admin-monthly-calendar-empty { min-height:54px;padding:4px; }.admin-monthly-calendar-day small { font-size:8px; }.admin-monthly-employee-tools { align-items:flex-start;flex-direction:column; } }
