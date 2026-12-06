@@ -32,7 +32,7 @@ export default function EmployeeTable({
         <td>{item.phone || "Not Provided"}</td>
         <td>{item.joinedDate || "Not Provided"}</td>
         <td>
-          <StatusBadge>{item.status}</StatusBadge>
+          <StatusBadge status={item.status}>{item.status}</StatusBadge>
         </td>
         <td>
           <div className="admin-table-actions">

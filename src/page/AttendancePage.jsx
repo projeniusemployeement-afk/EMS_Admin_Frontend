@@ -6,7 +6,10 @@ import StatusBadge from "../components/common/StatusBadge/StatusBadge.jsx";
 import EmptyState from "../components/common/EmptyState/EmptyState.jsx";
 import SearchBar from "../components/common/SearchBar/SearchBar.jsx";
 import AttendancePhotoPreview from "../components/attendance/AttendancePhotoPreview/AttendancePhotoPreview.jsx";
+import AttendanceCorrection from "../components/attendance/AttendanceCorrection/AttendanceCorrection.jsx";
+import AttendanceRecordDetails from "../components/attendance/AttendanceRecordDetails/AttendanceRecordDetails.jsx";
 import { adminApi } from "../services/api.js";
+import "../components/attendance/AttendanceSummary/AttendanceSummary.css";
 const normalizeRangeAttendance = item => {
   const coordinates = typeof item.location === "string" ? item.location : "";
   const location = item.location && typeof item.location === "object" ? item.location : {};
@@ -20,7 +23,12 @@ const normalizeRangeAttendance = item => {
     checkOut: item.checkOut || item.checkout,
     location: address || coordinateText,
     locationAddress: address,
-    locationCoordinates: coordinateText
+    locationCoordinates: coordinateText,
+    gpsLocation: hasCoordinates ? location : null,
+    gpsVerified: Boolean(hasCoordinates && location.accuracyMeters <= 10000),
+    incompleteCheckout: Boolean(item.incompleteCheckout ?? (item.checkInAt && !item.checkOutAt)),
+    workingHours: item.workingHours || (item.incompleteCheckout || item.checkInAt && !item.checkOutAt ? "Pending" : ""),
+    source: item.source || (item.checkInAt ? "employee_gps" : "")
   };
 };
 export default function AttendancePage({ employees = [] }) {
@@ -39,6 +47,10 @@ export default function AttendancePage({ employees = [] }) {
   const onTimeFilter = query.get("ontime") === "true";
   const [search, setSearch] = useState("");
   const [photoRecord, setPhotoRecord] = useState(null);
+  const [detailRecord, setDetailRecord] = useState(null);
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [correctionRequests, setCorrectionRequests] = useState([]);
+  const [requestDecision, setRequestDecision] = useState({});
   useEffect(() => {
     let active = true;
     let requestPending = false;
@@ -68,21 +80,43 @@ export default function AttendancePage({ employees = [] }) {
     const timer = window.setInterval(loadRange, 5 * 60 * 1000);
     return () => { active = false; window.clearInterval(timer); };
   }, [range.from, range.to]);
+  useEffect(() => { let active = true; adminApi.request("/attendance/correction-requests?status=Pending").then(items => active && setCorrectionRequests(Array.isArray(items) ? items : [])).catch(() => active && setCorrectionRequests([])); return () => { active = false; }; }, []);
   const valid = useMemo(() => validateAttendanceRecords(rangeAttendance), [rangeAttendance]);
   const filtered = filterAttendanceRecords(valid, { employees, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
   const summary = summarizeAttendance(filtered);
+  async function saveAttendanceCorrection(body) {
+    try {
+      const saved = await adminApi.correctAttendance(editingRecord.id, body);
+      const next = normalizeRangeAttendance(saved);
+      setRangeAttendance(current => current.map(item => item.id === next.id ? next : item));
+      setEditingRecord(null);
+      return true;
+    } catch (error) { setRangeError(error.message || "Attendance correction failed."); return false; }
+  }
+  async function decideCorrectionRequest(item, status) {
+    const reason = requestDecision[item.id] || "";
+    if (status === "Rejected" && !reason.trim()) return setRangeError("A rejection reason is required.");
+    try {
+      await adminApi.reviewAttendanceCorrectionRequest(item.id, { status, reason });
+      setCorrectionRequests(current => current.filter(request => request.id !== item.id));
+      const refreshed = await adminApi.getAll(`/attendance/organization?from=${range.from}&to=${range.to}`);
+      setRangeAttendance(refreshed.map(normalizeRangeAttendance));
+      setRangeError("");
+    } catch (error) { setRangeError(error.message || "Correction request could not be reviewed."); }
+  }
   return <>
   <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." />
-  <div className="admin-metric-grid">
+  {correctionRequests.length > 0 && <div className="admin-card admin-attendance-correction-requests"><div className="admin-card-header"><div><h2>Pending attendance corrections</h2><p>Review requests submitted by Staff.</p></div></div><div className="admin-card-body">{correctionRequests.map(item => <article key={item.id}><div><b>{item.employeeName} · {item.employeeId}</b><span>{item.workDate}</span></div><p>{Object.entries(item.requestedValues || {}).map(([field,value]) => `${field === "checkIn" ? "Check-in" : "Check-out"}: ${value}`).join(" · ")}</p><p>{item.reason}</p><label className="admin-field">Decision reason<input value={requestDecision[item.id] || ""} onChange={event => setRequestDecision(current => ({ ...current, [item.id]: event.target.value }))} placeholder="Required if rejecting" /></label><div className="admin-form-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => decideCorrectionRequest(item,"Rejected")}>Reject</button><button className="admin-button admin-button--primary" type="button" onClick={() => decideCorrectionRequest(item,"Approved")}>Approve</button></div></article>)}</div></div>}
+  <div className="admin-metric-grid admin-attendance-metrics">
     <div className="admin-metric">
-      <span className="admin-metric-label">Total Attendance Records</span>
+      <span className="admin-metric-label">Attendance Records</span>
       <b className="admin-metric-value">{summary.total}</b>
       <small className="admin-metric-note">For the selected date range</small>
     </div>
     <div className="admin-metric">
       <span className="admin-metric-label">Present</span>
       <b className="admin-metric-value">{summary.present}</b>
-      <small className="admin-metric-note">Before 10:30 AM</small>
+      <small className="admin-metric-note">Valid check-ins including grace and delayed</small>
     </div>
     <div className="admin-metric">
       <span className="admin-metric-label">Grace time</span>
@@ -94,6 +128,10 @@ export default function AttendancePage({ employees = [] }) {
       <b className="admin-metric-value">{summary.delayed}</b>
       <small className="admin-metric-note">Delayed check-ins in the selected range</small>
     </div>
+    <div className="admin-metric"><span className="admin-metric-label">Absent</span><b className="admin-metric-value">{summary.absent}</b><small className="admin-metric-note">No valid check-in</small></div>
+    <div className="admin-metric"><span className="admin-metric-label">Leave</span><b className="admin-metric-value">{summary.leave}</b><small className="admin-metric-note">Approved leave records</small></div>
+    <div className="admin-metric"><span className="admin-metric-label">Permission</span><b className="admin-metric-value">{summary.permission}</b><small className="admin-metric-note">No early-departure approval workflow is configured</small></div>
+    <div className="admin-metric"><span className="admin-metric-label">Missing Check-out</span><b className="admin-metric-value">{summary.missingCheckout}</b><small className="admin-metric-note">Checked in, check-out pending</small></div>
   </div>
   <div className="admin-card">
     <div className="admin-card-header">
@@ -123,9 +161,11 @@ export default function AttendancePage({ employees = [] }) {
               <th>Employee</th>
               <th>Check-in</th>
               <th>Check-out</th>
+              <th>Working Hours</th>
               <th>Location</th>
               <th>Status</th>
               <th>Photo</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>{filtered.map(item => {
@@ -138,11 +178,13 @@ export default function AttendancePage({ employees = [] }) {
               </td>
               <td>{item.checkIn}</td>
               <td>{item.checkOut || "—"}</td>
+              <td>{item.incompleteCheckout ? <StatusBadge status="Pending">Pending</StatusBadge> : item.workingHours || "—"}</td>
               <td>{item.locationAddress ? <><span className="admin-table-primary">{item.locationAddress}</span>{item.locationCoordinates && <span className="admin-table-secondary">GPS: {item.locationCoordinates}</span>}</> : item.locationCoordinates ? <><span className="admin-table-primary">Address unavailable</span><span className="admin-table-secondary">GPS: {item.locationCoordinates}</span></> : item.location || "—"}</td>
               <td>
                 <StatusBadge>{item.status || attendanceStatus(item.checkIn)}</StatusBadge>
               </td>
-              <td>{item.hasPhoto === true && ["Present", "Grace Time", "Delayed"].includes(item.status || attendanceStatus(item.checkIn)) && <button type="button" className="admin-button admin-button--secondary" onClick={() => setPhotoRecord({ ...item, employeeName: person?.name ?? item.employeeName })}>View photo</button>}</td>
+              <td><span className="admin-table-secondary">GPS: {item.gpsVerified ? "Captured" : "Not captured"}</span><span className="admin-table-secondary">Photo: {item.hasPhoto ? "Submitted" : "Not submitted"}</span>{item.hasPhoto && <button type="button" className="admin-button admin-button--secondary" onClick={() => setPhotoRecord({ ...item, employeeName: person?.name ?? item.employeeName })}>View Photo</button>}</td>
+              <td><div className="admin-table-actions"><button type="button" className="admin-button admin-button--text" onClick={() => setDetailRecord({ ...item, employeeName: person?.name ?? item.employeeName })}>View</button><button type="button" className="admin-button admin-button--text" onClick={() => setEditingRecord({ ...item, employeeName: person?.name ?? item.employeeName })}>Edit</button></div></td>
             </tr>;
                         })}</tbody>
         </table>
@@ -150,5 +192,7 @@ export default function AttendancePage({ employees = [] }) {
       </>}</div>
   </div>
   {photoRecord && <AttendancePhotoPreview record={photoRecord} onClose={() => setPhotoRecord(null)} />}
+  {detailRecord && <AttendanceRecordDetails record={detailRecord} onClose={() => setDetailRecord(null)} />}
+  {editingRecord && <AttendanceCorrection record={editingRecord} onClose={() => setEditingRecord(null)} onSave={saveAttendanceCorrection} />}
 </>;
 }

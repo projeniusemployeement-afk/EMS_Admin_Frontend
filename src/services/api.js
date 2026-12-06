@@ -67,4 +67,4 @@ export async function getAll(path, limit = 100) {
   } while (page <= pages);
   return items;
 }
-export const adminApi = { request, getAll, getAttendancePhoto: id => request(`/attendance/${encodeURIComponent(id)}/photo`, { responseType: "blob" }), getEmployeeProfilePhoto: id => request(`/users/employees/${encodeURIComponent(id)}/photo`, { responseType: "blob" }) };
+export const adminApi = { request, getAll, createEmployeeAccount: body => request("/users/employees", { method: "POST", body }), correctAttendance: (id, body) => request(`/attendance/${encodeURIComponent(id)}/corrections`, { method: "PATCH", body }), getAttendanceCorrections: id => request(`/attendance/${encodeURIComponent(id)}/corrections`), reviewAttendanceCorrectionRequest: (id, body) => request(`/attendance/correction-requests/${encodeURIComponent(id)}/review`, { method: "PATCH", body }), getAttendancePhoto: id => request(`/attendance/${encodeURIComponent(id)}/photo`, { responseType: "blob" }), getEmployeeProfilePhoto: id => request(`/users/employees/${encodeURIComponent(id)}/photo`, { responseType: "blob" }) };

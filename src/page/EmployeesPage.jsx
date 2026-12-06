@@ -18,6 +18,7 @@ export default function EmployeesPage({
   selectedEmployee,
   setSelectedEmployee,
   createAccount,
+  createEmployeeAccount,
   accounts = [],
   account,
   isSuperAdmin = false
@@ -37,15 +38,19 @@ export default function EmployeesPage({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [photoUrl, setPhotoUrl] = useState("");
+  const [photoLoading, setPhotoLoading] = useState(false);
   const [createFeedback, setCreateFeedback] = useState("");
   useEffect(() => { setPage(1); }, [search, department, status, joiningMode, month, year, fromDate, toDate, pageSize]);
   useEffect(() => { setPage(1); }, [employees.length]);
   useEffect(() => {
     let active = true; let url = "";
-    if (modal === "details" && selectedEmployee?._id) adminApi.getEmployeeProfilePhoto(selectedEmployee._id).then(blob => {
-      if (!active) return; url = URL.createObjectURL(blob); setPhotoUrl(url);
-    }).catch(() => { if (active) setPhotoUrl(""); });
-    else setPhotoUrl("");
+    setPhotoUrl("");
+    if (modal === "details" && selectedEmployee?._id) {
+      setPhotoLoading(true);
+      adminApi.getEmployeeProfilePhoto(selectedEmployee._id).then(blob => {
+        if (!active) return; url = URL.createObjectURL(blob); setPhotoUrl(url);
+      }).catch(() => { if (active) setPhotoUrl(""); }).finally(() => { if (active) setPhotoLoading(false); });
+    } else setPhotoLoading(false);
     return () => { active = false; if (url) URL.revokeObjectURL(url); };
   }, [modal, selectedEmployee?._id]);
   async function downloadEmployeeIdCard(employee) {
@@ -67,7 +72,7 @@ export default function EmployeesPage({
   }
   function exportCsv() {
     const blob = createCsvBlob({
-      headers: ["Employee name", "Employee ID", "Department", "Designation", "Joining date", "Account status", "Email", "Phone", "Login ID"],
+      headers: ["Employee name", "Employee ID", "Department", "Designation", "Joining date", "Employment status", "Email", "Phone", "Login ID"],
       rows: employeeExportRows(),
       metadata: [["Department filter", department], ["Status filter", status], ["Search", search || "None"], ["Employees", filtered.length]]
     });
@@ -132,6 +137,6 @@ export default function EmployeesPage({
       <div className="admin-employee-pagination"><label>Rows per page <select className="admin-filter-select" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option value="10">10</option><option value="25">25</option><option value="50">50</option></select></label><span>Page {Math.min(page, pageCount)} of {pageCount}</span><button className="admin-button admin-button--secondary" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button>{Array.from({ length: pageCount }, (_, i) => i + 1).map(number => <button className={`admin-button ${number === page ? "admin-button--primary" : "admin-button--secondary"}`} type="button" key={number} onClick={() => setPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}>Next</button></div>
     </div>
 </div>{modal === "details" && selectedEmployee && <Modal title="Employee details" onClose={() => setModal("")}>
-    <EmployeeDetails employee={selectedEmployee} photoUrl={photoUrl} onDownloadIdCard={downloadEmployeeIdCard} />
-  </Modal>}{creating && canCreateEmployee && <Modal title="Create Employee" onClose={() => setCreating(false)} wide><AccountForm accounts={accounts} staffOnly onCancel={() => setCreating(false)} onSave={async item => { const saved = await createAccount(item); if (!saved) return false; setCreating(false); setCreateFeedback(`Employee account created for ${saved.name}.`); return true; }} /></Modal>}</>;
+    <EmployeeDetails employee={selectedEmployee} photoUrl={photoUrl} photoLoading={photoLoading} onDownloadIdCard={downloadEmployeeIdCard} />
+  </Modal>}{creating && canCreateEmployee && <Modal title="Create Employee" onClose={() => setCreating(false)} wide><AccountForm accounts={accounts} staffOnly onCancel={() => setCreating(false)} onSave={async item => { const saved = await createEmployeeAccount(item); if (!saved) return false; setCreating(false); setCreateFeedback(`Employee account created for ${saved.name}.`); return true; }} /></Modal>}</>;
 }

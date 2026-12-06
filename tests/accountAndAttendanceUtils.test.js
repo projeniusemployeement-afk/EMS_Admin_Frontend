@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { buildAccountCreatePayload } from "../src/utils/accountPayload.js";
 import { validateAccount } from "../src/utils/validationUtils.js";
 import { readListPage } from "../src/utils/apiListUtils.js";
-import { attendanceStatus, filterAttendanceRecords, parseTime, validateAttendanceRecords } from "../src/utils/attendanceUtils.js";
+import { attendanceStatus, filterAttendanceRecords, parseTime, summarizeAttendance, validateAttendanceRecords, workingHoursBetween } from "../src/utils/attendanceUtils.js";
 
 test("Admin create payload omits server-owned identifiers and confirmation fields", () => {
   const form = { name: "Test Admin", role: "admin", department: "Operations", designation: "Coordinator", status: "active", password: "ValidAccountPass2026!", id: "", internalId: "unsafe", loginId: "legacy", employeeId: "client-id", email: "client@example.com", permissions: { dashboard: true } };
@@ -41,6 +41,27 @@ test("attendance records preserve validated server times", () => {
   assert.equal(records.length, 1);
   assert.equal(records[0].checkOut, "18:04:10");
   assert.equal(records[0].status, "Present");
+});
+
+test("attendance summaries include Grace Time and Delayed records in Present counts", () => {
+  const records = [
+    { employeeId: "EMP-1", date: "2026-12-01", checkIn: "09:00:00", status: "Present", checkOut: "17:00:00" },
+    { employeeId: "EMP-2", date: "2026-12-01", checkIn: "10:32:00", status: "Grace Time", checkOut: "17:00:00" },
+    { employeeId: "EMP-3", date: "2026-12-01", checkIn: "10:40:00", status: "Delayed" },
+    { employeeId: "EMP-4", date: "2026-12-01", status: "Absent" }
+  ];
+  const summary = summarizeAttendance(records);
+  assert.equal(summary.present, 3);
+  assert.equal(summary.grace, 1);
+  assert.equal(summary.delayed, 1);
+  assert.equal(summary.missingCheckout, 1);
+  assert.equal(summary.absent, 1);
+});
+
+test("working hours show Pending until check-out and calculate completed durations", () => {
+  assert.equal(workingHoursBetween("09:00:00", ""), "Pending");
+  assert.equal(workingHoursBetween("09:00:00", "17:30:00"), "8h 30m");
+  assert.equal(workingHoursBetween("17:00:00", "09:00:00"), "Pending");
 });
 
 test("attendance filters combine date, employee, department, type, status and search without shifting date keys", () => {

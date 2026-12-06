@@ -1,4 +1,17 @@
 .admin-report-controls .admin-toolbar { margin:0; }
+.admin-attendance-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items:stretch; gap:16px; }
+.admin-attendance-metrics .admin-metric { min-width:0; min-height:132px; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:0; padding:20px 22px; border-radius:12px; }
+.admin-attendance-metrics .admin-metric-label { min-height:2.8em; color:var(--admin-muted,#526176); font-size:12px; line-height:1.4; font-weight:650; }
+.admin-attendance-metrics .admin-metric-value { margin-top:7px; font-size:28px; line-height:1.15; font-variant-numeric:tabular-nums; }
+.admin-attendance-metrics .admin-metric-note { margin-top:7px; color:var(--admin-muted,#526176); font-size:11px; line-height:1.4; }
+@media (max-width: 1050px) { .admin-attendance-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .admin-attendance-metrics { grid-template-columns: minmax(0, 1fr); gap:10px; } .admin-attendance-metrics .admin-metric { min-height:0; padding:16px; } .admin-attendance-metrics .admin-metric-label { min-height:0; } .admin-attendance-metrics .admin-metric-value { font-size:24px; } }
+.admin-attendance-audit-list { display:grid; gap:12px; margin-top:12px; }
+.admin-attendance-audit-list article { padding:13px; border:1px solid var(--admin-border,#dce3ed); border-radius:9px; }
+.admin-attendance-audit-list article>div { display:flex; justify-content:space-between; gap:12px; color:var(--admin-text,#17243a); font-size:12px; }
+.admin-attendance-audit-list time { color:var(--admin-muted,#526176); font-size:11px; }
+.admin-attendance-audit-list p { margin:8px 0; color:var(--admin-text,#17243a); font-size:12px; }
+.admin-attendance-audit-list pre { max-height:180px; overflow:auto; margin:0; padding:10px; border-radius:6px; background:var(--admin-page,#f4f7fb); color:var(--admin-text,#17243a); font-size:10px; white-space:pre-wrap; }
 .admin-report-period { margin-left:auto;color:#8996a8;font-size:10px; }
 .admin-report-empty { padding:24px !important;text-align:center;color:#94a0af !important; }
 .admin-leave-overview { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }

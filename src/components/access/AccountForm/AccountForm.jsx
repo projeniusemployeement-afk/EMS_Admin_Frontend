@@ -69,11 +69,12 @@ export default function AccountForm({
       designation: (form.designation === "Other" ? form.customDesignation : form.designation).trim(),
       joinedDate: form.joinedDate || "",
       phone: form.phone.trim(),
-      ...(!editing ? { role: form.role, status: form.status, permissions: form.role === "admin" ? form.permissions ?? {} : {} } : (!statusReadOnly ? { status: form.status } : {}))
+      ...(!editing ? { role: staffOnly ? "staff" : form.role, status: form.status, permissions: staffOnly ? {} : form.role === "admin" ? form.permissions ?? {} : {} } : (!statusReadOnly ? { status: form.status } : {}))
     };
     setSaving(true);
     try {
-      const saved = await onSave(editing ? safe : buildAccountCreatePayload({ ...safe, password: form.password }));
+      const payload = editing ? safe : buildAccountCreatePayload({ ...safe, password: form.password });
+      const saved = await onSave(payload);
       if (saved !== false) setForm(blank);
     } finally {
       setSaving(false);
@@ -127,7 +128,7 @@ export default function AccountForm({
     {form.designation === "Other" && <label className="admin-field">Custom designation<input value={form.customDesignation || ""} onChange={change("customDesignation")} required /></label>}
     <label className="admin-field">Date of Joining<input type="date" value={form.joinedDate || ""} onChange={change("joinedDate")} required={!editing && form.role === "staff"} /><small>{form.role === "staff" ? "Required for employee accounts." : "Optional for Admin accounts."}</small></label>
     <label className="admin-field">Phone number<input type="tel" autoComplete="tel" value={form.phone || ""} onChange={change("phone")} maxLength="40" pattern="[+0-9().\s-]{7,40}" title="Enter 7–20 digits, with optional +, spaces, parentheses, dots or hyphens." /><small>Enter a phone number with 7–20 digits.</small></label>
-    {editing ? <label className="admin-field">Role<input className="admin-generated-input" value={form.role === "staff" ? "Staff" : "Admin"} readOnly /></label> : <label className="admin-field">Role<select value={staffOnly ? "staff" : form.role} onChange={changeRole} disabled={staffOnly}>
+    {editing ? <label className="admin-field">Role<input className="admin-generated-input" value={form.role === "staff" ? "Staff" : "Admin"} readOnly /></label> : !staffOnly && <label className="admin-field">Role<select value={form.role} onChange={changeRole}>
         {!staffOnly && <option value="admin">Admin</option>}
         <option value="staff">Staff</option>
       </select>
@@ -144,7 +145,7 @@ export default function AccountForm({
       <label className="admin-field">Confirm initial password<span className="admin-login-password"><input type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" value={form.confirmPassword} onChange={change("confirmPassword")} required /><button type="button" onClick={() => setShowConfirmPassword(value => !value)} aria-pressed={showConfirmPassword}>{showConfirmPassword ? "Hide" : "Show"}</button></span>
         <small className={passwordMatch ? "admin-password-good" : "admin-password-hint"}>{passwordMatch ? "Passwords match." : "Enter the same password again."}</small>
       </label>
-    </>}</div>{!editing && form.role === "admin" && <section className="admin-account-permissions" aria-labelledby="new-admin-permissions-heading"><h3 id="new-admin-permissions-heading">Admin page permissions</h3><p>Choose the pages this Admin account can access. You can change these later.</p><PagePermissions account={{ ...form, role: "admin" }} onChange={(pageId, enabled) => setForm(current => ({ ...current, permissions: { ...current.permissions, [pageId]: enabled } }))} /></section>}{!editing && form.role === "staff" && <p className="admin-form-hint" role="note">Staff accounts use the separate Staff Portal.</p>}{error && <p className="admin-form-error" role="alert">{error}</p>}<div className="admin-form-actions">
+    </>}</div>{!editing && !staffOnly && form.role === "admin" && <section className="admin-account-permissions" aria-labelledby="new-admin-permissions-heading"><h3 id="new-admin-permissions-heading">Admin page permissions</h3><p>Choose the pages this Admin account can access. You can change these later.</p><PagePermissions account={{ ...form, role: "admin" }} onChange={(pageId, enabled) => setForm(current => ({ ...current, permissions: { ...current.permissions, [pageId]: enabled } }))} /></section>}{!editing && (staffOnly || form.role === "staff") && <p className="admin-form-hint" role="note">Staff accounts use the separate Staff Portal.</p>}{error && <p className="admin-form-error" role="alert">{error}</p>}<div className="admin-form-actions">
     <button type="button" className="admin-button admin-button--secondary" onClick={onCancel}>Cancel</button>
     <button className="admin-button admin-button--primary" type="submit" disabled={saving}>{saving ? "Saving account…" : editing ? "Save account" : "Create Account"}</button>
   </div>
