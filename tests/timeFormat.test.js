@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { formatTime12Hour, parseTime12Hour, splitTime12Hour } from "../src/utils/timeFormat.js";
+import { createTimeInputDraft, formatTime12Hour, parseTime12Hour, splitTime12Hour, updateTimeInputDraft } from "../src/utils/timeFormat.js";
+import { saveAndConfirmSettings, saveSettingsRequest, validateWorkReportSettings } from "../src/utils/adminSettings.js";
 
 test("24-hour values format to clear 12-hour display, including midnight and noon", () => {
   assert.equal(formatTime12Hour("09:00"), "09:00 AM");
@@ -19,6 +20,50 @@ test("12-hour choices convert to backend HH:mm without AM/PM errors", () => {
   assert.equal(parseTime12Hour("06:45", "PM"), "18:45");
   assert.equal(parseTime12Hour("13:30", "PM"), "");
   assert.deepEqual(splitTime12Hour("12:00"), { time: "12:00", meridiem: "PM" });
+});
+
+test("editable drafts preserve incomplete typing and commit complete values on time or AM/PM change", () => {
+  let draft = createTimeInputDraft("09:00");
+  draft = updateTimeInputDraft(draft, { type: "time", value: "1" });
+  assert.equal(draft.time, "1");
+  assert.equal(draft.backendValue, "");
+  draft = updateTimeInputDraft(draft, { type: "time", value: "10:35" });
+  assert.equal(draft.backendValue, "10:35");
+  draft = updateTimeInputDraft(draft, { type: "meridiem", value: "PM" });
+  assert.equal(draft.backendValue, "22:35");
+  assert.equal(updateTimeInputDraft(draft, { type: "time", value: "13:70" }).backendValue, "");
+});
+
+test("work report validation is independent by window and settings save reports API success or failure", async () => {
+  const draft = { morningUpdateEnabled: true, morningUpdateStartTime: "08:00", morningUpdateEndTime: "12:00", eveningUpdateEnabled: true, eveningUpdateStartTime: "13:00", eveningUpdateEndTime: "18:00" };
+  assert.equal(validateWorkReportSettings(draft), "");
+  assert.match(validateWorkReportSettings({ ...draft, eveningUpdateStartTime: "18:30" }), /Evening Update end time/);
+  assert.match(validateWorkReportSettings({ ...draft, morningUpdateEndTime: "" }), /Morning Update/);
+  const payloads = [];
+  const result = await saveSettingsRequest(async (url, options) => { payloads.push({ url, ...options }); return { ...draft, absenceCutoffTime: "17:30" }; }, draft);
+  assert.equal(result.saved.morningUpdateStartTime, "08:00");
+  assert.equal(result.saved.eveningUpdateStartTime, "13:00");
+  assert.equal(payloads.length, 1);
+  assert.equal(payloads[0].url, "/settings");
+  assert.equal(payloads[0].method, "PATCH");
+  assert.deepEqual(payloads[0].body, draft);
+  const failed = await saveSettingsRequest(async () => { throw new Error("network unavailable"); }, draft);
+  assert.equal(failed.saved, null);
+  assert.equal(failed.error, "network unavailable");
+});
+
+test("settings save reloads persisted values before reporting success", async () => {
+  const calls = [];
+  const persisted = { absenceCutoffTime: "17:30", morningUpdateEnabled: true, morningUpdateStartTime: "08:10", morningUpdateEndTime: "12:00", eveningUpdateEnabled: false, eveningUpdateStartTime: "13:00", eveningUpdateEndTime: "18:00" };
+  const result = await saveAndConfirmSettings(async (url, options) => {
+    calls.push({ url, ...options });
+    return options.method === "PATCH" ? persisted : persisted;
+  }, persisted);
+  assert.equal(calls[0].url, "/settings");
+  assert.equal(calls[0].method, "PATCH");
+  assert.equal(calls[1].url, "/settings");
+  assert.equal(calls[1].method, "GET");
+  assert.deepEqual(result.saved, persisted);
 });
 
 test("Admin Portal time controls use the reusable 12-hour input and keep the backend HH:mm format", () => {

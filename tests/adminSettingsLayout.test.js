@@ -11,6 +11,9 @@ test("Settings omits only the three requested Workspace Preferences controls and
   assert.match(page, /changeAbsenceCutoff/);
   assert.match(page, /Work Report Configuration/);
   assert.match(page, /saveWorkReportSettings/);
+  assert.match(page, /validateWorkReportSettings/);
+  assert.match(page, /reportError/);
+  assert.match(page, /setReportDraft\(\{ morningUpdateEnabled: savedSettings/);
 });
 
 test("shared 12-hour controls use compact fixed widths and do not stretch the AM/PM select", () => {

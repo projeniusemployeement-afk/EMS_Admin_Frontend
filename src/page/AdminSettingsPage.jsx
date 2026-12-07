@@ -4,6 +4,7 @@ import { ADMIN_PAGES } from "../utils/permissionUtils.js";
 import MonthlyWorkingDaysConfigurator from "../components/attendance/MonthlyWorkingDaysConfigurator.jsx";
 import Time12HourInput from "../components/common/Time12HourInput/Time12HourInput.jsx";
 import { formatTime12Hour } from "../utils/timeFormat.js";
+import { validateWorkReportSettings } from "../utils/adminSettings.js";
 import "../components/access/PagePermissions/PagePermissions.css";
 export default function AdminSettingsPage({
   settings,
@@ -14,17 +15,27 @@ export default function AdminSettingsPage({
 }) {
   const [reportDraft, setReportDraft] = useState(() => ({ morningUpdateEnabled: settings.morningUpdateEnabled ?? false, morningUpdateStartTime: settings.morningUpdateStartTime || "", morningUpdateEndTime: settings.morningUpdateEndTime || "", eveningUpdateEnabled: settings.eveningUpdateEnabled ?? false, eveningUpdateStartTime: settings.eveningUpdateStartTime || "", eveningUpdateEndTime: settings.eveningUpdateEndTime || "" }));
   const [reportSaving, setReportSaving] = useState(false);
+  const [reportError, setReportError] = useState("");
   useEffect(() => setReportDraft({ morningUpdateEnabled: settings.morningUpdateEnabled ?? false, morningUpdateStartTime: settings.morningUpdateStartTime || "", morningUpdateEndTime: settings.morningUpdateEndTime || "", eveningUpdateEnabled: settings.eveningUpdateEnabled ?? false, eveningUpdateStartTime: settings.eveningUpdateStartTime || "", eveningUpdateEndTime: settings.eveningUpdateEndTime || "" }), [settings]);
   async function changeAbsenceCutoff(value) {
     if (!value) { setNotice("Select a valid staff check-in deadline."); return; }
-    const saved = await setSettings(current => ({ ...current, absenceCutoffTime: value }));
-    setNotice(saved ? "Shared staff check-in deadline saved." : "The check-in deadline could not be saved. Choose a valid time and retry.");
+    try {
+      const savedSettings = await setSettings(current => ({ ...current, absenceCutoffTime: value }));
+      setNotice(savedSettings ? "Shared staff check-in deadline saved." : "The check-in deadline could not be saved. Choose a valid time and retry.");
+    } catch (error) { setNotice(error.message || "The check-in deadline could not be saved. Try again."); }
   }
   async function saveWorkReportSettings() {
+    setReportError("");
+    const validationError = validateWorkReportSettings(reportDraft);
+    if (validationError) { setReportError(validationError); return; }
     setReportSaving(true);
-    const saved = await setSettings(current => ({ ...current, ...reportDraft }));
-    setReportSaving(false);
-    setNotice(saved ? "Daily Work Report timings saved." : "Daily Work Report timings could not be saved. Check the time ranges and try again.");
+    try {
+      const savedSettings = await setSettings(current => ({ ...current, ...reportDraft }));
+      if (!savedSettings) { setReportError("Daily Work Report timings could not be saved. Check the time ranges and try again."); return; }
+      setReportDraft({ morningUpdateEnabled: savedSettings.morningUpdateEnabled, morningUpdateStartTime: savedSettings.morningUpdateStartTime, morningUpdateEndTime: savedSettings.morningUpdateEndTime, eveningUpdateEnabled: savedSettings.eveningUpdateEnabled, eveningUpdateStartTime: savedSettings.eveningUpdateStartTime, eveningUpdateEndTime: savedSettings.eveningUpdateEndTime });
+      setNotice("Daily Work Report timings saved.");
+    } catch (error) { setReportError(error.message || "Daily Work Report timings could not be saved. Try again."); }
+    finally { setReportSaving(false); }
   }
   function changeReportSetting(key, value) { setReportDraft(current => ({ ...current, [key]: value })); }
   const allowed = account.role === "super_admin" ? ADMIN_PAGES : ADMIN_PAGES.filter(page => account.permissions?.[page.id]);
@@ -48,7 +59,7 @@ export default function AdminSettingsPage({
           </section>;
         })}
       </div>
-      <div className="admin-work-report-save"><button type="button" className="admin-button admin-button--primary" disabled={reportSaving} onClick={saveWorkReportSettings}>{reportSaving ? "Saving…" : "Save Daily Work Report timings"}</button></div>
+      {reportError && <p className="admin-form-error" role="alert">{reportError}</p>}<div className="admin-work-report-save"><button type="button" className="admin-button admin-button--primary" disabled={reportSaving} onClick={saveWorkReportSettings}>{reportSaving ? "Saving…" : "Save Daily Work Report timings"}</button></div>
     </section>
     <MonthlyWorkingDaysConfigurator refreshKey={calendarRefreshKey} />
     <section className="admin-card admin-settings-access">

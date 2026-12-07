@@ -12,7 +12,27 @@ export function parseTime12Hour(value, meridiem) {
   return `${String(hours).padStart(2, "0")}:${match[2]}`;
 }
 
+export function isValidTime12Hour(value) {
+  return /^(0[1-9]|1[0-2]):[0-5]\d$/.test(String(value || ""));
+}
+
 export function splitTime12Hour(value) {
   const formatted = formatTime12Hour(value);
   return formatted ? { time: formatted.slice(0, 5), meridiem: formatted.slice(6) } : { time: "", meridiem: "AM" };
+}
+
+export function createTimeInputDraft(value) {
+  const parts = splitTime12Hour(value);
+  return { time: parts.time, meridiem: parts.meridiem, backendValue: value || "" };
+}
+
+export function updateTimeInputDraft(draft, change) {
+  if (change.type === "time") {
+    const time = change.value;
+    return { ...draft, time, backendValue: isValidTime12Hour(time) ? parseTime12Hour(time, draft.meridiem) : "" };
+  }
+  if (change.type === "meridiem" && ["AM", "PM"].includes(change.value)) {
+    return { ...draft, meridiem: change.value, backendValue: isValidTime12Hour(draft.time) ? parseTime12Hour(draft.time, change.value) : draft.backendValue };
+  }
+  return draft;
 }
