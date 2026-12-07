@@ -19,15 +19,17 @@ test("CSRF retry resends the original calendar update body, not the server error
     return new Response(JSON.stringify({ data: { _id: "event-id", title: "Updated event" } }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
   try {
-    const update = calendarEventRequest({ id: "event-id", _id: "mongo-id", title: "Updated event", description: "Updated description", category: "Meeting", startDate: "2027-01-12", endDate: "2027-01-12", startTime: "", endTime: "", allDay: true, status: "Draft", audience: "Engineering", customCategory: "", customAudience: "", scheduledAt: null, createdBy: "creator", createdAt: "created", updatedAt: "updated", __v: 4 });
+    const existingPublishedEvent = { id: "event-id", _id: "mongo-id", title: "Updated event", description: "Updated description", category: "Meeting", startDate: "2027-01-12", endDate: "2027-01-13", startTime: "10:30", endTime: "19:00", allDay: false, status: "Published", audience: "Other", customAudience: "Design", customCategory: "", scheduledAt: null, publishedAt: "2026-11-15T09:00:00.000Z", createdBy: "creator", createdAt: "created", updatedAt: "updated", __v: 4 };
+    const update = calendarEventRequest(existingPublishedEvent);
     const result = await adminApi.request(update.path, { method: update.method, body: update.body });
     assert.equal(result.title, "Updated event");
     const patchRequests = requests.filter(request => request.options.method === "PATCH");
     assert.equal(patchRequests.length, 2);
     assert.equal(new URL(patchRequests[1].url).pathname, "/api/calendar/event-id");
-    assert.deepEqual(JSON.parse(patchRequests[1].options.body), update.body);
-    assert.equal(Object.hasOwn(JSON.parse(patchRequests[1].options.body), "createdBy"), false);
-    assert.equal(Object.hasOwn(JSON.parse(patchRequests[1].options.body), "__v"), false);
+    const transmittedBody = JSON.parse(patchRequests[1].options.body);
+    assert.deepEqual(transmittedBody, update.body);
+    for (const key of ["id", "_id", "createdBy", "createdAt", "updatedAt", "publishedAt", "__v"]) assert.equal(Object.hasOwn(transmittedBody, key), false);
+    for (const key of ["title", "description", "category", "startDate", "endDate", "startTime", "endTime", "allDay", "status", "audience", "customAudience"]) assert.equal(transmittedBody[key], existingPublishedEvent[key]);
   } finally {
     globalThis.fetch = originalFetch;
   }
