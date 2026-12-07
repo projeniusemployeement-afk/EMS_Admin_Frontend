@@ -5,6 +5,7 @@ import { adminApi } from "../services/api.js";
 import { downloadEmployeeCard } from "../components/profile/employeeIdCard.js";
 import ConfirmDialog from "../components/common/ConfirmDialog/ConfirmDialog.jsx";
 import { ADMIN_PROFILE_MESSAGE_TIMEOUT_MS, clearScheduledMessage, scheduleAutoDismiss, schedulePhotoErrorDismiss, togglePasswordVisibility, validateAdminPassword, validateAdminProfile } from "../utils/adminProfileValidation.js";
+import { getDisplayedProfilePhotoUrl, prepareProfilePhoto, releaseProfilePhotoPreview } from "../utils/profilePhotoPreview.js";
 import "./AdminProfilePage.css";
 export default function AdminProfilePage({
   account,
@@ -39,7 +40,7 @@ export default function AdminProfilePage({
   const streamRef = useRef(null);
   const canvasRef = useRef(null);
   const timersRef = useRef({});
-  useEffect(() => () => { streamRef.current?.getTracks().forEach(track => track.stop()); if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+  useEffect(() => () => { streamRef.current?.getTracks().forEach(track => track.stop()); releaseProfilePhotoPreview(previewUrl); }, [previewUrl]);
   useEffect(() => () => Object.values(timersRef.current).forEach(clearTimeout), []);
   function clearMessageTimer(key) { clearScheduledMessage(timersRef.current, key); }
   function temporaryMessage(setter, key, message, duration = ADMIN_PROFILE_MESSAGE_TIMEOUT_MS) {
@@ -52,9 +53,19 @@ export default function AdminProfilePage({
     if (!file) return;
     clearMessageTimer("photo-error");
     setPhotoError("");
-    if (!new Set(["image/jpeg", "image/png", "image/webp"]).has(file.type)) { setPendingPhoto(null); setPreviewUrl(null); if (fileRef.current) fileRef.current.value = ""; showPhotoError("Choose a JPEG, PNG, or WebP image."); return; }
-    if (file.size > 4 * 1024 * 1024) { setPendingPhoto(null); setPreviewUrl(null); if (fileRef.current) fileRef.current.value = ""; showPhotoError("Choose an image smaller than 4 MB."); return; }
-    setPendingPhoto(file); setPreviewUrl(URL.createObjectURL(file));
+    const selection = prepareProfilePhoto(file);
+    if (selection.error) {
+      setPendingPhoto(null); setPreviewUrl(null);
+      if (fileRef.current) fileRef.current.value = "";
+      showPhotoError(selection.error);
+      return;
+    }
+    setPendingPhoto(selection.file);
+    setPreviewUrl(selection.previewUrl);
+  }
+  function handlePhotoSelection(event) {
+    choosePhoto(event.currentTarget.files?.[0]);
+    event.currentTarget.value = "";
   }
   async function openCamera() {
     clearMessageTimer("photo-error");
@@ -133,6 +144,7 @@ export default function AdminProfilePage({
     clearMessageTimer("password-message");
     setPasswordMessage("");
   }
+  const displayedPhotoUrl = getDisplayedProfilePhotoUrl(previewUrl, profilePhotoUrl);
   return <div className="admin-profile-page">
   <PageHeader title="My profile" description="Update the personal details shown in your admin workspace." />
   <div className="admin-profile-layout">
@@ -144,7 +156,8 @@ export default function AdminProfilePage({
         </div>
       </div>
       <div className="admin-card-body">
-        <div className="admin-profile-photo-tools">{(previewUrl || profilePhotoUrl) ? <img src={previewUrl || profilePhotoUrl} alt={previewUrl ? "Selected profile photo preview" : "Current profile photo"} /> : <span className="admin-profile-avatar">{account.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={event => choosePhoto(event.target.files?.[0])} hidden /><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => fileRef.current?.click()}>Upload Photo</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={cameraOpen ? closeCamera : openCamera}>{cameraOpen ? "Close Camera" : "Capture Live Photo"}</button>{previewUrl && <><button type="button" className="admin-button admin-button--primary" disabled={photoBusy} onClick={savePhoto}>{photoBusy ? "Saving…" : "Save Photo"}</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => { setPreviewUrl(null); setPendingPhoto(null); if (fileRef.current) fileRef.current.value = ""; }}>Cancel preview</button></>}{profilePhotoUrl && !previewUrl && <button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => setRemoveConfirmOpen(true)}>Remove Photo</button>}<button type="button" className="admin-button admin-button--secondary" onClick={downloadCard}>Download ID Card</button></div>
+        <div className="admin-profile-photo-tools">{displayedPhotoUrl ? <img className={`admin-profile-photo-preview${previewUrl ? " is-selected" : ""}`} src={displayedPhotoUrl} alt={previewUrl ? "Selected profile photo preview" : "Current profile photo"} /> : <span className="admin-profile-avatar">{account.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelection} hidden /><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => fileRef.current?.click()}>Upload Photo</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={cameraOpen ? closeCamera : openCamera}>{cameraOpen ? "Close Camera" : "Capture Live Photo"}</button>{previewUrl && <><button type="button" className="admin-button admin-button--primary" disabled={photoBusy} onClick={savePhoto}>{photoBusy ? "Saving…" : "Save Photo"}</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => { setPreviewUrl(null); setPendingPhoto(null); if (fileRef.current) fileRef.current.value = ""; }}>Cancel preview</button></>}{profilePhotoUrl && !previewUrl && <button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => setRemoveConfirmOpen(true)}>Remove Photo</button>}<button type="button" className="admin-button admin-button--secondary" onClick={downloadCard}>Download ID Card</button></div>
+        {previewUrl && <p className="admin-profile-photo-preview-status" role="status">Selected photo preview. Save Photo to apply it.</p>}
         {photoError && <p className="admin-form-error" role="alert">{photoError}</p>}{cameraOpen && <div className="admin-profile-camera"><video ref={videoRef} autoPlay playsInline muted /><button type="button" className="admin-button admin-button--primary" onClick={capturePhoto}>Capture Photo</button><canvas ref={canvasRef} hidden /></div>}
         <form className="admin-form" noValidate onSubmit={submit}>
           <div className="admin-form-grid">
@@ -159,7 +172,7 @@ export default function AdminProfilePage({
       </div>
     </section>
     <aside className="admin-card admin-profile-summary">
-      {profilePhotoUrl ? <img className="admin-profile-avatar-photo" src={profilePhotoUrl} alt="Admin profile" /> : <span className="admin-profile-avatar">{account.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}
+      {displayedPhotoUrl ? <img className={`admin-profile-avatar-photo${previewUrl ? " is-preview" : ""}`} src={displayedPhotoUrl} alt={previewUrl ? "Selected profile photo preview" : "Admin profile"} /> : <span className="admin-profile-avatar">{account.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}
       <h2>{account.name}</h2>
       <p>{account.designation}</p>
       <span className="admin-role-chip">{account.role.replaceAll("_", " ")}</span>
