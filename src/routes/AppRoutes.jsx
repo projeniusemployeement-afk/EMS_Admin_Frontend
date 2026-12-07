@@ -30,7 +30,7 @@ const normalizeAttendance = item => {
 };
 const normalizeLeave = item => ({ ...item, employeeId: item.employeeId?.toUpperCase() });
 const normalizeEvent = item => ({ ...item, id: item._id || item.id, status: ({ draft: "Draft", scheduled: "Scheduled", published: "Published", cancelled: "Cancelled" })[String(item.status).toLowerCase()] || "Draft" });
-const normalizeSettings = value => ({ weekStartsMonday: value?.weekStartsMonday ?? true, emailNotifications: value?.emailNotifications ?? true, leaveReviewReminders: value?.leaveReviewReminders ?? true, defaultAttendanceTime: value?.defaultAttendanceTime || "09:00", absenceCutoffTime: value?.absenceCutoffTime || "", morningUpdateEnabled: value?.morningUpdateEnabled ?? false, morningUpdateStartTime: value?.morningUpdateStartTime || "", morningUpdateEndTime: value?.morningUpdateEndTime || "", eveningUpdateEnabled: value?.eveningUpdateEnabled ?? false, eveningUpdateStartTime: value?.eveningUpdateStartTime || "", eveningUpdateEndTime: value?.eveningUpdateEndTime || "" });
+const normalizeSettings = value => ({ absenceCutoffTime: value?.absenceCutoffTime || "", morningUpdateEnabled: value?.morningUpdateEnabled ?? false, morningUpdateStartTime: value?.morningUpdateStartTime || "", morningUpdateEndTime: value?.morningUpdateEndTime || "", eveningUpdateEnabled: value?.eveningUpdateEnabled ?? false, eveningUpdateStartTime: value?.eveningUpdateStartTime || "", eveningUpdateEndTime: value?.eveningUpdateEndTime || "" });
 const ADMIN_THEME_KEY = "theme-v2";
 
 function landingPathFor(user) {
@@ -48,7 +48,7 @@ export default function AppRoutes() {
   const [calendarRefreshKey, setCalendarRefreshKey] = useState(0);
   const [calendarLoading, setCalendarLoading] = useState(false);
   const [unreadNotificationCount, setUnreadNotificationCount] = useState(0);
-  const [settings, setSettings] = useState({ weekStartsMonday: true, emailNotifications: true, leaveReviewReminders: true, defaultAttendanceTime: "09:00", absenceCutoffTime: "", morningUpdateEnabled: false, morningUpdateStartTime: "", morningUpdateEndTime: "", eveningUpdateEnabled: false, eveningUpdateStartTime: "", eveningUpdateEndTime: "" });
+  const [settings, setSettings] = useState({ absenceCutoffTime: "", morningUpdateEnabled: false, morningUpdateStartTime: "", morningUpdateEndTime: "", eveningUpdateEnabled: false, eveningUpdateStartTime: "", eveningUpdateEndTime: "" });
   const [theme, setTheme] = useState(() => readStoredValue(ADMIN_THEME_KEY, "light", value => value === "light" || value === "dark" ? value : null));
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [notice, setNotice] = useState("");

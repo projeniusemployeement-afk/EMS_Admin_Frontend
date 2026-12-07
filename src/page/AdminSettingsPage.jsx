@@ -15,13 +15,6 @@ export default function AdminSettingsPage({
   const [reportDraft, setReportDraft] = useState(() => ({ morningUpdateEnabled: settings.morningUpdateEnabled ?? false, morningUpdateStartTime: settings.morningUpdateStartTime || "", morningUpdateEndTime: settings.morningUpdateEndTime || "", eveningUpdateEnabled: settings.eveningUpdateEnabled ?? false, eveningUpdateStartTime: settings.eveningUpdateStartTime || "", eveningUpdateEndTime: settings.eveningUpdateEndTime || "" }));
   const [reportSaving, setReportSaving] = useState(false);
   useEffect(() => setReportDraft({ morningUpdateEnabled: settings.morningUpdateEnabled ?? false, morningUpdateStartTime: settings.morningUpdateStartTime || "", morningUpdateEndTime: settings.morningUpdateEndTime || "", eveningUpdateEnabled: settings.eveningUpdateEnabled ?? false, eveningUpdateStartTime: settings.eveningUpdateStartTime || "", eveningUpdateEndTime: settings.eveningUpdateEndTime || "" }), [settings]);
-  function change(key, value) {
-    setSettings(current => ({
-      ...current,
-      [key]: value
-    }));
-    setNotice("Settings saved to your account.");
-  }
   async function changeAbsenceCutoff(value) {
     if (!value) { setNotice("Select a valid staff check-in deadline."); return; }
     const saved = await setSettings(current => ({ ...current, absenceCutoffTime: value }));
@@ -38,37 +31,6 @@ export default function AdminSettingsPage({
   return <>
   <PageHeader title="Settings" description="Manage workspace preferences and configuration." />
   <div className="admin-settings-stack">
-    <section className="admin-card admin-settings-preferences">
-      <div className="admin-card-header">
-        <div>
-          <h2>Workspace preferences</h2>
-          <p>Personalize your Admin Portal experience.</p>
-        </div>
-      </div>
-      <div className="admin-settings-list">
-        <label>
-          <span>
-            <b>Week starts on Monday</b>
-            <small>Use Monday as the first day in calendar views.</small>
-          </span>
-          <input type="checkbox" checked={Boolean(settings.weekStartsMonday)} onChange={event => change("weekStartsMonday", event.target.checked)} />
-        </label>
-        <label>
-          <span>
-            <b>Leave review reminders</b>
-            <small>Show pending request counts in admin views.</small>
-          </span>
-          <input type="checkbox" checked={Boolean(settings.leaveReviewReminders)} onChange={event => change("leaveReviewReminders", event.target.checked)} />
-        </label>
-        <label>
-          <span>
-            <b>Default attendance start</b>
-            <small>Default start time shown in attendance settings.</small>
-          </span>
-          <Time12HourInput value={settings.defaultAttendanceTime ?? "09:00"} aria-label="Default attendance start" onChange={value => value && change("defaultAttendanceTime", value)} />
-        </label>
-      </div>
-    </section>
     <section className="admin-card admin-settings-attendance">
       <div className="admin-card-header"><div><h2>Attendance Check-in Deadline Time</h2><p>Configure the daily check-in deadline and automatic employee absence policy.</p></div></div>
       <div className="admin-card-body"><label className="admin-field">Mark employees absent after<Time12HourInput value={settings.absenceCutoffTime ?? ""} aria-label="Staff check-in deadline" onChange={changeAbsenceCutoff} /><small>This shared IST deadline controls Staff check-in access and automatic absence. Approved leave is exempt.</small></label></div>
