@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { adminApi } from "../services/api.js";
 import { calendarEventRequest } from "../utils/calendarUtils.js";
 
-const normalize = item => ({ ...item, id: item._id || item.id, status: ({ draft: "Draft", scheduled: "Scheduled", published: "Published" })[String(item.status).toLowerCase()] || "Draft" });
+const normalize = item => ({ ...item, id: item._id || item.id, status: ({ draft: "Draft", scheduled: "Scheduled", published: "Published", cancelled: "Cancelled" })[String(item.status).toLowerCase()] || "Draft" });
 
 export default function useCalendarEvents({ enabled = true } = {}) {
   const [events, setEvents] = useState([]);

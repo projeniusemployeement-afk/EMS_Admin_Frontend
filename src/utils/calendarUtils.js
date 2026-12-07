@@ -1,5 +1,6 @@
 import { datesBetween, isDateKey, toDateKey } from "./dateUtils.js";
 export const EVENT_CATEGORIES = ["Company", "Holiday", "Meeting", "Training", "Workshop", "People", "Team", "Other"];
+export const EVENT_STATUSES = ["Draft", "Scheduled", "Published", "Cancelled"];
 export const CALENDAR_EVENT_FIELDS = ["title", "description", "category", "customCategory", "startDate", "endDate", "startTime", "endTime", "allDay", "status", "audience", "customAudience", "scheduledAt"];
 export function calendarEventPayload(event) {
   return Object.fromEntries(CALENDAR_EVENT_FIELDS.filter(field => Object.hasOwn(event || {}, field)).map(field => [field, event[field]]));
@@ -26,7 +27,7 @@ export function normalizeEvent(event) {
   if (!event || typeof event !== "object" || Array.isArray(event)) return null;
   if (typeof event.id !== "string" || !event.id || typeof event.title !== "string" || !event.title.trim()) return null;
   if (!isDateKey(event.startDate) || !isDateKey(event.endDate) || event.endDate < event.startDate) return null;
-  const status = ["Draft", "Scheduled", "Published"].includes(event.status) ? event.status : "Draft";
+  const status = EVENT_STATUSES.includes(event.status) ? event.status : "Draft";
   return {
     ...event,
     title: event.title.trim(),

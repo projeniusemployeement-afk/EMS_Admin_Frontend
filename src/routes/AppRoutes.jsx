@@ -29,7 +29,7 @@ const normalizeAttendance = item => {
   return { ...item, employeeId: item.employeeId?.toUpperCase(), checkIn: item.checkIn || item.checkin, checkOut: item.checkOut || item.checkout, rawLocation: item.location, location: location.address || location.coordinates, locationAddress: location.address, locationCoordinates: location.coordinates };
 };
 const normalizeLeave = item => ({ ...item, employeeId: item.employeeId?.toUpperCase() });
-const normalizeEvent = item => ({ ...item, id: item._id || item.id, status: ({ draft: "Draft", scheduled: "Scheduled", published: "Published" })[String(item.status).toLowerCase()] || "Draft" });
+const normalizeEvent = item => ({ ...item, id: item._id || item.id, status: ({ draft: "Draft", scheduled: "Scheduled", published: "Published", cancelled: "Cancelled" })[String(item.status).toLowerCase()] || "Draft" });
 const normalizeSettings = value => ({ weekStartsMonday: value?.weekStartsMonday ?? true, emailNotifications: value?.emailNotifications ?? true, leaveReviewReminders: value?.leaveReviewReminders ?? true, defaultAttendanceTime: value?.defaultAttendanceTime || "09:00", absenceCutoffTime: value?.absenceCutoffTime || "", morningUpdateEnabled: value?.morningUpdateEnabled ?? false, morningUpdateStartTime: value?.morningUpdateStartTime || "", morningUpdateEndTime: value?.morningUpdateEndTime || "", eveningUpdateEnabled: value?.eveningUpdateEnabled ?? false, eveningUpdateStartTime: value?.eveningUpdateStartTime || "", eveningUpdateEndTime: value?.eveningUpdateEndTime || "" });
 const ADMIN_THEME_KEY = "theme-v2";
 

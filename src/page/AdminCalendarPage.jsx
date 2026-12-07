@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import Modal from "../components/common/Modal/Modal.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog/ConfirmDialog.jsx";
 import StatusBadge from "../components/common/StatusBadge/StatusBadge.jsx";
-import { calendarTodayState, datesForEvent, EVENT_CATEGORIES, eventsForDate, indiaDateKey, moveCalendarMonth, validateEventDraft } from "../utils/calendarUtils.js";
+import { calendarTodayState, datesForEvent, EVENT_CATEGORIES, EVENT_STATUSES, eventsForDate, indiaDateKey, moveCalendarMonth, validateEventDraft } from "../utils/calendarUtils.js";
 import { toDateKey } from "../utils/dateUtils.js";
 import "../components/calendar/CalendarGrid/CalendarGrid.css";
 
@@ -18,6 +18,7 @@ function EventEditor({ initial, onSave, onCancel }) {
   const submitting = useRef(false);
   const creationKey = useRef(globalThis.crypto?.randomUUID?.() || `calendar:${Date.now()}:${Math.random().toString(36).slice(2)}`);
   const today = indiaDateKey();
+  const availableStatuses = EVENT_STATUSES.filter(status => status !== "Cancelled" || Boolean(initial?.id || initial?._id));
   const existingStartDate = initial?.id || initial?._id ? initial.startDate : "";
   const scheduleParts = form.scheduledAt ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(form.scheduledAt)).reduce((result, part) => ({ ...result, [part.type]: part.value }), {}) : {};
   const set = key => event => setForm(current => {
@@ -50,7 +51,7 @@ function EventEditor({ initial, onSave, onCancel }) {
       {!form.allDay && <><label className="admin-field">Start time<input type="time" value={form.startTime} onChange={set("startTime")} /></label><label className="admin-field">End time<input type="time" value={form.endTime} onChange={set("endTime")} /></label></>}
       <label className="admin-field">Audience<select value={form.audience} onChange={set("audience")}>{["All employees", "Staff", "Organization-wide", "Engineering", "People Operations", "Finance", "Customer Success", "Other"].map(item => <option key={item}>{item}</option>)}</select></label>
       {form.audience === "Other" && <label className="admin-field">Custom audience<input value={form.customAudience || ""} onChange={set("customAudience")} required /></label>}
-      <label className="admin-field">Status<select value={form.status} onChange={set("status")}><option>Draft</option><option>Scheduled</option><option>Published</option></select></label>
+      <label className="admin-field">Status<select value={form.status} onChange={set("status")}>{availableStatuses.map(status => <option key={status}>{status}</option>)}</select></label>
       {form.status === "Scheduled" && <div className="admin-schedule-fields admin-field--full"><span>Schedule publication</span><div><label className="admin-field">Date<input type="date" min={today} value={scheduleParts.year ? `${scheduleParts.year}-${scheduleParts.month}-${scheduleParts.day}` : ""} onChange={event => setSchedulePart("date", event.target.value)} required /></label><label className="admin-field">Time (IST)<input type="time" value={scheduleParts.hour ? `${scheduleParts.hour}:${scheduleParts.minute}` : ""} onChange={event => setSchedulePart("time", event.target.value)} required /></label></div><small>Publishes {form.scheduledAt ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(form.scheduledAt)) : "Select a date and time"} (IST).</small></div>}
       <label className="admin-field admin-field--full">Description<textarea value={form.description} maxLength={600} onChange={set("description")} /></label>
       <label className="admin-field admin-field--full admin-checkbox"><input type="checkbox" checked={form.allDay} onChange={set("allDay")} /> Full Day Event</label>
