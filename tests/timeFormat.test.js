@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createTimeInputDraft, formatTime12Hour, parseTime12Hour, splitTime12Hour, updateTimeInputDraft } from "../src/utils/timeFormat.js";
 import { saveAndConfirmSettings, saveSettingsRequest, validateWorkReportSettings } from "../src/utils/adminSettings.js";
+import { calendarEventRequest } from "../src/utils/calendarUtils.js";
 
 test("24-hour values format to clear 12-hour display, including midnight and noon", () => {
   assert.equal(formatTime12Hour("09:00"), "09:00 AM");
@@ -23,16 +24,41 @@ test("12-hour choices convert to backend HH:mm without AM/PM errors", () => {
   assert.deepEqual(splitTime12Hour("12:00"), { time: "12:00", meridiem: "PM" });
 });
 
-test("editable drafts preserve incomplete typing and commit complete values on time or AM/PM change", () => {
+test("hour and minute drafts are independent, bounded, and commit backend values on AM/PM change", () => {
   let draft = createTimeInputDraft("09:00");
-  draft = updateTimeInputDraft(draft, { type: "time", value: "1" });
-  assert.equal(draft.time, "1");
-  assert.equal(draft.backendValue, undefined);
-  draft = updateTimeInputDraft(draft, { type: "time", value: "10:35" });
+  draft = updateTimeInputDraft(draft, { type: "hour", value: "10" });
+  assert.equal(draft.hour, "10");
+  assert.equal(draft.minute, "00");
+  assert.equal(draft.backendValue, "10:00");
+  draft = updateTimeInputDraft(draft, { type: "minute", value: "35" });
+  assert.equal(draft.time, "10:35");
   assert.equal(draft.backendValue, "10:35");
   draft = updateTimeInputDraft(draft, { type: "meridiem", value: "PM" });
   assert.equal(draft.backendValue, "22:35");
-  assert.equal(updateTimeInputDraft(draft, { type: "time", value: "13:70" }).backendValue, undefined);
+  assert.equal(updateTimeInputDraft(draft, { type: "hour", value: "13" }).backendValue, undefined);
+  assert.equal(updateTimeInputDraft(draft, { type: "minute", value: "60" }).backendValue, undefined);
+  assert.equal(updateTimeInputDraft(draft, { type: "hour", value: "10200" }).hour, "10");
+});
+
+test("editing saved times preserves the untouched part and independent fields do not share state", () => {
+  const start = updateTimeInputDraft(createTimeInputDraft("11:58"), { type: "minute", value: "05" });
+  const end = updateTimeInputDraft(createTimeInputDraft("13:40"), { type: "hour", value: "02" });
+  assert.equal(start.hour, "11");
+  assert.equal(start.backendValue, "11:05");
+  assert.equal(end.minute, "40");
+  assert.equal(end.backendValue, "14:40");
+});
+
+test("Calendar create and edit payloads keep converted start and end values in backend HH:mm format", () => {
+  let start = updateTimeInputDraft(createTimeInputDraft("09:00"), { type: "hour", value: "10" });
+  start = updateTimeInputDraft(start, { type: "minute", value: "35" });
+  start = updateTimeInputDraft(start, { type: "meridiem", value: "PM" });
+  let end = updateTimeInputDraft(createTimeInputDraft("10:00"), { type: "hour", value: "12" });
+  end = updateTimeInputDraft(end, { type: "minute", value: "00" });
+  end = updateTimeInputDraft(end, { type: "meridiem", value: "AM" });
+  const payload = calendarEventRequest({ title: "Test", startTime: start.backendValue, endTime: end.backendValue });
+  assert.equal(payload.body.startTime, "22:35");
+  assert.equal(payload.body.endTime, "00:00");
 });
 
 test("work report validation is independent by window and settings save reports API success or failure", async () => {
@@ -79,7 +105,12 @@ test("Admin Portal time controls use the reusable 12-hour input and keep the bac
   assert.match(legacyEventForm, /Time12HourInput/);
   assert.match(adminCalendar, /startTime: "09:00"/);
   const sharedInput = readFileSync(new URL("../src/components/common/Time12HourInput/Time12HourInput.jsx", import.meta.url), "utf8");
-  assert.match(sharedInput, /value=\{focused \? draft\.time/);
-  assert.match(sharedInput, /onChange=\{event => updateTime\(event\.target\.value\)\}/);
+  assert.match(sharedInput, /draft\.hour/);
+  assert.match(sharedInput, /draft\.minute/);
+  assert.match(sharedInput, /updatePart\("hour", event\.target\.value\)/);
+  assert.match(sharedInput, /updatePart\("minute", event\.target\.value\)/);
   assert.match(sharedInput, /onChange=\{event => updateMeridiem\(event\.target\.value\)\}/);
+  assert.match(adminCalendar, /startTime: value/);
+  assert.match(adminCalendar, /endTime: value/);
+  assert.match(adminCalendar, /useState\(\(\) => initial \? \{ \.\.\.initial \}/);
 });
