@@ -10,6 +10,7 @@
 .admin-chart-tick,.admin-chart-x-label { fill:#8491a3;font-size:9px; }
 .admin-chart-axis-title { fill:#78879b;font-size:9px;font-weight:650; }
 .admin-chart-bar--present { fill:#4ba979; }.admin-chart-bar--grace { fill:#e2b34d; }.admin-chart-bar--delayed { fill:#d97862; }
+.admin-chart-bar--halfDays { fill:#7f78c8; }.admin-legend-swatch--half-day { background:#7f78c8; }.admin-chart-bar--absent { fill:#8995a6; }.admin-legend-swatch--absent { background:#8995a6; }
 .admin-chart-legend { display:flex;flex-wrap:wrap;gap:15px;margin-top:8px;color:#63738a;font-size:9px; }
 .admin-chart-legend span { display:inline-flex;align-items:center;gap:6px; }
 .admin-legend-swatch { width:9px;height:9px;border-radius:2px; }.admin-legend-swatch--present { background:#4ba979; }.admin-legend-swatch--grace { background:#e2b34d; }.admin-legend-swatch--delayed { background:#d97862; }

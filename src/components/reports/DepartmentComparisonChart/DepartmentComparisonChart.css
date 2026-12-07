@@ -2,3 +2,7 @@
 .admin-department-bar--ontime { fill:#4b79cd; }.admin-department-bar--delayed { fill:#d97862; }
 .admin-department-sample { fill:#9aa5b2;font-size:8px; }
 .admin-legend-swatch--ontime { background:#4b79cd; }
+.admin-department-bar--absent { fill:#8995a6; }.admin-legend-swatch--absent { background:#8995a6; }
+.admin-chart-metric-select { display:grid;gap:4px;min-width:190px;color:#718198;font-size:10px;font-weight:650; }
+.admin-chart-metric-select select { min-height:32px;padding:5px 8px; }
+@media(max-width:520px){.admin-chart-metric-select{width:100%;min-width:0}.admin-chart-heading{flex-direction:column}}
