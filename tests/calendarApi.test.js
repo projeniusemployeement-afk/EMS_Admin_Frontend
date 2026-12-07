@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { adminApi } from "../src/services/api.js";
+import { calendarEventRequest } from "../src/utils/calendarUtils.js";
 
 test("CSRF retry resends the original calendar update body, not the server error body", async () => {
   const originalFetch = globalThis.fetch;
@@ -18,12 +19,15 @@ test("CSRF retry resends the original calendar update body, not the server error
     return new Response(JSON.stringify({ data: { _id: "event-id", title: "Updated event" } }), { status: 200, headers: { "Content-Type": "application/json" } });
   };
   try {
-    const originalBody = { title: "Updated event", description: "Updated description", allDay: true };
-    const result = await adminApi.request("/calendar/event-id", { method: "PATCH", body: originalBody });
+    const update = calendarEventRequest({ id: "event-id", _id: "mongo-id", title: "Updated event", description: "Updated description", category: "Meeting", startDate: "2027-01-12", endDate: "2027-01-12", startTime: "", endTime: "", allDay: true, status: "Draft", audience: "Engineering", customCategory: "", customAudience: "", scheduledAt: null, createdBy: "creator", createdAt: "created", updatedAt: "updated", __v: 4 });
+    const result = await adminApi.request(update.path, { method: update.method, body: update.body });
     assert.equal(result.title, "Updated event");
     const patchRequests = requests.filter(request => request.options.method === "PATCH");
     assert.equal(patchRequests.length, 2);
-    assert.deepEqual(JSON.parse(patchRequests[1].options.body), originalBody);
+    assert.equal(new URL(patchRequests[1].url).pathname, "/api/calendar/event-id");
+    assert.deepEqual(JSON.parse(patchRequests[1].options.body), update.body);
+    assert.equal(Object.hasOwn(JSON.parse(patchRequests[1].options.body), "createdBy"), false);
+    assert.equal(Object.hasOwn(JSON.parse(patchRequests[1].options.body), "__v"), false);
   } finally {
     globalThis.fetch = originalFetch;
   }
