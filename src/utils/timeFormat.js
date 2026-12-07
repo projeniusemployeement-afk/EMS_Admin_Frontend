@@ -1,6 +1,6 @@
 export function formatTime12Hour(value) {
-  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value || "")) return "";
-  const [hours, minutes] = value.split(":").map(Number);
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(value || "")) return "";
+  const [hours, minutes] = value.slice(0, 5).split(":").map(Number);
   return `${String(hours % 12 || 12).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
 }
 
@@ -29,7 +29,7 @@ export function createTimeInputDraft(value) {
 export function updateTimeInputDraft(draft, change) {
   if (change.type === "time") {
     const time = change.value;
-    return { ...draft, time, backendValue: isValidTime12Hour(time) ? parseTime12Hour(time, draft.meridiem) : "" };
+    return { ...draft, time, backendValue: isValidTime12Hour(time) ? parseTime12Hour(time, draft.meridiem) : time === "" ? "" : undefined };
   }
   if (change.type === "meridiem" && ["AM", "PM"].includes(change.value)) {
     return { ...draft, meridiem: change.value, backendValue: isValidTime12Hour(draft.time) ? parseTime12Hour(draft.time, change.value) : draft.backendValue };

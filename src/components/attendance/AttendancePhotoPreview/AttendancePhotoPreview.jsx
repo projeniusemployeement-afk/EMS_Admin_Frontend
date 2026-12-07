@@ -3,6 +3,7 @@ import Modal from "../../common/Modal/Modal.jsx";
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
 import { attendanceStatus } from "../../../utils/attendanceUtils.js";
 import { formatDate } from "../../../utils/dateUtils.js";
+import { formatTime12Hour } from "../../../utils/timeFormat.js";
 import { adminApi } from "../../../services/api.js";
 import "./AttendancePhotoPreview.css";
 
@@ -42,7 +43,7 @@ export default function AttendancePhotoPreview({ record, onClose }) {
       <div><span>Staff member</span><b>{record.employeeName || record.employeeId}</b></div>
       <div><span>Employee ID</span><b>{record.employeeId}</b></div>
       <div><span>Date</span><b>{formatDate(record.date)}</b></div>
-      <div><span>Check-in</span><b>{record.checkIn}</b></div>
+      <div><span>Check-in</span><b>{formatTime12Hour(record.checkIn) || "—"}</b></div>
       <div><span>Status</span><StatusBadge>{attendanceStatus(record.checkIn)}</StatusBadge></div>
     </div>
     <div className="admin-attendance-photo-viewer">

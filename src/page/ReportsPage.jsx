@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+﻿import { useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import ReportsLayout from "../components/reports/ReportsLayout/ReportsLayout.jsx";
 import AttendanceTrendChart from "../components/reports/AttendanceTrendChart/AttendanceTrendChart.jsx";
@@ -6,6 +6,7 @@ import DepartmentComparisonChart from "../components/reports/DepartmentCompariso
 import { attendanceStatus, penaltyForRecords } from "../utils/attendanceUtils.js";
 import { aggregateAttendanceTrend, compareDepartments, filterReportRecords, REPORT_GRANULARITIES, summarizeReportRecords } from "../utils/reportsAnalytics.js";
 import { formatDate, toDateKey } from "../utils/dateUtils.js";
+import { formatTime12Hour } from "../utils/timeFormat.js";
 import { downloadReportPdf } from "../utils/reportExportBrowser.js";
 import { createCsvBlob } from "../utils/csvExport.js";
 import { downloadBlob } from "../utils/pdfExport.js";
@@ -63,10 +64,10 @@ export default function ReportsPage({ attendance, employees }) {
   const missingCheckoutPageCount = Math.max(1, Math.ceil(missingCheckoutRows.length / MISSING_CHECKOUT_PAGE_SIZE));
   const visibleMissingCheckoutRows = missingCheckoutRows.slice((missingCheckoutPage - 1) * MISSING_CHECKOUT_PAGE_SIZE, missingCheckoutPage * MISSING_CHECKOUT_PAGE_SIZE);
   const monthlyPenaltyTotal = penaltyForRecords(penaltyRecords);
-  const selectedPeriod = formatDate(from) + " – " + formatDate(to);
+  const selectedPeriod = formatDate(from) + " â€“ " + formatDate(to);
   const configuredWorkingDates = workingDayRange?.configurations.flatMap(item => item.workingDates).filter(date => date >= from && date <= to) || [];
   const workingDaysValue = workingDayRange?.configured ? new Set(configuredWorkingDates).size : null;
-  const workingDaysLabel = workingDayRange ? workingDaysValue ?? "Not Configured" : workingDayError ? "Unavailable" : "Loading…";
+  const workingDaysLabel = workingDayRange ? workingDaysValue ?? "Not Configured" : workingDayError ? "Unavailable" : "Loadingâ€¦";
 
   useEffect(() => { if (employeeId && !filteredEmployees.some(item => item.id === employeeId)) setEmployeeId(""); }, [employeeId, filteredEmployees]);
   useEffect(() => { setMissingCheckoutPage(1); }, [from, to, department, employeeId]);
@@ -115,9 +116,9 @@ export default function ReportsPage({ attendance, employees }) {
     <div className="admin-metric-grid admin-report-summary">
       <div className="admin-metric"><span className="admin-metric-label">Attendance records</span><b className="admin-metric-value">{summary.total}</b><small className="admin-metric-note">Selected period</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Attended</span><b className="admin-metric-value">{summary.attended}</b><small className="admin-metric-note">Present + Grace + Delayed + half-day</small></div>
-      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30–10:35 AM inclusive</small></div>
+      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30â€“10:35 AM inclusive</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Delayed arrivals</span><b className="admin-metric-value">{summary.delayed}</b><small className="admin-metric-note">{summary.eligibleAttendanceDays ? `${Math.round(summary.delayed / summary.eligibleAttendanceDays * 100)}% of eligible attendance days` : "No eligible attendance days"}</small></div>
-      <div className="admin-metric"><span className="admin-metric-label">On-time rate</span><b className="admin-metric-value">{summary.onTimeRate === null ? "—" : `${summary.onTimeRate}%`}</b><small className="admin-metric-note">Present + Grace / attended entries</small></div>
+      <div className="admin-metric"><span className="admin-metric-label">On-time rate</span><b className="admin-metric-value">{summary.onTimeRate === null ? "â€”" : `${summary.onTimeRate}%`}</b><small className="admin-metric-note">Present + Grace / attended entries</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Incomplete checkouts</span><b className="admin-metric-value">{summary.incompleteCheckouts}</b><small className="admin-metric-note">Recorded check-in without checkout</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Working days</span><b className="admin-metric-value">{workingDaysLabel}</b><small className="admin-metric-note">Unique company dates in the selected period</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Recorded absences</span><b className="admin-metric-value">{summary.absent}</b><small className="admin-metric-note">Stored Absent attendance records</small></div>
@@ -127,7 +128,7 @@ export default function ReportsPage({ attendance, employees }) {
       <div className="admin-metric"><span className="admin-metric-label">Total employees</span><b className="admin-metric-value">{selectedEmployeeCount}</b><small className="admin-metric-note">Matching department and employee filters</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Monthly penalty</span><b className="admin-metric-value">{monthlyPenaltyTotal.toFixed(1)}</b><small className="admin-metric-note">Monthly rule applied per employee</small></div>
     </div>
-    <div className="admin-report-note">{workingDayError || (!workingDayRange ? "Loading monthly working-day configurations…" : !workingDayRange.configured ? "Working days are not configured for every month in this period. Configure each month in Settings; no working-day total is assumed." : "Working days count unique configured dates. Arrival rates use recorded attendance entries.")}</div>
+    <div className="admin-report-note">{workingDayError || (!workingDayRange ? "Loading monthly working-day configurationsâ€¦" : !workingDayRange.configured ? "Working days are not configured for every month in this period. Configure each month in Settings; no working-day total is assumed." : "Working days count unique configured dates. Arrival rates use recorded attendance entries.")}</div>
 
     <section className="admin-report-section-title"><div><h2>Attendance trend</h2><p>Counts use the same date and department filters shown above.</p></div></section>
     <AttendanceTrendChart records={reportRecords} granularity={granularity} />
@@ -137,9 +138,12 @@ export default function ReportsPage({ attendance, employees }) {
 
     <section className="admin-report-section-title"><div><h2>Missing check-outs</h2><p>Employees with a recorded check-in and no check-out for the selected filters.</p></div></section>
     <div className="admin-card admin-report-detail"><div className="admin-card-body">
-      {visibleMissingCheckoutRows.length ? <><div className="admin-report-table-wrap"><table className="admin-report-table"><thead><tr><th>Date</th><th>Employee</th><th>Employee ID</th><th>Department</th><th>Check-in</th><th>Status</th></tr></thead><tbody>{visibleMissingCheckoutRows.map((item, index) => <tr key={item.id || `${item.date}-${item.employeeId}-${index}`}><td>{formatDate(item.date)}</td><td>{item.employee?.name || "Employee profile unavailable"}</td><td>{item.employeeId}</td><td>{item.employee?.department || "Unassigned"}</td><td>{item.checkIn || "—"}</td><td>{item.status || attendanceStatus(item.checkIn)}</td></tr>)}</tbody></table></div>
-      <div className="admin-report-pagination"><span>{missingCheckoutRows.length} records · page {missingCheckoutPage} of {missingCheckoutPageCount}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage <= 1} onClick={() => setMissingCheckoutPage(page => Math.max(1, page - 1))}>Previous</button><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage >= missingCheckoutPageCount} onClick={() => setMissingCheckoutPage(page => Math.min(missingCheckoutPageCount, page + 1))}>Next</button></div></div></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
+      {visibleMissingCheckoutRows.length ? <><div className="admin-report-table-wrap"><table className="admin-report-table"><thead><tr><th>Date</th><th>Employee</th><th>Employee ID</th><th>Department</th><th>Check-in</th><th>Status</th></tr></thead><tbody>{visibleMissingCheckoutRows.map((item, index) => <tr key={item.id || `${item.date}-${item.employeeId}-${index}`}><td>{formatDate(item.date)}</td><td>{item.employee?.name || "Employee profile unavailable"}</td><td>{item.employeeId}</td><td>{item.employee?.department || "Unassigned"}</td><td>{formatTime12Hour(item.checkIn) || "â€”"}</td><td>{item.status || attendanceStatus(item.checkIn)}</td></tr>)}</tbody></table></div>
+      <div className="admin-report-pagination"><span>{missingCheckoutRows.length} records Â· page {missingCheckoutPage} of {missingCheckoutPageCount}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage <= 1} onClick={() => setMissingCheckoutPage(page => Math.max(1, page - 1))}>Previous</button><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage >= missingCheckoutPageCount} onClick={() => setMissingCheckoutPage(page => Math.min(missingCheckoutPageCount, page + 1))}>Next</button></div></div></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
     </div></div>
 
   </ReportsLayout>;
 }
+
+
+

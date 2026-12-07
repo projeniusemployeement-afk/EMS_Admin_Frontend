@@ -3,6 +3,7 @@ import Modal from "../../common/Modal/Modal.jsx";
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
 import { adminApi } from "../../../services/api.js";
 import { formatDate } from "../../../utils/dateUtils.js";
+import { formatTime12Hour } from "../../../utils/timeFormat.js";
 
 export default function AttendanceRecordDetails({ record, onClose }) {
   const [history, setHistory] = useState([]);
@@ -11,7 +12,7 @@ export default function AttendanceRecordDetails({ record, onClose }) {
   return <Modal title="Attendance details" onClose={onClose} wide>
     <div className="admin-detail-grid">
       <div><small>Employee</small><b>{record.employeeName} · {record.employeeId}</b></div><div><small>Date</small><b>{formatDate(record.date)}</b></div>
-      <div><small>Check-in</small><b>{record.checkIn || "Not recorded"}</b></div><div><small>Check-out</small><b>{record.checkOut || "Pending"}</b></div>
+      <div><small>Check-in</small><b>{formatTime12Hour(record.checkIn) || "Not recorded"}</b></div><div><small>Check-out</small><b>{formatTime12Hour(record.checkOut) || "Pending"}</b></div>
       <div><small>Working hours</small><b>{record.incompleteCheckout ? "Pending" : record.workingHours || "Not calculated"}</b></div><div><small>Attendance classification</small><StatusBadge>{record.status}</StatusBadge></div>
       <div><small>Attendance source</small><b>{record.source === "admin_manual" ? "Admin Manual" : record.source === "employee_gps" ? "Employee GPS" : "Not applicable"}</b></div>
       <div><small>GPS</small><b>{record.gpsVerified ? `Captured (${record.gpsLocation?.accuracyMeters ?? ""} m accuracy)` : "Not captured"}</b></div>

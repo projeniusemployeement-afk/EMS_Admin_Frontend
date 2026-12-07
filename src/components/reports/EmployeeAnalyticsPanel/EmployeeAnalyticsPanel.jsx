@@ -1,10 +1,11 @@
-import { useMemo } from "react";
+﻿import { useMemo } from "react";
 import EmptyState from "../../common/EmptyState/EmptyState.jsx";
 import PageHeader from "../../common/PageHeader/PageHeader.jsx";
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
 import AttendanceTrendChart from "../AttendanceTrendChart/AttendanceTrendChart.jsx";
 import { attendanceStatus, monthlyPenalty, parseTime, penaltyForRecords } from "../../../utils/attendanceUtils.js";
 import { aggregateAttendanceTrend, checkInTrend, summarizeReportRecords } from "../../../utils/reportsAnalytics.js";
+import { formatTime12Hour } from "../../../utils/timeFormat.js";
 import { formatDate } from "../../../utils/dateUtils.js";
 import "./EmployeeAnalyticsPanel.css";
 
@@ -40,7 +41,7 @@ function CheckInTimeChart({ records }) {
         {points.length > 1 && <polyline className="admin-checkin-line" points={coords} />}
         {points.map((point, index) => {
           const x = left + index * group + group / 2;
-          return <g key={point.date}><g><title>{`${point.label}: ${point.checkIn} (${attendanceStatus(point.checkIn)})`}</title><circle className="admin-checkin-dot" cx={x} cy={pointY(point.seconds)} r="4" /></g><text className="admin-chart-x-label" x={x} y={bottom + 18} textAnchor="middle">{point.label}</text></g>;
+          return <g key={point.date}><g><title>{`${point.label}: ${formatTime12Hour(point.checkIn) || point.checkIn} (${attendanceStatus(point.checkIn)})`}</title><circle className="admin-checkin-dot" cx={x} cy={pointY(point.seconds)} r="4" /></g><text className="admin-chart-x-label" x={x} y={bottom + 18} textAnchor="middle">{point.label}</text></g>;
         })}
         <line className="admin-chart-axis" x1={left} x2={width - 12} y1={bottom} y2={bottom} />
         <text className="admin-chart-axis-title" x={width / 2} y="207" textAnchor="middle">Date</text>
@@ -65,14 +66,14 @@ export default function EmployeeAnalyticsPanel({ employee, records, penaltyRecor
   if (!employee) return <div className="admin-card"><EmptyState title="Choose an employee" description="Search and select an employee to see their attendance history." /></div>;
 
   return <section className="admin-employee-analytics">
-    <div className="admin-employee-summary-head"><div className="admin-employee-summary-avatar">{employee.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</div><div><span className="admin-eyebrow">INDIVIDUAL ANALYTICS</span><h2>{employee.name}</h2><p>{employee.id} · {employee.department} · {employee.designation} · Date of Joining: {employee.joinedDate || "Not Provided"}</p></div><StatusBadge>{employee.status}</StatusBadge></div>
-    <div className="admin-employee-period-note">{formatDate(from)} – {formatDate(to)} · {summary.total} recorded check-in{summary.total === 1 ? "" : "s"}</div>
+    <div className="admin-employee-summary-head"><div className="admin-employee-summary-avatar">{employee.name.split(" ").map((part) => part[0]).slice(0, 2).join("")}</div><div><span className="admin-eyebrow">INDIVIDUAL ANALYTICS</span><h2>{employee.name}</h2><p>{employee.id} Â· {employee.department} Â· {employee.designation} Â· Date of Joining: {employee.joinedDate || "Not Provided"}</p></div><StatusBadge>{employee.status}</StatusBadge></div>
+    <div className="admin-employee-period-note">{formatDate(from)} â€“ {formatDate(to)} Â· {summary.total} recorded check-in{summary.total === 1 ? "" : "s"}</div>
     <div className="admin-metric-grid admin-employee-metrics">
-      <div className="admin-metric"><span className="admin-metric-label">On-time rate · selected range</span><b className="admin-metric-value">{summary.onTimeRate === null ? "—" : `${summary.onTimeRate}%`}</b><small className="admin-metric-note">Present + Grace / recorded check-ins</small></div>
+      <div className="admin-metric"><span className="admin-metric-label">On-time rate Â· selected range</span><b className="admin-metric-value">{summary.onTimeRate === null ? "â€”" : `${summary.onTimeRate}%`}</b><small className="admin-metric-note">Present + Grace / recorded check-ins</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Present</span><b className="admin-metric-value">{summary.present}</b><small className="admin-metric-note">Before 10:30 AM</small></div>
-      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30–10:35 AM inclusive</small></div>
+      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30â€“10:35 AM inclusive</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Delayed arrivals</span><b className="admin-metric-value">{summary.delayed}</b><small className="admin-metric-note">After 10:35 AM</small></div>
-      <div className="admin-metric"><span className="admin-metric-label">Working days</span><b className="admin-metric-value">{configuredWorkingDays ?? "Not Configured"}</b><small className="admin-metric-note">Unique configured dates for this employee’s range</small></div>
+      <div className="admin-metric"><span className="admin-metric-label">Working days</span><b className="admin-metric-value">{configuredWorkingDays ?? "Not Configured"}</b><small className="admin-metric-note">Unique configured dates for this employeeâ€™s range</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Attendance percentage</span><b className="admin-metric-value">{attendancePercentage == null ? "Not Configured" : `${attendancePercentage}%`}</b><small className="admin-metric-note">Present check-ins / configured working days</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Approved leave</span><b className="admin-metric-value">{workingDayRange?.configured ? recordedLeaveDays : "Not Configured"}</b><small className="admin-metric-note">Stored approved leave attendance dates</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Recorded absences</span><b className="admin-metric-value">{recordedAbsences}</b><small className="admin-metric-note">Stored Absent records</small></div>
@@ -83,3 +84,4 @@ export default function EmployeeAnalyticsPanel({ employee, records, penaltyRecor
     <div className="admin-employee-charts"><AttendanceTrendChart records={records} granularity="Daily" title="Daily attendance history" /><CheckInTimeChart records={records} /></div>
   </section>;
 }
+

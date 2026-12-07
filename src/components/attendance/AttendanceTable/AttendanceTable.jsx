@@ -1,5 +1,6 @@
 import { attendanceStatus } from "../../../utils/attendanceUtils.js";
 import { formatDate } from "../../../utils/dateUtils.js";
+import { formatTime12Hour } from "../../../utils/timeFormat.js";
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
 import EmptyState from "../../common/EmptyState/EmptyState.jsx";
 import "./AttendanceTable.css";
@@ -24,8 +25,8 @@ export default function AttendanceTable({
       <tr key={record.id}>
         <td>{formatDate(record.date)}</td>
         <td>{employees.find(item => item.id === record.employeeId)?.name ?? record.employeeId}</td>
-        <td>{record.checkIn}</td>
-        <td>{record.checkOut || "—"}</td>
+        <td>{formatTime12Hour(record.checkIn) || "—"}</td>
+        <td>{formatTime12Hour(record.checkOut) || "—"}</td>
         <td>{record.location || "—"}</td>
         <td>
           <StatusBadge>{attendanceStatus(record.checkIn)}</StatusBadge>

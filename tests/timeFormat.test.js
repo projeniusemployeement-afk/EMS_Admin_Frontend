@@ -10,6 +10,7 @@ test("24-hour values format to clear 12-hour display, including midnight and noo
   assert.equal(formatTime12Hour("18:45"), "06:45 PM");
   assert.equal(formatTime12Hour("00:00"), "12:00 AM");
   assert.equal(formatTime12Hour("12:00"), "12:00 PM");
+  assert.equal(formatTime12Hour("13:30:45"), "01:30 PM");
   assert.equal(formatTime12Hour("25:00"), "");
 });
 
@@ -26,12 +27,12 @@ test("editable drafts preserve incomplete typing and commit complete values on t
   let draft = createTimeInputDraft("09:00");
   draft = updateTimeInputDraft(draft, { type: "time", value: "1" });
   assert.equal(draft.time, "1");
-  assert.equal(draft.backendValue, "");
+  assert.equal(draft.backendValue, undefined);
   draft = updateTimeInputDraft(draft, { type: "time", value: "10:35" });
   assert.equal(draft.backendValue, "10:35");
   draft = updateTimeInputDraft(draft, { type: "meridiem", value: "PM" });
   assert.equal(draft.backendValue, "22:35");
-  assert.equal(updateTimeInputDraft(draft, { type: "time", value: "13:70" }).backendValue, "");
+  assert.equal(updateTimeInputDraft(draft, { type: "time", value: "13:70" }).backendValue, undefined);
 });
 
 test("work report validation is independent by window and settings save reports API success or failure", async () => {
@@ -77,4 +78,8 @@ test("Admin Portal time controls use the reusable 12-hour input and keep the bac
   assert.match(correction, /Time12HourInput/);
   assert.match(legacyEventForm, /Time12HourInput/);
   assert.match(adminCalendar, /startTime: "09:00"/);
+  const sharedInput = readFileSync(new URL("../src/components/common/Time12HourInput/Time12HourInput.jsx", import.meta.url), "utf8");
+  assert.match(sharedInput, /value=\{focused \? draft\.time/);
+  assert.match(sharedInput, /onChange=\{event => updateTime\(event\.target\.value\)\}/);
+  assert.match(sharedInput, /onChange=\{event => updateMeridiem\(event\.target\.value\)\}/);
 });

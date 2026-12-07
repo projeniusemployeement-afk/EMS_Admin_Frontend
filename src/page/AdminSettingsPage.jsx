@@ -18,7 +18,7 @@ export default function AdminSettingsPage({
   const [reportError, setReportError] = useState("");
   useEffect(() => setReportDraft({ morningUpdateEnabled: settings.morningUpdateEnabled ?? false, morningUpdateStartTime: settings.morningUpdateStartTime || "", morningUpdateEndTime: settings.morningUpdateEndTime || "", eveningUpdateEnabled: settings.eveningUpdateEnabled ?? false, eveningUpdateStartTime: settings.eveningUpdateStartTime || "", eveningUpdateEndTime: settings.eveningUpdateEndTime || "" }), [settings]);
   async function changeAbsenceCutoff(value) {
-    if (!value) { setNotice("Select a valid staff check-in deadline."); return; }
+    if (!value) return;
     try {
       const savedSettings = await setSettings(current => ({ ...current, absenceCutoffTime: value }));
       setNotice(savedSettings ? "Shared staff check-in deadline saved." : "The check-in deadline could not be saved. Choose a valid time and retry.");
