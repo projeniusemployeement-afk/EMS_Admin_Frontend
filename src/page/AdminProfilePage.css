@@ -1,0 +1,39 @@
+.admin-profile-page { display:grid;gap:14px; }
+.admin-profile-page .admin-card-header h2 { font-size:18px; }
+.admin-profile-page .admin-card-header p,.admin-profile-page .admin-profile-summary>p { font-size:13px;line-height:1.55; }
+.admin-profile-page .admin-field { gap:7px;font-size:13px; }
+.admin-profile-page .admin-field input { min-height:42px;padding:10px 12px;font-size:14px; }
+.admin-profile-page .admin-button { min-height:38px;padding:9px 13px;font-size:13px; }
+.admin-profile-page .admin-profile-photo-tools { gap:10px; }
+.admin-profile-page .admin-profile-photo-tools img,.admin-profile-page .admin-profile-avatar-photo { width:76px;height:76px;object-fit:cover; }
+.admin-profile-page .admin-profile-summary { min-height:300px; }
+.admin-profile-page .admin-profile-summary h2 { font-size:19px; }
+.admin-profile-page .admin-profile-summary dt { font-size:11px; }
+.admin-profile-page .admin-profile-summary dd { font-size:13px; }
+.admin-profile-page .admin-role-chip { padding:6px 10px;font-size:11px; }
+.admin-profile-page .admin-form-success,.admin-profile-page .admin-form-error,.admin-profile-validation-error,.admin-profile-field-error { font-size:13px;line-height:1.5; }
+.admin-profile-page .admin-form-actions { margin-top:14px; }
+.admin-profile-page .admin-profile-password { display:grid; }
+.admin-profile-page .admin-profile-password .admin-card-body { padding-top:16px; }
+.admin-profile-password-input { position:relative;display:flex;align-items:center; }
+.admin-profile-password-input input { padding-right:48px!important; }
+.admin-profile-password-toggle { position:absolute;right:5px;display:grid;place-items:center;width:36px;height:34px;border:0;border-radius:6px;background:transparent;color:#65758b;cursor:pointer; }
+.admin-profile-password-toggle:hover { color:#315fc9;background:#edf3ff; }
+.admin-profile-password-toggle:focus-visible { outline:3px solid #8aaaf0;outline-offset:1px; }
+.admin-profile-password-toggle svg { width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round; }
+.admin-profile-password-rules { color:#68778d;font-size:12px;line-height:1.5; }
+.admin-profile-field-error,.admin-profile-validation-error { color:#b13d3d; }
+.admin-profile-field-error { display:block; }
+.admin-profile-page .admin-field input.is-invalid { border-color:#bd4d4d;box-shadow:0 0 0 2px rgb(189 77 77 / 12%); }
+.admin-profile-password-message { margin:0;font-size:13px;line-height:1.5; }
+.admin-profile-password-message.is-success { color:#287348; }
+.admin-profile-password-message.is-error { color:#b13d3d; }
+.admin-profile-page .admin-form-success { margin:10px 0 0;color:#287348; }
+.admin-app-shell[data-theme="dark"] .admin-profile-password-toggle { color:#bac7d8; }
+.admin-app-shell[data-theme="dark"] .admin-profile-password-toggle:hover { color:#dce7ff;background:#233653; }
+.admin-app-shell[data-theme="dark"] .admin-profile-password-rules { color:#bac7d8; }
+.admin-app-shell[data-theme="dark"] .admin-profile-field-error,.admin-app-shell[data-theme="dark"] .admin-profile-validation-error,.admin-app-shell[data-theme="dark"] .admin-profile-password-message.is-error { color:#ffaaa0; }
+.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-field input.is-invalid { border-color:#ed827c;box-shadow:0 0 0 2px rgb(237 130 124 / 16%); }
+.admin-app-shell[data-theme="dark"] .admin-profile-password-message.is-success,.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-form-success { color:#9de0b7; }
+@media(max-width:850px) { .admin-profile-page .admin-profile-summary { min-height:0; } }
+@media(max-width:540px) { .admin-profile-page .admin-card-header h2 { font-size:17px; }.admin-profile-page .admin-card-body { padding:15px; }.admin-profile-page .admin-profile-photo-tools { align-items:flex-start; }.admin-profile-page .admin-button { min-height:40px; }.admin-profile-page .admin-form-grid { grid-template-columns:1fr; } }

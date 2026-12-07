@@ -159,8 +159,8 @@ export default function AppRoutes() {
   async function saveEvent(item, requestKey) { try { const request = calendarEventRequest(item); const saved = await adminApi.request(request.path, { method: request.method, body: request.body, headers: request.method === "POST" && requestKey ? { "Idempotency-Key": requestKey } : {} }); setDataError(""); const normalized = normalizeEvent(saved); setEvents(current => [normalized, ...current.filter(value => value.id !== normalized.id)]); setNotice(item.status === "Published" ? "Calendar event published." : "Calendar event saved as a draft."); return true; } catch (error) { fail(error); throw error; } }
   async function deleteEvent(id) { try { await mutate(`/calendar/${id}`, "DELETE"); setEvents(current => current.filter(item => item.id !== id)); return true; } catch { return false; } }
   async function setEventStatus(id, status) { const item = events.find(event => event.id === id); return item ? saveEvent({ ...item, status }) : false; }
-  async function updateAccount(id, changes) { try {
-    if (id === account?.id) { const result = await mutate("/users/me", "PATCH", changes); const next = normalizeUser(result.user); setAccount(next); return next; }
+  async function updateAccount(id, changes, options = {}) { try {
+    if (id === account?.id) { const result = options.onError ? await adminApi.request("/users/me", { method: "PATCH", body: changes }) : await mutate("/users/me", "PATCH", changes); const next = normalizeUser(result.user); setAccount(next); if (options.onError) setDataError(""); return next; }
     const profile = Object.fromEntries(["name", "email", "department", "designation", "joinedDate", "phone"].filter(key => key in changes).map(key => [key, changes[key]]));
     let result = accounts.find(user => user.id === id);
     if (Object.keys(profile).length) result = await mutate(`/users/accounts/${id}`, "PATCH", profile);
@@ -174,7 +174,7 @@ export default function AppRoutes() {
       } catch { setDataError("Account changes were saved, but some portal views could not refresh. Reopen the page or retry the connection."); }
     }
     return result;
-  } catch { return false; } }
+  } catch (error) { options.onError?.(error); return false; } }
   const [accounts, setAccounts] = useState([]);
   const [dashboardOverview, setDashboardOverview] = useState(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState(null);
