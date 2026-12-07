@@ -40,7 +40,8 @@ export default function AdminProfilePage({
   const streamRef = useRef(null);
   const canvasRef = useRef(null);
   const timersRef = useRef({});
-  useEffect(() => () => { streamRef.current?.getTracks().forEach(track => track.stop()); releaseProfilePhotoPreview(previewUrl); }, [previewUrl]);
+  useEffect(() => () => { streamRef.current?.getTracks().forEach(track => track.stop()); }, []);
+  useEffect(() => () => releaseProfilePhotoPreview(previewUrl), [previewUrl]);
   useEffect(() => () => Object.values(timersRef.current).forEach(clearTimeout), []);
   function clearMessageTimer(key) { clearScheduledMessage(timersRef.current, key); }
   function temporaryMessage(setter, key, message, duration = ADMIN_PROFILE_MESSAGE_TIMEOUT_MS) {
@@ -54,6 +55,7 @@ export default function AdminProfilePage({
     clearMessageTimer("photo-error");
     setPhotoError("");
     const selection = prepareProfilePhoto(file);
+    if (previewUrl) releaseProfilePhotoPreview(previewUrl);
     if (selection.error) {
       setPendingPhoto(null); setPreviewUrl(null);
       if (fileRef.current) fileRef.current.value = "";
@@ -156,8 +158,8 @@ export default function AdminProfilePage({
         </div>
       </div>
       <div className="admin-card-body">
-        <div className="admin-profile-photo-tools">{displayedPhotoUrl ? <img className={`admin-profile-photo-preview${previewUrl ? " is-selected" : ""}`} src={displayedPhotoUrl} alt={previewUrl ? "Selected profile photo preview" : "Current profile photo"} /> : <span className="admin-profile-avatar">{account.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelection} hidden /><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => fileRef.current?.click()}>Upload Photo</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={cameraOpen ? closeCamera : openCamera}>{cameraOpen ? "Close Camera" : "Capture Live Photo"}</button>{previewUrl && <><button type="button" className="admin-button admin-button--primary" disabled={photoBusy} onClick={savePhoto}>{photoBusy ? "Saving…" : "Save Photo"}</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => { setPreviewUrl(null); setPendingPhoto(null); if (fileRef.current) fileRef.current.value = ""; }}>Cancel preview</button></>}{profilePhotoUrl && !previewUrl && <button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => setRemoveConfirmOpen(true)}>Remove Photo</button>}<button type="button" className="admin-button admin-button--secondary" onClick={downloadCard}>Download ID Card</button></div>
-        {previewUrl && <p className="admin-profile-photo-preview-status" role="status">Selected photo preview. Save Photo to apply it.</p>}
+        <div className="admin-profile-photo-tools">{displayedPhotoUrl ? <img className={`admin-profile-photo-preview${previewUrl ? " is-selected" : ""}`} src={displayedPhotoUrl} alt={previewUrl ? "Selected profile photo preview" : "Current profile photo"} /> : <span className="admin-profile-avatar">{account.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}<input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelection} hidden /><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => fileRef.current?.click()}>Upload Photo</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={cameraOpen ? closeCamera : openCamera}>{cameraOpen ? "Close Camera" : "Capture Live Photo"}</button>{previewUrl && <><button type="button" className="admin-button admin-button--primary" disabled={photoBusy} onClick={savePhoto}>{photoBusy ? "Uploading…" : "Confirm & Upload"}</button><button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => { setPreviewUrl(null); setPendingPhoto(null); if (fileRef.current) fileRef.current.value = ""; }}>Cancel</button></>}{profilePhotoUrl && !previewUrl && <button type="button" className="admin-button admin-button--secondary" disabled={photoBusy} onClick={() => setRemoveConfirmOpen(true)}>Remove Photo</button>}<button type="button" className="admin-button admin-button--secondary" onClick={downloadCard}>Download ID Card</button></div>
+        {previewUrl && <p className="admin-profile-photo-preview-status" role="status">Selected photo preview. Confirm &amp; Upload to save it.</p>}
         {photoError && <p className="admin-form-error" role="alert">{photoError}</p>}{cameraOpen && <div className="admin-profile-camera"><video ref={videoRef} autoPlay playsInline muted /><button type="button" className="admin-button admin-button--primary" onClick={capturePhoto}>Capture Photo</button><canvas ref={canvasRef} hidden /></div>}
         <form className="admin-form" noValidate onSubmit={submit}>
           <div className="admin-form-grid">

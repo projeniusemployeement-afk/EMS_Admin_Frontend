@@ -2,12 +2,15 @@ import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import { useEffect, useState } from "react";
 import { ADMIN_PAGES } from "../utils/permissionUtils.js";
 import MonthlyWorkingDaysConfigurator from "../components/attendance/MonthlyWorkingDaysConfigurator.jsx";
+import Time12HourInput from "../components/common/Time12HourInput/Time12HourInput.jsx";
+import { formatTime12Hour } from "../utils/timeFormat.js";
 import "../components/access/PagePermissions/PagePermissions.css";
 export default function AdminSettingsPage({
   settings,
   setSettings,
   setNotice,
-  account
+  account,
+  calendarRefreshKey = 0
 }) {
   const [reportDraft, setReportDraft] = useState(() => ({ morningUpdateEnabled: settings.morningUpdateEnabled ?? false, morningUpdateStartTime: settings.morningUpdateStartTime || "", morningUpdateEndTime: settings.morningUpdateEndTime || "", eveningUpdateEnabled: settings.eveningUpdateEnabled ?? false, eveningUpdateStartTime: settings.eveningUpdateStartTime || "", eveningUpdateEndTime: settings.eveningUpdateEndTime || "" }));
   const [reportSaving, setReportSaving] = useState(false);
@@ -35,7 +38,7 @@ export default function AdminSettingsPage({
   return <>
   <PageHeader title="Settings" description="Manage workspace preferences and configuration." />
   <div className="admin-settings-stack">
-    <section className="admin-card">
+    <section className="admin-card admin-settings-preferences">
       <div className="admin-card-header">
         <div>
           <h2>Workspace preferences</h2>
@@ -62,13 +65,13 @@ export default function AdminSettingsPage({
             <b>Default attendance start</b>
             <small>Default start time shown in attendance settings.</small>
           </span>
-          <input type="time" value={settings.defaultAttendanceTime ?? "09:00"} onChange={event => change("defaultAttendanceTime", event.target.value)} />
+          <Time12HourInput value={settings.defaultAttendanceTime ?? "09:00"} aria-label="Default attendance start" onChange={value => value && change("defaultAttendanceTime", value)} />
         </label>
       </div>
     </section>
-    <section className="admin-card">
+    <section className="admin-card admin-settings-attendance">
       <div className="admin-card-header"><div><h2>Attendance Check-in Deadline Time</h2><p>Configure the daily check-in deadline and automatic employee absence policy.</p></div></div>
-      <div className="admin-card-body"><label className="admin-field">Mark employees absent after<input type="time" value={settings.absenceCutoffTime ?? ""} onChange={event => changeAbsenceCutoff(event.target.value)} /><small>This shared IST deadline controls Staff check-in access and automatic absence. Approved leave is exempt.</small></label></div>
+      <div className="admin-card-body"><label className="admin-field">Mark employees absent after<Time12HourInput value={settings.absenceCutoffTime ?? ""} aria-label="Staff check-in deadline" onChange={changeAbsenceCutoff} /><small>This shared IST deadline controls Staff check-in access and automatic absence. Approved leave is exempt.</small></label></div>
     </section>
     <section className="admin-card admin-work-report-settings">
       <div className="admin-card-header"><div><h2>Work Report Configuration</h2><p>Set the shared submission windows used by Staff Portal. Times are interpreted in India Standard Time (IST).</p></div></div>
@@ -78,15 +81,15 @@ export default function AdminSettingsPage({
           return <section className="admin-work-report-window" key={type} aria-labelledby={`${type}-window-title`}>
             <h3 id={`${type}-window-title`}>{label}</h3>
             <label className="admin-work-report-enabled"><span><b>Enable {label}</b><small>Staff can submit only during this window.</small></span><input type="checkbox" checked={Boolean(reportDraft[`${prefix}Enabled`])} onChange={event => changeReportSetting(`${prefix}Enabled`, event.target.checked)} /></label>
-            <div className="admin-work-report-time-fields"><label className="admin-field">Submission starts<input type="time" value={reportDraft[`${prefix}StartTime`]} disabled={!reportDraft[`${prefix}Enabled`]} onChange={event => changeReportSetting(`${prefix}StartTime`, event.target.value)} /></label><label className="admin-field">Submission ends<input type="time" value={reportDraft[`${prefix}EndTime`]} disabled={!reportDraft[`${prefix}Enabled`]} onChange={event => changeReportSetting(`${prefix}EndTime`, event.target.value)} /></label></div>
-            <p>Saved window: {settings[`${prefix}Enabled`] && settings[`${prefix}StartTime`] && settings[`${prefix}EndTime`] ? `${settings[`${prefix}StartTime`]}–${settings[`${prefix}EndTime`]} IST` : "Disabled"}</p>
+            <div className="admin-work-report-time-fields"><label className="admin-field">Submission starts<Time12HourInput value={reportDraft[`${prefix}StartTime`]} aria-label={`${label} submission starts`} disabled={!reportDraft[`${prefix}Enabled`]} onChange={value => changeReportSetting(`${prefix}StartTime`, value)} /></label><label className="admin-field">Submission ends<Time12HourInput value={reportDraft[`${prefix}EndTime`]} aria-label={`${label} submission ends`} disabled={!reportDraft[`${prefix}Enabled`]} onChange={value => changeReportSetting(`${prefix}EndTime`, value)} /></label></div>
+            <p>Saved window: {settings[`${prefix}Enabled`] && settings[`${prefix}StartTime`] && settings[`${prefix}EndTime`] ? `${formatTime12Hour(settings[`${prefix}StartTime`])}–${formatTime12Hour(settings[`${prefix}EndTime`])} IST` : "Disabled"}</p>
           </section>;
         })}
       </div>
       <div className="admin-work-report-save"><button type="button" className="admin-button admin-button--primary" disabled={reportSaving} onClick={saveWorkReportSettings}>{reportSaving ? "Saving…" : "Save Daily Work Report timings"}</button></div>
     </section>
-    <MonthlyWorkingDaysConfigurator />
-    <section className="admin-card">
+    <MonthlyWorkingDaysConfigurator refreshKey={calendarRefreshKey} />
+    <section className="admin-card admin-settings-access">
       <div className="admin-card-header">
         <div>
           <h2>Account and page access</h2>

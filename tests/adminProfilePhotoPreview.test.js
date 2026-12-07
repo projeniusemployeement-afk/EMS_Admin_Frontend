@@ -46,16 +46,41 @@ test("cancelled preview falls back to saved photo or initials and invalid files 
   assert.equal(getDisplayedProfilePhotoUrl(null, null), null);
 });
 
-test("the React input stores the selected file, updates both avatars before save, and releases preview URLs", () => {
+test("selection previews locally and only explicit confirmation uploads", () => {
   const component = readFileSync(new URL("../src/page/AdminProfilePage.jsx", import.meta.url), "utf8");
   const stylesheet = readFileSync(new URL("../src/page/AdminProfilePage.css", import.meta.url), "utf8");
   assert.match(component, /onChange=\{handlePhotoSelection\}/);
   assert.match(component, /choosePhoto\(event\.currentTarget\.files\?\.\[0\]\)/);
   assert.match(component, /setPendingPhoto\(selection\.file\)/);
   assert.match(component, /setPreviewUrl\(selection\.previewUrl\)/);
+  assert.match(component, /Confirm &amp; Upload/);
+  assert.match(component, /onClick=\{savePhoto\}/);
+  const selectionHandler = component.slice(component.indexOf("function choosePhoto"), component.indexOf("function handlePhotoSelection"));
+  assert.doesNotMatch(selectionHandler, /adminApi\.request/);
+  assert.equal((component.match(/adminApi\.request\("\/users\/me\/photo", \{ method: "PUT", body \}\)/g) || []).length, 1);
+  assert.match(component, /onClick=\{\(\) => \{ setPreviewUrl\(null\); setPendingPhoto\(null\)/);
   assert.equal((component.match(/src=\{displayedPhotoUrl\}/g) || []).length, 2);
   assert.match(component, /getDisplayedProfilePhotoUrl\(previewUrl, profilePhotoUrl\)/);
   assert.match(component, /releaseProfilePhotoPreview\(previewUrl\)/);
   assert.match(stylesheet, /\.admin-profile-photo-tools img,.admin-profile-page \.admin-profile-avatar-photo \{[^}]*width:76px;[^}]*height:76px;/);
   assert.match(stylesheet, /@media\(max-width:540px\)[\s\S]*?\.admin-profile-avatar-photo/);
+});
+
+test("replacing a selection revokes the previous preview and invalid files cannot be uploaded", () => {
+  const urls = objectUrlStub();
+  const first = prepareProfilePhoto({ name: "first.png", type: "image/png", size: 100 }, urls);
+  const second = prepareProfilePhoto({ name: "second.jpg", type: "image/jpeg", size: 200 }, urls);
+  releaseProfilePhotoPreview(first.previewUrl, urls);
+  assert.equal(getDisplayedProfilePhotoUrl(second.previewUrl, "saved-photo-url"), second.previewUrl);
+  assert.deepEqual(urls.revoked, [first.previewUrl]);
+
+  const invalidType = prepareProfilePhoto({ name: "not-image.gif", type: "image/gif", size: 100 }, urls);
+  const invalidSize = prepareProfilePhoto({ name: "large.png", type: "image/png", size: 4 * 1024 * 1024 + 1 }, urls);
+  assert.equal(invalidType.file, null);
+  assert.equal(invalidType.previewUrl, null);
+  assert.equal(invalidSize.file, null);
+  assert.equal(invalidSize.previewUrl, null);
+  assert.equal(urls.created.length, 2);
+  releaseProfilePhotoPreview(second.previewUrl, urls);
+  assert.deepEqual(urls.revoked, [first.previewUrl, second.previewUrl]);
 });

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Modal from "../../common/Modal/Modal.jsx";
+import Time12HourInput from "../../common/Time12HourInput/Time12HourInput.jsx";
 
 export default function AttendanceCorrection({ record, onClose, onSave }) {
   const [date, setDate] = useState(record.date || "");
@@ -28,8 +29,8 @@ export default function AttendanceCorrection({ record, onClose, onSave }) {
     <form className="admin-form" onSubmit={submit}>
       <div className="admin-form-grid">
         <label className="admin-field">Attendance date<input type="date" value={date} onChange={event => setDate(event.target.value)} required /></label>
-        <label className="admin-field">Check-in<input type="time" value={checkIn} onChange={event => setCheckIn(event.target.value)} /></label>
-        <label className="admin-field">Check-out<input type="time" value={checkOut} onChange={event => setCheckOut(event.target.value)} /></label>
+        <label className="admin-field">Check-in<Time12HourInput value={checkIn} aria-label="Attendance check-in" onChange={setCheckIn} /></label>
+        <label className="admin-field">Check-out<Time12HourInput value={checkOut} aria-label="Attendance check-out" onChange={setCheckOut} /></label>
         <label className="admin-field">Location address<input value={address} onChange={event => setAddress(event.target.value)} maxLength="500" disabled={!record.location} /><small>{record.location ? "GPS coordinates are retained." : "No GPS location was captured."}</small></label>
         <label className="admin-field admin-field--full">Reason for correction<textarea value={reason} onChange={event => setReason(event.target.value)} maxLength="1000" rows="3" required /></label>
       </div>

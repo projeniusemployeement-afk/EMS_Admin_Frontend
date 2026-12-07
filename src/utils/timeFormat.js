@@ -1,0 +1,18 @@
+export function formatTime12Hour(value) {
+  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value || "")) return "";
+  const [hours, minutes] = value.split(":").map(Number);
+  return `${String(hours % 12 || 12).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${hours < 12 ? "AM" : "PM"}`;
+}
+
+export function parseTime12Hour(value, meridiem) {
+  const match = String(value || "").match(/^(0[1-9]|1[0-2]):([0-5]\d)$/);
+  if (!match || !["AM", "PM"].includes(meridiem)) return "";
+  let hours = Number(match[1]) % 12;
+  if (meridiem === "PM") hours += 12;
+  return `${String(hours).padStart(2, "0")}:${match[2]}`;
+}
+
+export function splitTime12Hour(value) {
+  const formatted = formatTime12Hour(value);
+  return formatted ? { time: formatted.slice(0, 5), meridiem: formatted.slice(6) } : { time: "", meridiem: "AM" };
+}

@@ -2,6 +2,7 @@ import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import StatusBadge from "../components/common/StatusBadge/StatusBadge.jsx";
 import { canAccessPage } from "../utils/permissionUtils.js";
 import { toDateKey } from "../utils/dateUtils.js";
+import { formatTime12Hour } from "../utils/timeFormat.js";
 import "../components/home/HomePage.css";
 
 const quickActions = [
@@ -40,7 +41,7 @@ export default function HomePage({ account, leaves, events }) {
         {actions.map(([label, href, description, , icon]) => <a className="admin-home-action" href={href} data-admin-link key={href}>
           <span className="admin-home-action-icon" aria-hidden="true">{icon.slice(0, 1)}</span>
           <span><b>{label}</b><small>{description}</small></span>
-          <span className="admin-home-action-arrow" aria-hidden="true">→</span>
+          <span className="admin-home-action-arrow" aria-hidden="true">â†’</span>
         </a>)}
       </div> : <div className="admin-home-empty">No quick actions are available for this account.</div>}
     </section>
@@ -63,12 +64,12 @@ export default function HomePage({ account, leaves, events }) {
       <section className="admin-card">
         <div className="admin-card-header">
           <div><h2>Upcoming events</h2><p>Published events on your calendar.</p></div>
-          {canAccessPage(account, "calendar") && <a className="admin-inline-link" href="/calendar" data-admin-link>Open calendar →</a>}
+          {canAccessPage(account, "calendar") && <a className="admin-inline-link" href="/calendar" data-admin-link>Open calendar â†’</a>}
         </div>
         <div className="admin-home-list">
           {upcoming.length ? upcoming.map(item => <div className="admin-home-event" key={item.id}>
             <time dateTime={item.startDate}>{new Date(`${item.startDate}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time>
-            <span><b>{item.title}</b><small>{item.allDay ? "All day" : `${item.startTime || "Time TBD"}${item.endTime ? ` – ${item.endTime}` : ""}`} · {item.category || "Event"}</small></span>
+            <span><b>{item.title}</b><small>{item.allDay ? "All day" : `${formatTime12Hour(item.startTime) || "Time TBD"}${item.endTime ? ` â€“ ${formatTime12Hour(item.endTime)}` : ""}`} Â· {item.category || "Event"}</small></span>
             <StatusBadge>{item.status}</StatusBadge>
           </div>) : <p className="admin-home-empty">No upcoming published events.</p>}
         </div>

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { EVENT_CATEGORIES, validateEventDraft } from "../../../utils/calendarUtils.js";
+import Time12HourInput from "../../common/Time12HourInput/Time12HourInput.jsx";
 import "./EventForm.css";
 export default function EventForm({
   initial = {},
@@ -41,9 +42,9 @@ export default function EventForm({
     </label>
     <label className="admin-field">End date<input type="date" value={form.endDate} onChange={set("endDate")} required />
     </label>
-    <label className="admin-field">Start time<input type="time" value={form.startTime} onChange={set("startTime")} />
+    <label className="admin-field">Start time<Time12HourInput value={form.startTime} aria-label="Event start time" onChange={value => setForm(current => ({ ...current, startTime: value }))} />
     </label>
-    <label className="admin-field">End time<input type="time" value={form.endTime} onChange={set("endTime")} />
+    <label className="admin-field">End time<Time12HourInput value={form.endTime} aria-label="Event end time" onChange={value => setForm(current => ({ ...current, endTime: value }))} />
     </label>
     <label className="admin-field">Status<select value={form.status} onChange={set("status")}>
         <option>Draft</option>
