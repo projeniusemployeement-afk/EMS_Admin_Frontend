@@ -1,5 +1,7 @@
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const passwordPolicy = value => typeof value === "string" && value.length >= 12 && value.length <= 128 && /[A-Za-z]/.test(value) && /\d/.test(value);
+export const ADMIN_PROFILE_MESSAGE_TIMEOUT_MS = 3000;
+export const ADMIN_PROFILE_CAMERA_ERROR_TIMEOUT_MS = 3000;
 
 export function validateAdminProfile(form) {
   const values = {
@@ -36,16 +38,20 @@ export function isStrongAdminPassword(value) {
   return passwordPolicy(value);
 }
 
-export function clearScheduledMessage(timers, key) {
-  if (timers[key]) clearTimeout(timers[key]);
+export function clearScheduledMessage(timers, key, cancelTimer = clearTimeout) {
+  if (timers[key]) cancelTimer(timers[key]);
   delete timers[key];
 }
 
-export function scheduleAutoDismiss(setter, timers, key, value, emptyValue = "", duration = 3000) {
-  clearScheduledMessage(timers, key);
+export function scheduleAutoDismiss(setter, timers, key, value, emptyValue = "", duration = ADMIN_PROFILE_MESSAGE_TIMEOUT_MS, timerApi = globalThis) {
+  clearScheduledMessage(timers, key, timerApi.clearTimeout);
   setter(value);
-  timers[key] = setTimeout(() => {
+  timers[key] = timerApi.setTimeout(() => {
     setter(current => current === value ? emptyValue : current);
     delete timers[key];
   }, duration);
+}
+
+export function schedulePhotoErrorDismiss(setter, timers, key, value, timerApi = globalThis) {
+  return scheduleAutoDismiss(setter, timers, key, value, "", ADMIN_PROFILE_CAMERA_ERROR_TIMEOUT_MS, timerApi);
 }

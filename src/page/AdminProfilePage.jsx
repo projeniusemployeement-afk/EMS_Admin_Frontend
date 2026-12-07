@@ -4,7 +4,7 @@ import "../components/employees/EmployeeDetails/EmployeeDetails.css";
 import { adminApi } from "../services/api.js";
 import { downloadEmployeeCard } from "../components/profile/employeeIdCard.js";
 import ConfirmDialog from "../components/common/ConfirmDialog/ConfirmDialog.jsx";
-import { clearScheduledMessage, scheduleAutoDismiss, togglePasswordVisibility, validateAdminPassword, validateAdminProfile } from "../utils/adminProfileValidation.js";
+import { ADMIN_PROFILE_MESSAGE_TIMEOUT_MS, clearScheduledMessage, scheduleAutoDismiss, schedulePhotoErrorDismiss, togglePasswordVisibility, validateAdminPassword, validateAdminProfile } from "../utils/adminProfileValidation.js";
 import "./AdminProfilePage.css";
 export default function AdminProfilePage({
   account,
@@ -42,12 +42,12 @@ export default function AdminProfilePage({
   useEffect(() => () => { streamRef.current?.getTracks().forEach(track => track.stop()); if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
   useEffect(() => () => Object.values(timersRef.current).forEach(clearTimeout), []);
   function clearMessageTimer(key) { clearScheduledMessage(timersRef.current, key); }
-  function temporaryMessage(setter, key, message, duration = 3000) {
+  function temporaryMessage(setter, key, message, duration = ADMIN_PROFILE_MESSAGE_TIMEOUT_MS) {
     scheduleAutoDismiss(setter, timersRef.current, key, message, "", duration);
   }
   function showNotice(message) { if (!setNotice) return; temporaryMessage(setNotice, "notice", message); }
-  function showPhotoError(message) { temporaryMessage(setPhotoError, "photo-error", message, 4500); }
-  function showPasswordMessage(message, type = "error") { setPasswordMessageType(type); temporaryMessage(setPasswordMessage, "password-message", message, type === "success" ? 3000 : 5000); }
+  function showPhotoError(message) { schedulePhotoErrorDismiss(setPhotoError, timersRef.current, "photo-error", message); }
+  function showPasswordMessage(message, type = "error") { setPasswordMessageType(type); temporaryMessage(setPasswordMessage, "password-message", message, type === "success" ? ADMIN_PROFILE_MESSAGE_TIMEOUT_MS : 5000); }
   function choosePhoto(file) {
     if (!file) return;
     clearMessageTimer("photo-error");
@@ -121,7 +121,7 @@ export default function AdminProfilePage({
     const savedAccount = await updateAccount(account.id, validation.values, { onError: error => { failureMessage = error.message || "Profile details could not be saved."; } });
     if (!savedAccount) { temporaryMessage(setProfileError, "profile-error", failureMessage || "Profile details could not be saved. Review any error above and try again.", 5000); return; }
     setForm(validation.values);
-    scheduleAutoDismiss(setSaved, timersRef.current, "saved", true, false, 3000);
+    scheduleAutoDismiss(setSaved, timersRef.current, "saved", true, false, ADMIN_PROFILE_MESSAGE_TIMEOUT_MS);
     showNotice("Profile details saved.");
   }
   function changePasswordField(key, value) {

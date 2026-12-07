@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearScheduledMessage, isStrongAdminPassword, scheduleAutoDismiss, togglePasswordVisibility, validateAdminPassword, validateAdminProfile } from "../src/utils/adminProfileValidation.js";
+import { readFileSync } from "node:fs";
+import { ADMIN_PROFILE_CAMERA_ERROR_TIMEOUT_MS, ADMIN_PROFILE_MESSAGE_TIMEOUT_MS, clearScheduledMessage, isStrongAdminPassword, scheduleAutoDismiss, schedulePhotoErrorDismiss, togglePasswordVisibility, validateAdminPassword, validateAdminProfile } from "../src/utils/adminProfileValidation.js";
 
 test("profile validation trims fields, requires a valid name and email, and leaves optional fields optional", () => {
   const valid = validateAdminProfile({ name: "  Admin Name ", email: " ADMIN@EXAMPLE.COM ", department: "  ", designation: "  Lead  " });
@@ -43,4 +44,28 @@ test("temporary messages clear after their timeout and scheduled timers can be c
   clearScheduledMessage(timers, "cancelled");
   await new Promise(resolve => setTimeout(resolve, 30));
   assert.equal(value, "Error");
+});
+
+test("camera errors, inline save status, and profile toast use three-second dismissal", () => {
+  const scheduled = [];
+  const fakeTimers = { setTimeout(callback, delay) { scheduled.push({ callback, delay }); return scheduled.length; }, clearTimeout() {} };
+  const timers = {};
+  let cameraError = "";
+  schedulePhotoErrorDismiss(next => { cameraError = typeof next === "function" ? next(cameraError) : next; }, timers, "camera", "Camera denied", fakeTimers);
+  assert.equal(ADMIN_PROFILE_CAMERA_ERROR_TIMEOUT_MS, 3000);
+  assert.equal(scheduled[0].delay, 3000);
+  scheduled[0].callback();
+  assert.equal(cameraError, "");
+  assert.equal(ADMIN_PROFILE_MESSAGE_TIMEOUT_MS, 3000);
+});
+
+test("the /profile route renders AdminProfilePage and its scoped stylesheet is included", () => {
+  const routes = readFileSync(new URL("../src/routes/routeConfig.js", import.meta.url), "utf8");
+  const profilePage = readFileSync(new URL("../src/page/AdminProfilePage.jsx", import.meta.url), "utf8");
+  const profileCss = readFileSync(new URL("../src/page/AdminProfilePage.css", import.meta.url), "utf8");
+  const appRoutes = readFileSync(new URL("../src/routes/AppRoutes.jsx", import.meta.url), "utf8");
+  assert.match(routes, /path:\s*"\/profile"[\s\S]*?page:\s*AdminProfilePage/);
+  assert.match(appRoutes, /const Page = route \? route\.page : AccessDenied;[\s\S]*?<Page \{\.\.\.props\} \/>/);
+  assert.match(profilePage, /import "\.\/AdminProfilePage\.css"/);
+  assert.match(profileCss, /\.admin-profile-page \.admin-field input\s*\{[^}]*font-size:\s*14px/s);
 });
