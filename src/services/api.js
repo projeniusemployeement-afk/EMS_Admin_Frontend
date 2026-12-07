@@ -3,6 +3,14 @@ import { readListPage } from "../utils/apiListUtils.js";
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api").replace(/\/$/, "");
 let csrfToken = "";
 
+async function fetchApi(url, options) {
+  try { return await fetch(url, options); }
+  catch (error) {
+    if (error instanceof TypeError) throw new Error("Unable to connect to the server. Check your connection and API URL, then try again.");
+    throw error;
+  }
+}
+
 async function readResponse(response, includeMeta = false, responseType = "json") {
   if (response.status === 204) return null;
   if (response.ok && responseType === "blob") return response.blob();
@@ -19,7 +27,7 @@ async function readResponse(response, includeMeta = false, responseType = "json"
 
 async function ensureCsrf() {
   if (csrfToken) return csrfToken;
-  const data = await readResponse(await fetch(`${API_BASE_URL}/auth/csrf`, { credentials: "include", headers: { "X-Portal": "admin" } }));
+  const data = await readResponse(await fetchApi(`${API_BASE_URL}/auth/csrf`, { credentials: "include", headers: { "X-Portal": "admin" } }));
   csrfToken = data?.csrfToken || "";
   if (!csrfToken) throw new Error("The server did not provide a CSRF token.");
   return csrfToken;
@@ -30,13 +38,13 @@ async function request(path, { method = "GET", body, headers = {}, retryCsrf = t
   if (body instanceof FormData) options.body = body;
   else if (body !== undefined) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
   if (!new Set(["GET", "HEAD", "OPTIONS"]).has(method)) options.headers["X-CSRF-Token"] = await ensureCsrf();
-  const response = await fetch(`${API_BASE_URL}${path}`, options);
+  const response = await fetchApi(`${API_BASE_URL}${path}`, options);
   if (response.status === 403 && retryCsrf && !new Set(["GET", "HEAD", "OPTIONS"]).has(method)) {
-    const body = await response.clone().json().catch(() => null);
-    if (body?.error?.code !== "CSRF_INVALID") return readResponse(response, includeMeta, responseType);
+    const errorBody = await response.clone().json().catch(() => null);
+    if (errorBody?.error?.code !== "CSRF_INVALID") return readResponse(response, includeMeta, responseType);
     csrfToken = "";
     await ensureCsrf();
-    return request(path, { method, body, headers, retryCsrf: false, includeMeta });
+    return request(path, { method, body, headers, retryCsrf: false, includeMeta, responseType });
   }
   return readResponse(response, includeMeta, responseType);
 }
