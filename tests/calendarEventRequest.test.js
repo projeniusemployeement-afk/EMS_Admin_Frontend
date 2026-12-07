@@ -12,6 +12,20 @@ test("calendar edit keeps the existing ID in the PATCH URL and strips system fie
   for (const key of ["_id", "id", "createdBy", "createdAt", "updatedAt", "publishedAt"]) assert.equal(Object.hasOwn(request.body, key), false);
 });
 
+test("calendar create and edit requests send the same editable field contract", () => {
+  const source = { _id: "mongo-id", id: "event-id", title: "Town hall", description: "Update", category: "Company", customCategory: "", startDate: "2027-01-12", endDate: "2027-01-12", startTime: "10:00", endTime: "11:00", allDay: true, status: "Draft", audience: "All employees", customAudience: "", scheduledAt: null, createdBy: "creator", createdAt: "created", updatedAt: "updated", publishedAt: "published", priority: "High" };
+  const createFields = Object.fromEntries(Object.entries(source).filter(([key]) => key !== "id" && key !== "_id"));
+  const create = calendarEventRequest(createFields);
+  const edit = calendarEventRequest(source);
+  assert.equal(create.method, "POST");
+  assert.equal(create.path, "/calendar");
+  assert.deepEqual(Object.keys(create.body).sort(), Object.keys(edit.body).sort());
+  assert.deepEqual(Object.keys(edit.body).sort(), ["allDay", "audience", "category", "customAudience", "customCategory", "description", "endDate", "endTime", "scheduledAt", "startDate", "startTime", "status", "title"].sort());
+  assert.equal(edit.path, "/calendar/event-id");
+  assert.equal(Object.hasOwn(edit.body, "id"), false);
+  assert.equal(Object.hasOwn(edit.body, "priority"), false);
+});
+
 test("calendar creation uses POST and only the create endpoint", () => {
   const request = calendarEventRequest({ title: "Launch", startDate: "2026-12-01", endDate: "2026-12-01", status: "Draft" });
   assert.equal(request.path, "/calendar");
