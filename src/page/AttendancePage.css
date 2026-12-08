@@ -14,6 +14,9 @@
 .admin-attendance-audit-filters { display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px; }
 .admin-attendance-history-note { color:var(--admin-muted);font-size:13px; }
 .admin-attendance-audit-filters .admin-field input,.admin-attendance-audit-filters .admin-field select { min-width:0;width:100%; }
+.admin-attendance-audit-clear { min-height:42px; align-self:end; justify-self:start; padding:9px 16px; border:1px solid var(--admin-input-border); border-radius:8px; background:var(--admin-raised); color:var(--admin-text); font:inherit; font-weight:600; cursor:pointer; transition:background-color .15s ease,border-color .15s ease,color .15s ease; }
+.admin-attendance-audit-clear:hover { background:var(--admin-surface); border-color:var(--admin-brand); }
+.admin-attendance-audit-clear:focus-visible { outline:2px solid var(--admin-brand); outline-offset:2px; }
 .admin-attendance-audit-panel td { white-space:normal;vertical-align:top; }
 @media (max-width: 850px) { .admin-attendance-audit-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width: 600px) { .admin-attendance-pagination { align-items:stretch; } .admin-attendance-pagination > span { width:100%; } .admin-attendance-page-controls { width:100%; } .admin-attendance-page-controls .admin-button { flex:1 1 auto;padding-inline:9px; } .admin-attendance-audit-filters { grid-template-columns:minmax(0,1fr); } .admin-attendance-audit-actions { width:100%; } .admin-attendance-audit-actions .admin-button { flex:1 1 auto; } }
+@media (max-width: 600px) { .admin-attendance-pagination { align-items:stretch; } .admin-attendance-pagination > span { width:100%; } .admin-attendance-page-controls { width:100%; } .admin-attendance-page-controls .admin-button { flex:1 1 auto;padding-inline:9px; } .admin-attendance-audit-filters { grid-template-columns:minmax(0,1fr); } .admin-attendance-audit-clear { width:100%; justify-self:stretch; } .admin-attendance-audit-actions { width:100%; } .admin-attendance-audit-actions .admin-button { flex:1 1 auto; } }

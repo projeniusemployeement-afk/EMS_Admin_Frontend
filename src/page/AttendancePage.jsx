@@ -20,7 +20,7 @@ const normalizeRangeAttendance = item => {
   const location = item.location && typeof item.location === "object" ? item.location : {};
   const hasCoordinates = typeof location.latitude === "number" && typeof location.longitude === "number";
   const coordinateText = hasCoordinates ? `${location.latitude}, ${location.longitude}` : coordinates.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/)?.slice(1).join(", ") || "";
-  const address = typeof location.address === "string" ? location.address.trim() : coordinateText ? "" : coordinates.trim();
+  const address = typeof item.locationAddress === "string" ? item.locationAddress.trim() : typeof location.address === "string" ? location.address.trim() : coordinateText ? "" : coordinates.trim();
   return {
     ...item,
     employeeId: item.employeeId?.toUpperCase(),
@@ -33,7 +33,8 @@ const normalizeRangeAttendance = item => {
     gpsVerified: Boolean(hasCoordinates && location.accuracyMeters <= 10000),
     incompleteCheckout: Boolean(item.incompleteCheckout ?? (item.checkInAt && !item.checkOutAt)),
     workingHours: item.workingHours || (item.incompleteCheckout || item.checkInAt && !item.checkOutAt ? "Pending" : ""),
-    source: item.source || (item.checkInAt ? "employee_gps" : "")
+    source: item.source || (item.checkInAt ? "employee_gps" : ""),
+    adminEdited: Boolean(item.adminEdited || item.adminEditedAt || item.source === "admin_manual")
   };
 };
 const auditFieldLabel = field => ({ checkIn: "Check-in time", checkOut: "Check-out time", checkInAt: "Check-in timestamp", checkOutAt: "Check-out timestamp", date: "Attendance date", workDate: "Attendance date", status: "Attendance status", location: "Location", source: "Attendance source" })[field] || field;
@@ -54,7 +55,7 @@ export default function AttendancePage({ employees = [] }) {
   const [search, setSearch] = useState("");
   const [attendancePage, setAttendancePage] = useState(1);
   const pageSize = 10;
-  const [employeeFilter, setEmployeeFilter] = useState("All employees");
+  const [attendanceSource, setAttendanceSource] = useState("");
   const [auditOpen, setAuditOpen] = useState(false);
   const [auditItems, setAuditItems] = useState([]);
   const [auditPage, setAuditPage] = useState(1);
@@ -63,10 +64,11 @@ export default function AttendancePage({ employees = [] }) {
   const [auditHistorySince, setAuditHistorySince] = useState(null);
   const [auditLoading, setAuditLoading] = useState(false);
   const [auditError, setAuditError] = useState("");
-  const [auditFilters, setAuditFilters] = useState({ employeeSearch: "", adminSearch: "", from: "", to: "", modifiedFrom: "", modifiedTo: "", action: "" });
+  const [auditFilters, setAuditFilters] = useState({ employeeSearch: "", adminSearch: "", from: "", to: "", action: "" });
   const [photoRecord, setPhotoRecord] = useState(null);
   const [detailRecord, setDetailRecord] = useState(null);
   const [editingRecord, setEditingRecord] = useState(null);
+  const [creatingManual, setCreatingManual] = useState(false);
   const [correctionRequests, setCorrectionRequests] = useState([]);
   const [requestDecision, setRequestDecision] = useState({});
   useEffect(() => {
@@ -74,6 +76,7 @@ export default function AttendancePage({ employees = [] }) {
     let requestPending = false;
     let loaded = false;
     const params = new URLSearchParams({ from: range.from, to: range.to });
+    if (attendanceSource) params.set("source", attendanceSource);
     setRangeLoading(true);
     setRangeLoaded(false);
     const loadRange = async () => {
@@ -97,16 +100,16 @@ export default function AttendancePage({ employees = [] }) {
     loadRange();
     const timer = window.setInterval(loadRange, 5 * 60 * 1000);
     return () => { active = false; window.clearInterval(timer); };
-  }, [range.from, range.to]);
+  }, [range.from, range.to, attendanceSource]);
   useEffect(() => { let active = true; adminApi.request("/attendance/correction-requests?status=Pending").then(items => active && setCorrectionRequests(Array.isArray(items) ? items : [])).catch(() => active && setCorrectionRequests([])); return () => { active = false; }; }, []);
   const valid = useMemo(() => validateAttendanceRecords(rangeAttendance), [rangeAttendance]);
-  const filtered = filterAttendanceRecords(valid, { employees, department, employeeId: employeeFilter, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
+  const filtered = filterAttendanceRecords(valid, { employees, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(attendancePage, pageCount);
   const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
   const firstRecord = filtered.length ? (safePage - 1) * pageSize + 1 : 0;
   const lastRecord = Math.min(safePage * pageSize, filtered.length);
-  useEffect(() => { setAttendancePage(1); }, [range.from, range.to, department, employeeFilter, status, search, checkoutFilter, onTimeFilter]);
+  useEffect(() => { setAttendancePage(1); }, [range.from, range.to, department, status, search, checkoutFilter, onTimeFilter, attendanceSource]);
   useEffect(() => { if (safePage !== attendancePage) setAttendancePage(safePage); }, [safePage, attendancePage]);
   const loadAudit = async (page = auditPage, filters = auditFilters) => {
     setAuditLoading(true); setAuditError("");
@@ -164,14 +167,21 @@ export default function AttendancePage({ employees = [] }) {
       if (!entries.length) { setAuditError("There are no recorded attendance changes matching these filters to export."); return; }
       const formatValue = (value, field) => field === "checkIn" || field === "checkOut" ? formatTime12Hour(value) || "Not recorded" : value == null || value === "" ? "Not recorded" : typeof value === "object" ? JSON.stringify(value) : String(value);
       const fields = item => item.changedFields?.length ? item.changedFields : Object.keys(item.previousValues || {}).filter(field => JSON.stringify(item.previousValues?.[field]) !== JSON.stringify(item.updatedValues?.[field]));
-      const rows = entries.flatMap(item => fields(item).map(field => [item.employeeId, item.employeeName || "Name unavailable", item.workDate || item.previousValues?.date || "Not recorded", item.adminEmployeeId || item.adminId, item.adminName || "Name unavailable", item.adminRole || "Role unavailable", `${auditFieldLabel(field)} changed`, auditFieldLabel(field), formatValue(item.previousValues?.[field], field), formatValue(item.updatedValues?.[field], field), new Date(item.modifiedAt).toLocaleDateString("en-IN"), new Date(item.modifiedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }), item.reason || "No reason recorded"]));
-      const subtitle = `Employee search: ${auditFilters.employeeSearch || "All"}; Admin search: ${auditFilters.adminSearch || "All"}; Attendance date: ${auditFilters.from || "Any"} to ${auditFilters.to || "Any"}; Modified date: ${auditFilters.modifiedFrom || "Any"} to ${auditFilters.modifiedTo || "Any"}; Action: ${auditFilters.action || "All"}. History available since ${first.historySince ? new Date(first.historySince).toLocaleDateString() : "no recorded history"}.`;
+      const rows = entries.flatMap(item => fields(item).map(field => [item.employeeId, item.employeeName || "Name unavailable", item.workDate || item.previousValues?.date || "Not recorded", item.adminEmployeeId || item.adminId, item.adminName || "Name unavailable", item.adminRole || "Role unavailable", `${item.action === "manual_created" ? "Admin manually marked attendance" : "Attendance correction"}: ${auditFieldLabel(field)} changed`, auditFieldLabel(field), formatValue(item.previousValues?.[field], field), formatValue(item.updatedValues?.[field], field), new Date(item.modifiedAt).toLocaleDateString("en-IN"), new Date(item.modifiedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }), item.reason || "No reason recorded"]));
+      const subtitle = `Employee search: ${auditFilters.employeeSearch || "All"}; Admin search: ${auditFilters.adminSearch || "All"}; Attendance date: ${auditFilters.from || "Any"} to ${auditFilters.to || "Any"}; Action: ${auditFilters.action || "All"}. History available since ${first.historySince ? new Date(first.historySince).toLocaleDateString() : "no recorded history"}.`;
       await downloadReportPdf({ title: "Attendance Audit History", subtitle, columns: ["Employee ID", "Employee Name", "Attendance Date", "Admin ID", "Admin Name", "Admin Role", "Action Performed", "Field Changed", "Previous Value", "New Value", "Modified Date", "Modified Time", "Reason"].map((header, index) => ({ header, weight: [0.9, 1.2, 0.9, 0.9, 1.1, 0.8, 1, 0.9, 1.2, 1.2, 0.9, 0.9, 1.2][index] })), rows, summary: [["Matching audit entries", entries.length], ["History available since", first.historySince ? new Date(first.historySince).toLocaleString() : "No recorded history"], ["Generated", new Date().toLocaleString()]] }, `Attendance_Audit_History_${toDateKey()}.pdf`);
     } catch (error) { setAuditError(error.message || "The attendance audit PDF could not be generated."); }
   }
   const summary = summarizeAttendance(filtered);
   async function saveAttendanceCorrection(body) {
     try {
+      if (creatingManual) {
+        const saved = normalizeRangeAttendance(await adminApi.createManualAttendanceCorrection(body));
+        setRange(current => ({ from: current.from > body.date ? body.date : current.from, to: current.to < body.date ? body.date : current.to }));
+        setRangeAttendance(current => [...current.filter(item => !(item.employeeId === saved.employeeId && item.date === saved.date)), ...(attendanceSource === "employee" ? [] : [saved])]);
+        setCreatingManual(false);
+        return true;
+      }
       const saved = await adminApi.correctAttendance(editingRecord.id, body);
       const next = normalizeRangeAttendance(saved);
       setRangeAttendance(current => current.map(item => item.id === next.id ? next : item));
@@ -225,20 +235,21 @@ export default function AttendancePage({ employees = [] }) {
         <h2>Attendance records</h2>
         <p>Status is calculated from check-in time.</p>
       </div>
+      <button type="button" className="admin-button admin-button--primary" onClick={() => setCreatingManual(true)}>Manually mark present</button>
     </div>
     <div className="admin-card-body">
       <div className="admin-toolbar admin-attendance-toolbar">
         <label className="admin-field">From Date<input type="date" max={range.to} value={range.from} onChange={event => { const from = event.target.value; setRange(current => ({ from, to: current.to < from ? from : current.to })); }} /></label>
         <label className="admin-field">To Date<input type="date" min={range.from} value={range.to} onChange={event => { const to = event.target.value; setRange(current => ({ from: current.from > to ? to : current.from, to })); }} /></label>
         <SearchBar value={search} onChange={setSearch} placeholder="Search employee" />
-        <select className="admin-filter-select" value={employeeFilter} onChange={event => setEmployeeFilter(event.target.value)}><option>All employees</option>{employees.map(item => <option key={item.id} value={item.employeeId || item.id}>{item.name} ({item.employeeId || item.id})</option>)}</select>
+        <select className="admin-filter-select" value={attendanceSource} onChange={event => setAttendanceSource(event.target.value)} aria-label="Attendance marked by"><option value="">All sources</option><option value="employee">Employee Marked</option><option value="admin">Admin Edited</option></select>
         <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
           <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...rangeAttendance.map(item => item.department)].filter(Boolean))].map(item =>
           <option key={item}>{item}</option>)}</select>
         <select className="admin-filter-select" value={status} onChange={event => setStatus(event.target.value)}>
           <option>All statuses</option>{["Present", "Grace Time", "Delayed", "Absent", "Leave"].map(item =>
           <option key={item}>{item}</option>)}</select>
-      </div><div className="admin-attendance-toolbar-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => { setAuditOpen(true); setAuditPage(1); }}>Audit history</button></div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records…</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
+      </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records…</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
         {rangeError && <p className="admin-form-error" role="alert">Attendance refresh failed: {rangeError}. Showing the last loaded records.</p>}
         {filtered.length ? <div className="admin-table-wrap">
         <table className="admin-table">
@@ -287,19 +298,18 @@ export default function AttendancePage({ employees = [] }) {
         <label className="admin-field">Search admin name or ID<input value={auditFilters.adminSearch} onChange={event => { setAuditFilters(current => ({ ...current, adminSearch: event.target.value })); setAuditPage(1); }} /></label>
         <label className="admin-field">Attendance date from<input type="date" value={auditFilters.from} onChange={event => { setAuditFilters(current => ({ ...current, from: event.target.value })); setAuditPage(1); }} /></label>
         <label className="admin-field">Attendance date to<input type="date" value={auditFilters.to} onChange={event => { setAuditFilters(current => ({ ...current, to: event.target.value })); setAuditPage(1); }} /></label>
-        <label className="admin-field">Modification date from<input type="date" value={auditFilters.modifiedFrom} onChange={event => { setAuditFilters(current => ({ ...current, modifiedFrom: event.target.value })); setAuditPage(1); }} /></label>
-        <label className="admin-field">Modification date to<input type="date" value={auditFilters.modifiedTo} onChange={event => { setAuditFilters(current => ({ ...current, modifiedTo: event.target.value })); setAuditPage(1); }} /></label>
-        <label className="admin-field">Action type<select value={auditFilters.action} onChange={event => { setAuditFilters(current => ({ ...current, action: event.target.value })); setAuditPage(1); }}><option value="">All actions</option><option value="updated">Attendance updated</option></select></label>
-        <button className="admin-button admin-button--secondary" type="button" onClick={() => { setAuditFilters({ employeeSearch: "", adminSearch: "", from: "", to: "", modifiedFrom: "", modifiedTo: "", action: "" }); setAuditPage(1); }}>Clear filters</button>
+        <label className="admin-field">Action type<select value={auditFilters.action} onChange={event => { setAuditFilters(current => ({ ...current, action: event.target.value })); setAuditPage(1); }}><option value="">All actions</option><option value="updated">Attendance updated</option><option value="manual_created">Admin manually marked attendance</option></select></label>
+        <button className="admin-button admin-button--secondary admin-attendance-audit-clear" type="button" onClick={() => { setAuditFilters({ employeeSearch: "", adminSearch: "", from: "", to: "", action: "" }); setAuditPage(1); }}>Clear filters</button>
       </div>
       {auditHistorySince && <p className="admin-attendance-history-note">Recorded audit history available since {new Date(auditHistorySince).toLocaleDateString()}.</p>}{auditError && <p className="admin-form-error" role="alert">{auditError}</p>}
-      {auditLoading ? <p role="status">Loading audit history…</p> : auditItems.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Employee ID</th><th>Employee Name</th><th>Attendance Date</th><th>Admin ID</th><th>Admin Name</th><th>Admin Role</th><th>Action Performed</th><th>Field Changed</th><th>Previous Value</th><th>New Value</th><th>Modified Date</th><th>Modified Time</th><th>Reason</th></tr></thead><tbody>{auditItems.flatMap(item => (item.changedFields?.length ? item.changedFields : Object.keys(item.previousValues || {}).filter(field => JSON.stringify(item.previousValues?.[field]) !== JSON.stringify(item.updatedValues?.[field]))).map(field => <tr key={`${item._id}-${field}`}><td>{item.employeeId}</td><td>{item.employeeName || "Name unavailable"}</td><td>{item.workDate || item.previousValues?.date || "Not recorded"}</td><td>{item.adminEmployeeId || item.adminId}</td><td>{item.adminName || "Name unavailable"}</td><td>{item.adminRole || "Role unavailable"}</td><td>{auditFieldLabel(field)} changed</td><td>{auditFieldLabel(field)}</td><td>{String(item.previousValues?.[field] ?? "Not recorded")}</td><td>{String(item.updatedValues?.[field] ?? "Not recorded")}</td><td>{new Date(item.modifiedAt).toLocaleDateString()}</td><td>{new Date(item.modifiedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })}</td><td>{item.reason || "Not recorded"}</td></tr>))}</tbody></table></div> : <p>No recorded attendance changes match these filters.</p>}
+      {auditLoading ? <p role="status">Loading audit history…</p> : auditItems.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Employee ID</th><th>Employee Name</th><th>Attendance Date</th><th>Admin ID</th><th>Admin Name</th><th>Admin Role</th><th>Action Performed</th><th>Field Changed</th><th>Previous Value</th><th>New Value</th><th>Modified Date</th><th>Modified Time</th><th>Reason</th></tr></thead><tbody>{auditItems.flatMap(item => (item.changedFields?.length ? item.changedFields : Object.keys(item.previousValues || {}).filter(field => JSON.stringify(item.previousValues?.[field]) !== JSON.stringify(item.updatedValues?.[field]))).map(field => <tr key={`${item._id}-${field}`}><td>{item.employeeId}</td><td>{item.employeeName || "Name unavailable"}</td><td>{item.workDate || item.previousValues?.date || "Not recorded"}</td><td>{item.adminEmployeeId || item.adminId}</td><td>{item.adminName || "Name unavailable"}</td><td>{item.adminRole || "Role unavailable"}</td><td>{item.action === "manual_created" ? "Admin manually marked attendance" : "Attendance correction"}: {auditFieldLabel(field)} changed</td><td>{auditFieldLabel(field)}</td><td>{String(item.previousValues?.[field] ?? "Not recorded")}</td><td>{String(item.updatedValues?.[field] ?? "Not recorded")}</td><td>{new Date(item.modifiedAt).toLocaleDateString()}</td><td>{new Date(item.modifiedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })}</td><td>{item.reason || "Not recorded"}</td></tr>))}</tbody></table></div> : <p>No recorded attendance changes match these filters.</p>}
       <div className="admin-attendance-pagination"><span>{auditTotal} recorded changes · page {auditPage} of {auditPages}</span><div className="admin-attendance-page-controls"><button type="button" className="admin-button admin-button--secondary" disabled={auditPage <= 1 || auditLoading} onClick={() => setAuditPage(value => value - 1)}>Previous</button><button type="button" className="admin-button admin-button--secondary" disabled={auditPage >= auditPages || auditLoading} onClick={() => setAuditPage(value => value + 1)}>Next</button></div></div>
     </div>}
   </section>
   {photoRecord && <AttendancePhotoPreview record={photoRecord} onClose={() => setPhotoRecord(null)} />}
   {detailRecord && <AttendanceRecordDetails record={detailRecord} onClose={() => setDetailRecord(null)} />}
   {editingRecord && <AttendanceCorrection record={editingRecord} onClose={() => setEditingRecord(null)} onSave={saveAttendanceCorrection} />}
+  {creatingManual && <AttendanceCorrection employees={employees} onClose={() => setCreatingManual(false)} onSave={saveAttendanceCorrection} />}
 </>;
 }
 
