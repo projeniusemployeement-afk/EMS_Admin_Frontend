@@ -1,16 +1,5 @@
 ﻿export const MONTHLY_ATTENDANCE_COLUMNS = ["Employee", "Department", "Working Days", "Present", "Leave", "Absent", "Delayed", "Deduction", "Permission", "Half-days", "Attendance"];
 
-export function monthKeysBetween(from, to) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(from || "") || !/^\d{4}-\d{2}-\d{2}$/.test(to || "") || from > to) return [];
-  const [year, startMonth] = from.slice(0, 7).split("-").map(Number);
-  const [endYear, endMonth] = to.slice(0, 7).split("-").map(Number);
-  const months = [];
-  for (let y = year, m = startMonth; y < endYear || (y === endYear && m <= endMonth);) {
-    months.push(`${y}-${String(m).padStart(2, "0")}`);
-    m += 1; if (m > 12) { m = 1; y += 1; }
-  }
-  return months;
-}
 export function paginateMonthlySummaries(summaries, page, pageSize = 10) {
   const rows = Array.isArray(summaries) ? summaries : [];
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));

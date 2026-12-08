@@ -4,7 +4,7 @@ import { buildAccountCreatePayload } from "../src/utils/accountPayload.js";
 import { validateAccount } from "../src/utils/validationUtils.js";
 import { readListPage } from "../src/utils/apiListUtils.js";
 import { attendanceStatus, filterAttendanceRecords, parseTime, summarizeAttendance, validateAttendanceRecords, workingHoursBetween } from "../src/utils/attendanceUtils.js";
-import { compareMonthlySummaries, monthKeysBetween, paginateMonthlySummaries, previousMonthKey, summaryExportRows } from "../src/utils/attendanceSummaryUtils.js";
+import { compareMonthlySummaries, paginateMonthlySummaries, previousMonthKey, summaryExportRows } from "../src/utils/attendanceSummaryUtils.js";
 
 test("Admin create payload omits server-owned identifiers and confirmation fields", () => {
   const form = { name: "Test Admin", role: "admin", department: "Operations", designation: "Coordinator", status: "active", password: "ValidAccountPass2026!", id: "", internalId: "unsafe", loginId: "legacy", employeeId: "client-id", email: "client@example.com", permissions: { dashboard: true } };
@@ -91,12 +91,6 @@ test("monthly CSV rows use selected employee summaries and keep unsupported poli
   assert.equal(rows[0][7], 0.5);
   assert.equal(rows[0][8], "Unavailable");
   assert.equal(rows[0][9], "Unavailable");
-});
-
-test("attendance totals date range month keys are inclusive and timezone independent", () => {
-  assert.deepEqual(monthKeysBetween("2026-12-30", "2027-02-02"), ["2026-12", "2027-01", "2027-02"]);
-  assert.deepEqual(monthKeysBetween("2026-02-12", "2026-02-12"), ["2026-02"]);
-  assert.deepEqual(monthKeysBetween("2026-03-01", "2026-02-28"), []);
 });
 
 test("attendance filters combine date, employee, department, type, status and search without shifting date keys", () => {
