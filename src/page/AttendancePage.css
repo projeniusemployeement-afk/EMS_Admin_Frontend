@@ -11,7 +11,7 @@
 .admin-attendance-pagination select { min-height:38px;padding:6px 10px;border:1px solid var(--admin-input-border);border-radius:8px;background:var(--admin-raised);color:var(--admin-text); }
 .admin-attendance-page-controls,.admin-attendance-audit-actions { display:flex;align-items:center;gap:7px;flex-wrap:wrap; }
 .admin-attendance-audit-panel { margin-top:18px; }
-.admin-attendance-audit-filters { display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:12px;margin-bottom:14px; }
+.admin-attendance-audit-filters { display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;margin-bottom:14px; }
 .admin-attendance-history-note { color:var(--admin-muted);font-size:13px; }
 .admin-attendance-audit-filters .admin-field input,.admin-attendance-audit-filters .admin-field select { min-width:0;width:100%; }
 .admin-attendance-audit-panel td { white-space:normal;vertical-align:top; }
