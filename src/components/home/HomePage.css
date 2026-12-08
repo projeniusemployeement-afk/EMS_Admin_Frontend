@@ -3,11 +3,13 @@
 .admin-home-action { min-width: 0; min-height: 88px; display: flex; align-items: flex-start; gap: 10px; padding: 13px; border: 1px solid #edf0f5; border-radius: 8px; color: #3b4d66; text-decoration: none; transition: border-color .15s ease, background .15s ease, transform .15s ease; }
 .admin-home-action:hover { transform: translateY(-1px); border-color: #cddcf5; background: #f9fbff; }
 .admin-home-action-icon { width: 30px; height: 30px; flex: 0 0 30px; display: grid; place-items: center; border-radius: 8px; color: #4775d4; background: #eef4ff; font-size: 12px; font-weight: 750; }
+.admin-home-action-icon svg { display: block; width: 18px; height: 18px; }
 .admin-home-action > span:nth-child(2) { min-width: 0; flex: 1; }
 .admin-home-action b, .admin-home-action small { display: block; }
 .admin-home-action b { color: #344760; font-size: 10px; }
 .admin-home-action small { margin-top: 5px; color: #929eae; font-size: 9px; line-height: 1.45; }
 .admin-home-action-arrow { color: #7b9be0; font-size: 12px; }
+.admin-home-action-arrow svg { display: block; width: 16px; height: 16px; }
 .admin-home-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .admin-home-shortcuts-panel { grid-template-columns: minmax(0, 1fr); }
 .admin-home-list { padding: 3px 18px; }

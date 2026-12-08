@@ -1,0 +1,26 @@
+.admin-leave-filter-panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-bottom: 1px solid var(--admin-border);
+  background: var(--admin-soft);
+}
+.admin-leave-primary-filters, .admin-leave-date-filters {
+  display: grid;
+  align-items: end;
+  gap: 12px;
+  margin: 0;
+}
+.admin-leave-primary-filters { grid-template-columns: minmax(220px, 1fr) minmax(145px, .38fr) minmax(155px, .42fr); }
+.admin-leave-date-filters { grid-template-columns: repeat(4, minmax(130px, 1fr)) auto; }
+.admin-leave-primary-filters .admin-filter-select, .admin-leave-primary-filters input, .admin-leave-date-filters input[type="date"] {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px;
+  border: 1px solid var(--admin-input-border, var(--admin-border)); border-radius: 8px;
+  background: var(--admin-raised, var(--admin-surface)); color: var(--admin-text); font: inherit;
+}
+.admin-leave-primary-filters .admin-filter-select, .admin-leave-date-filters input[type="date"] { padding: 8px 10px; }
+.admin-leave-date-filters label { display: grid; gap: 6px; min-width: 0; color: var(--admin-muted); font-size: 12px; font-weight: 650; }
+.admin-leave-date-filters input[type="date"] { color-scheme: light; }
+.dark .admin-leave-date-filters input[type="date"], [data-theme="dark"] .admin-leave-date-filters input[type="date"] { color-scheme: dark; }
+@media (max-width: 1050px) { .admin-leave-date-filters { grid-template-columns: repeat(2, minmax(140px, 1fr)); } .admin-leave-date-filters .admin-button { justify-self: start; } }
+@media (max-width: 640px) { .admin-leave-filter-panel { padding: 12px; } .admin-leave-primary-filters, .admin-leave-date-filters { grid-template-columns: minmax(0, 1fr); } .admin-leave-date-filters .admin-button { width: 100%; } }
