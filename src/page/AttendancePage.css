@@ -6,3 +6,14 @@
   .admin-attendance-export-actions { width: 100%; }
   .admin-attendance-export-actions .admin-button { flex: 1 1 auto; }
 }
+.admin-attendance-pagination { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--admin-muted);font-size:13px; }
+.admin-attendance-pagination label { display:flex;align-items:center;gap:8px;color:var(--admin-muted); }
+.admin-attendance-pagination select { min-height:38px;padding:6px 10px;border:1px solid var(--admin-input-border);border-radius:8px;background:var(--admin-raised);color:var(--admin-text); }
+.admin-attendance-page-controls,.admin-attendance-audit-actions { display:flex;align-items:center;gap:7px;flex-wrap:wrap; }
+.admin-attendance-audit-panel { margin-top:18px; }
+.admin-attendance-audit-filters { display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:12px;margin-bottom:14px; }
+.admin-attendance-history-note { color:var(--admin-muted);font-size:13px; }
+.admin-attendance-audit-filters .admin-field input,.admin-attendance-audit-filters .admin-field select { min-width:0;width:100%; }
+.admin-attendance-audit-panel td { white-space:normal;vertical-align:top; }
+@media (max-width: 850px) { .admin-attendance-audit-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .admin-attendance-pagination { align-items:stretch; } .admin-attendance-pagination > span { width:100%; } .admin-attendance-page-controls { width:100%; } .admin-attendance-page-controls .admin-button { flex:1 1 auto;padding-inline:9px; } .admin-attendance-audit-filters { grid-template-columns:minmax(0,1fr); } .admin-attendance-audit-actions { width:100%; } .admin-attendance-audit-actions .admin-button { flex:1 1 auto; } }

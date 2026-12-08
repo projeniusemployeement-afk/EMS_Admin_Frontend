@@ -2,3 +2,9 @@
 .admin-search-icon { position:relative;width:13px;height:13px;flex:0 0 13px;border:1.5px solid currentColor;border-radius:50%; }
 .admin-search-icon::after { position:absolute;right:-5px;bottom:-3px;width:6px;height:1.5px;background:currentColor;content:"";transform:rotate(45deg);transform-origin:left center; }
 .admin-search input { width: 100%; height: 38px; border: 0; outline: 0; color: #35445b; background: transparent; font: inherit; font-size: 11px; }
+.admin-app-shell .admin-main-inner .admin-search { box-sizing:border-box;min-width:0;min-height:42px;height:42px;padding:0 12px;border:1px solid var(--admin-input-border,#aab6c6);border-radius:8px;background:var(--admin-raised,#fff);color:var(--admin-muted,#526176); }
+.admin-app-shell .admin-main-inner .admin-search input { width:100%;min-width:0;height:40px;padding:0;border:0!important;border-radius:0;outline:0;box-shadow:none;background:transparent;color:var(--admin-text,#17243a);font-size:14px; }
+.admin-app-shell .admin-main-inner .admin-search:focus-within { outline:3px solid rgb(53 104 212 / 25%);outline-offset:1px;border-color:#3568d4; }
+.admin-app-shell .admin-main-inner .admin-search input:focus-visible { outline:0;outline-offset:0; }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-search { border-color:var(--admin-input-border,#64758e);background:var(--admin-raised,#1b2a40);color:var(--admin-muted,#c0ccdc); }
+.admin-app-shell[data-theme="dark"] .admin-main-inner .admin-search input { color:var(--admin-text,#e7edf7); }

@@ -7,7 +7,6 @@ import SearchBar from "../components/common/SearchBar/SearchBar.jsx";
 import { formatDate } from "../utils/dateUtils.js";
 import "../components/attendance/AttendanceSummary/AttendanceSummary.css";
 import "./LeaveManagementPage.css";
-import "./LeaveManagementPage.css";
 
 const time = value => value ? new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(value)) : "Date unavailable";
 export default function LeaveManagementPage({ leaves = [], reviewLeave, reviewLeaveCancellation }) {

@@ -51,6 +51,18 @@ export default function AttendancePage({ employees = [] }) {
   const checkoutFilter = query.get("checkout") || "";
   const onTimeFilter = query.get("ontime") === "true";
   const [search, setSearch] = useState("");
+  const [attendancePage, setAttendancePage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [employeeFilter, setEmployeeFilter] = useState("All employees");
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [auditItems, setAuditItems] = useState([]);
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditPages, setAuditPages] = useState(1);
+  const [auditTotal, setAuditTotal] = useState(0);
+  const [auditHistorySince, setAuditHistorySince] = useState(null);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [auditError, setAuditError] = useState("");
+  const [auditFilters, setAuditFilters] = useState({ employeeId: "", adminId: "", from: "", to: "", action: "" });
   const [photoRecord, setPhotoRecord] = useState(null);
   const [detailRecord, setDetailRecord] = useState(null);
   const [editingRecord, setEditingRecord] = useState(null);
@@ -87,7 +99,23 @@ export default function AttendancePage({ employees = [] }) {
   }, [range.from, range.to]);
   useEffect(() => { let active = true; adminApi.request("/attendance/correction-requests?status=Pending").then(items => active && setCorrectionRequests(Array.isArray(items) ? items : [])).catch(() => active && setCorrectionRequests([])); return () => { active = false; }; }, []);
   const valid = useMemo(() => validateAttendanceRecords(rangeAttendance), [rangeAttendance]);
-  const filtered = filterAttendanceRecords(valid, { employees, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
+  const filtered = filterAttendanceRecords(valid, { employees, department, employeeId: employeeFilter, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(attendancePage, pageCount);
+  const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const firstRecord = filtered.length ? (safePage - 1) * pageSize + 1 : 0;
+  const lastRecord = Math.min(safePage * pageSize, filtered.length);
+  useEffect(() => { setAttendancePage(1); }, [range.from, range.to, department, employeeFilter, status, search, checkoutFilter, onTimeFilter, pageSize]);
+  useEffect(() => { if (safePage !== attendancePage) setAttendancePage(safePage); }, [safePage, attendancePage]);
+  const loadAudit = async (page = auditPage, filters = auditFilters) => {
+    setAuditLoading(true); setAuditError("");
+    try {
+      const result = await adminApi.getAttendanceAuditHistory({ ...filters, page: String(page), limit: "10" });
+      setAuditItems(result?.data || []); setAuditPages(result?.pagination?.pages || 1); setAuditTotal(result?.pagination?.total || 0); setAuditHistorySince(result?.historySince || null);
+    } catch (error) { setAuditError(error.message || "Attendance audit history could not be loaded."); }
+    finally { setAuditLoading(false); }
+  };
+  useEffect(() => { if (auditOpen) loadAudit(auditPage, auditFilters); }, [auditOpen, auditPage, auditFilters]);
   const employeeFor = item => employees.find(employee => employee.id === item.employeeId);
   const exportRows = filtered.map(item => {
     const person = employeeFor(item);
@@ -121,6 +149,22 @@ export default function AttendancePage({ employees = [] }) {
     try {
       await downloadReportPdf({ title: "Attendance Report", subtitle: `Date range ${range.from} to ${range.to} | Department: ${department} | Status: ${status} | Search: ${search || "All employees"}`, columns: exportHeaders.map((header, index) => ({ header, weight: [1.05, 1.45, 1.4, 1, 1, 1, 1.05, 1, 1.2, 1.6, 1][index] })), rows: exportRows, summary: [["Matching records", filtered.length], ["Date range", `${range.from} to ${range.to}`], ["Department", department], ["Status", status]] }, `Attendance_Report_${toDateKey()}.pdf`);
     } catch (error) { setRangeError(error.message || "The attendance PDF could not be generated."); }
+  }
+  async function exportAuditPdf() {
+    setAuditError("");
+    try {
+      const first = await adminApi.getAttendanceAuditHistory({ ...auditFilters, page: "1", limit: "100" });
+      const entries = [...(first?.data || [])];
+      for (let page = 2; page <= (first?.pagination?.pages || 1); page += 1) {
+        const next = await adminApi.getAttendanceAuditHistory({ ...auditFilters, page: String(page), limit: "100" });
+        entries.push(...(next?.data || []));
+      }
+      if (!entries.length) { setAuditError("There are no recorded attendance changes matching these filters to export."); return; }
+      const formatValue = (value, field) => field === "checkIn" || field === "checkOut" ? formatTime12Hour(value) || "Not recorded" : value == null || value === "" ? "Not recorded" : typeof value === "object" ? JSON.stringify(value) : String(value);
+      const rows = entries.flatMap(item => (item.changedFields?.length ? item.changedFields : Object.keys(item.previousValues || {}).filter(field => JSON.stringify(item.previousValues?.[field]) !== JSON.stringify(item.updatedValues?.[field]))).map(field => [item.employeeName || "Employee name not recorded", item.employeeId, item.workDate || item.previousValues?.date || "Not recorded", item.adminName || "Admin name not recorded", item.adminEmployeeId || item.adminId, item.adminRole || "Not recorded", "Attendance updated", field, formatValue(item.previousValues?.[field], field), formatValue(item.updatedValues?.[field], field), new Date(item.modifiedAt).toLocaleString("en-IN", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }), item.reason || "No reason recorded"]));
+      const subtitle = `Filters: Employee ${auditFilters.employeeId || "All"}; Admin ${auditFilters.adminId || "All"}; Date ${auditFilters.from || "Any"} to ${auditFilters.to || "Any"}; Action ${auditFilters.action || "All"}. History available since ${first.historySince ? new Date(first.historySince).toLocaleDateString() : "no recorded history"}.`;
+      await downloadReportPdf({ title: "Attendance Audit History", subtitle, columns: ["Employee", "Employee ID", "Attendance date", "Changed by", "Admin ID", "Admin role", "Action", "Field", "Previous value", "New value", "Modified at", "Reason"], rows, summary: [["Matching audit records", entries.length], ["History available since", first.historySince ? new Date(first.historySince).toLocaleString() : "No recorded history"], ["Generated", new Date().toLocaleString()]] }, `Attendance_Audit_History_${toDateKey()}.pdf`);
+    } catch (error) { setAuditError(error.message || "The attendance audit PDF could not be generated."); }
   }
   const summary = summarizeAttendance(filtered);
   async function saveAttendanceCorrection(body) {
@@ -184,13 +228,14 @@ export default function AttendancePage({ employees = [] }) {
         <label className="admin-field">From Date<input type="date" max={range.to} value={range.from} onChange={event => { const from = event.target.value; setRange(current => ({ from, to: current.to < from ? from : current.to })); }} /></label>
         <label className="admin-field">To Date<input type="date" min={range.from} value={range.to} onChange={event => { const to = event.target.value; setRange(current => ({ from: current.from > to ? to : current.from, to })); }} /></label>
         <SearchBar value={search} onChange={setSearch} placeholder="Search employee" />
+        <select className="admin-filter-select" value={employeeFilter} onChange={event => setEmployeeFilter(event.target.value)}><option>All employees</option>{employees.map(item => <option key={item.id} value={item.employeeId || item.id}>{item.name} ({item.employeeId || item.id})</option>)}</select>
         <select className="admin-filter-select" value={department} onChange={event => setDepartment(event.target.value)}>
           <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...rangeAttendance.map(item => item.department)].filter(Boolean))].map(item =>
           <option key={item}>{item}</option>)}</select>
         <select className="admin-filter-select" value={status} onChange={event => setStatus(event.target.value)}>
           <option>All statuses</option>{["Present", "Grace Time", "Delayed", "Absent", "Leave"].map(item =>
           <option key={item}>{item}</option>)}</select>
-      </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records…</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
+      </div><div className="admin-attendance-toolbar-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => { setAuditOpen(true); setAuditPage(1); }}>Audit history</button></div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records…</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
         {rangeError && <p className="admin-form-error" role="alert">Attendance refresh failed: {rangeError}. Showing the last loaded records.</p>}
         {filtered.length ? <div className="admin-table-wrap">
         <table className="admin-table">
@@ -207,7 +252,7 @@ export default function AttendancePage({ employees = [] }) {
               <th>Actions</th>
             </tr>
           </thead>
-          <tbody>{filtered.map(item => {
+          <tbody>{pageRows.map(item => {
                 const person = employees.find(employee => employee.id === item.employeeId);
                             return <tr key={item.id}>
               <td>{formatDate(item.date)}</td>
@@ -218,7 +263,7 @@ export default function AttendancePage({ employees = [] }) {
               <td>{formatTime12Hour(item.checkIn) || "—"}</td>
               <td>{formatTime12Hour(item.checkOut) || (item.incompleteCheckout ? "Pending" : "—")}</td>
               <td>{item.incompleteCheckout ? <StatusBadge status="Pending">Pending</StatusBadge> : item.workingHours || "—"}</td>
-              <td>{item.locationAddress ? <><span className="admin-table-primary">{item.locationAddress}</span>{item.locationCoordinates && <span className="admin-table-secondary">GPS: {item.locationCoordinates}</span>}</> : item.locationCoordinates ? <><span className="admin-table-primary">Address unavailable</span><span className="admin-table-secondary">GPS: {item.locationCoordinates}</span></> : item.location || "?"}</td>
+              <td>{item.locationAddress ? <><span className="admin-table-primary">{item.locationAddress}</span>{item.locationCoordinates && <span className="admin-table-secondary">GPS: {item.locationCoordinates}</span>}</> : item.locationCoordinates ? <><span className="admin-table-primary">Address unavailable</span><span className="admin-table-secondary">GPS: {item.locationCoordinates}</span></> : item.location || "—"}</td>
               <td>
                 <StatusBadge>{item.status || attendanceStatus(item.checkIn)}</StatusBadge>
               </td>
@@ -228,8 +273,10 @@ export default function AttendancePage({ employees = [] }) {
                         })}</tbody>
         </table>
       </div> : <EmptyState title="No attendance records" description="There are no records for the selected filters." />}
+        <div className="admin-attendance-pagination"><span>Showing {firstRecord}–{lastRecord} of {filtered.length} records</span><label>Rows per page<select value={pageSize} onChange={event => setPageSize(Number(event.target.value))}>{[10, 25, 50, 100].map(size => <option key={size} value={size}>{size}</option>)}</select></label><div className="admin-attendance-page-controls"><button type="button" className="admin-button admin-button--secondary" disabled={safePage <= 1} onClick={() => setAttendancePage(page => Math.max(1, page - 1))}>Previous</button>{Array.from({ length: pageCount }, (_, index) => index + 1).map(page => <button type="button" key={page} className={`admin-button ${page === safePage ? "admin-button--primary" : "admin-button--secondary"}`} aria-current={page === safePage ? "page" : undefined} onClick={() => setAttendancePage(page)}>{page}</button>)}<button type="button" className="admin-button admin-button--secondary" disabled={safePage >= pageCount} onClick={() => setAttendancePage(page => Math.min(pageCount, page + 1))}>Next</button></div></div>
       </>}</div>
   </div>
+  <section className="admin-card admin-attendance-audit-panel"><div className="admin-card-header"><div><h2>Attendance audit history</h2><p>Backend recorded attendance corrections and authenticated administrator details.</p></div><div className="admin-attendance-audit-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => setAuditOpen(value => !value)}>{auditOpen ? "Hide audit history" : "View audit history"}</button>{auditOpen && <button className="admin-button admin-button--primary" type="button" onClick={exportAuditPdf}>Download Audit PDF</button>}</div></div>{auditOpen && <div className="admin-card-body"><div className="admin-attendance-audit-filters"><label className="admin-field">Employee ID<input value={auditFilters.employeeId} onChange={event => { setAuditFilters(current => ({ ...current, employeeId: event.target.value })); setAuditPage(1); }} /></label><label className="admin-field">Admin ID or login ID<input value={auditFilters.adminId} onChange={event => { setAuditFilters(current => ({ ...current, adminId: event.target.value })); setAuditPage(1); }} /></label><label className="admin-field">Attendance from<input type="date" value={auditFilters.from} onChange={event => { setAuditFilters(current => ({ ...current, from: event.target.value })); setAuditPage(1); }} /></label><label className="admin-field">Attendance to<input type="date" value={auditFilters.to} onChange={event => { setAuditFilters(current => ({ ...current, to: event.target.value })); setAuditPage(1); }} /></label><label className="admin-field">Action<select value={auditFilters.action} onChange={event => { setAuditFilters(current => ({ ...current, action: event.target.value })); setAuditPage(1); }}><option value="">All actions</option><option value="updated">Attendance updated</option></select></label></div>{auditHistorySince && <p className="admin-attendance-history-note">Available audit history begins {new Date(auditHistorySince).toLocaleDateString()}.</p>}{auditError && <p className="admin-form-error" role="alert">{auditError}</p>}{auditLoading ? <p role="status">Loading audit history…</p> : auditItems.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Employee</th><th>Date</th><th>Changed by</th><th>Action</th><th>Changes</th><th>Modified</th><th>Reason</th></tr></thead><tbody>{auditItems.map(item => <tr key={item._id}><td>{item.employeeName || "Name unavailable"}<span className="admin-table-secondary">{item.employeeId}</span></td><td>{item.workDate || item.previousValues?.date || "Not recorded"}</td><td>{item.adminName}<span className="admin-table-secondary">{item.adminEmployeeId || item.adminId} · {item.adminRole || "Role unavailable"}</span></td><td>Attendance updated</td><td>{(item.changedFields?.length ? item.changedFields : Object.keys(item.previousValues || {}).filter(field => JSON.stringify(item.previousValues?.[field]) !== JSON.stringify(item.updatedValues?.[field]))).map(field => <div key={field}><b>{field}</b>: {String(item.previousValues?.[field] ?? "Not recorded")} → {String(item.updatedValues?.[field] ?? "Not recorded")}</div>)}</td><td>{new Date(item.modifiedAt).toLocaleString()}</td><td>{item.reason || "No reason recorded"}</td></tr>)}</tbody></table></div> : <p>No recorded attendance corrections match these filters.</p>}<div className="admin-attendance-pagination"><span>{auditTotal} recorded changes · page {auditPage} of {auditPages}</span><div className="admin-attendance-page-controls"><button type="button" className="admin-button admin-button--secondary" disabled={auditPage <= 1 || auditLoading} onClick={() => setAuditPage(value => value - 1)}>Previous</button><button type="button" className="admin-button admin-button--secondary" disabled={auditPage >= auditPages || auditLoading} onClick={() => setAuditPage(value => value + 1)}>Next</button></div></div></div>}</section>
   {photoRecord && <AttendancePhotoPreview record={photoRecord} onClose={() => setPhotoRecord(null)} />}
   {detailRecord && <AttendanceRecordDetails record={detailRecord} onClose={() => setDetailRecord(null)} />}
   {editingRecord && <AttendanceCorrection record={editingRecord} onClose={() => setEditingRecord(null)} onSave={saveAttendanceCorrection} />}
