@@ -1,5 +1,4 @@
 .admin-reports-dashboard { display:grid;gap:15px; }
-.admin-report-downloads { display:flex; gap:8px; flex-wrap:wrap; }
 .admin-report-filters { display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px; }
 .admin-report-filters .admin-field { min-width:150px; }
 .admin-report-filters .admin-search { align-self:end; }

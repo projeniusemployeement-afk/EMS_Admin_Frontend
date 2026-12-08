@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "../components/common/Pagination/Pagination.css";
 import Layout from "../components/common/Layout/Layout.jsx";
 import { routeConfig, AccessDenied } from "./routeConfig.js";
@@ -182,7 +182,7 @@ export default function AppRoutes() {
     return result;
   } catch (error) { options.onError?.(error); return false; } }
   const [accounts, setAccounts] = useState([]);
-  const [accountPagination, setAccountPagination] = useState({ pages: 1, total: 0 });
+  const accountSearchRequestRef = useRef(0);
   const [dashboardOverview, setDashboardOverview] = useState(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState(null);
   useEffect(() => {
@@ -194,14 +194,20 @@ export default function AppRoutes() {
     }).catch(() => { if (active) setProfilePhotoUrl(null); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [account?.id]);
-  async function searchAccounts(filters = {}) {
+  const searchAccounts = useCallback(async (filters = {}) => {
+    const requestId = ++accountSearchRequestRef.current;
     const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== "" && value !== undefined));
     const result = await adminApi.request(`/users/accounts?${params}`, { includeMeta: true });
-    setAccounts((result?.data || []).map(normalizeUser));
-    setAccountPagination({ pages: result?.pagination?.pages || 1, total: result?.pagination?.total || 0 });
-    return { pages: result?.pagination?.pages || 1, total: result?.pagination?.total || 0 };
-  }
-  useEffect(() => { if (account?.role === "super_admin" || (account?.role === "admin" && account.permissions?.["user-access"] === true)) searchAccounts({ page: 1 }).catch(fail); else setAccounts([]); }, [account]);
+    const rows = Array.isArray(result?.data) ? result.data.map(normalizeUser) : [];
+    const pagination = { pages: result?.pagination?.pages || 1, total: result?.pagination?.total || 0 };
+    if (requestId === accountSearchRequestRef.current) setAccounts(rows);
+    return pagination;
+  }, []);
+  useEffect(() => {
+    if (!account || (!canAccessPage(account, "employees") && !canAccessPage(account, "user-access"))) { accountSearchRequestRef.current += 1; setAccounts([]); return; }
+    if (path !== "/employees") return;
+    searchAccounts({ page: 1 }).catch(fail);
+  }, [account, path, searchAccounts]);
   async function createAccount(item) { try { const saved = normalizeUser(await mutate("/users/accounts", "POST", item)); setAccounts(current => [saved, ...current]); if (saved.role === "staff" && canAccessPage(account, "employees")) setEmployees((await getAll("/users/employees")).map(normalizeEmployee)); await refreshUnreadNotifications(); return saved; } catch { return false; } }
   async function createEmployeeAccount(item) { try { const saved = normalizeUser(await mutate("/users/employees", "POST", { ...item, role: "staff", permissions: {} })); setAccounts(current => [saved, ...current]); setEmployees((await getAll("/users/employees")).map(normalizeEmployee)); await refreshUnreadNotifications(); return saved; } catch { return false; } }
   async function resetAccountPassword(id, details) { try { await mutate(`/users/accounts/${encodeURIComponent(id)}/password`, "PUT", details); return true; } catch { return false; } }

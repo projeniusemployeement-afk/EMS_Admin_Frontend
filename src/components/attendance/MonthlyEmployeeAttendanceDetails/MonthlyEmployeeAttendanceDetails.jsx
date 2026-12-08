@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Modal from "../../common/Modal/Modal.jsx";
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
 import { downloadReportPdf } from "../../../utils/reportExportBrowser.js";
@@ -23,7 +23,7 @@ export default function MonthlyEmployeeAttendanceDetails({ employee, month, rows
   }
   const selectedCorrection = selected?.correctionRequests || [];
   return <Modal title={`${employee.employeeName} ? ${employee.employeeId} ? ${month}`} onClose={onClose} wide>
-    <div className="admin-monthly-employee-tools"><p>{employee.department || "No department"} ? Attendance {employee.attendancePercentage == null ? "Unavailable" : `${employee.attendancePercentage}%`}</p><button className="admin-button admin-button--primary" type="button" onClick={exportEmployeeReport}>Download employee report PDF</button></div>
+    <div className="admin-monthly-employee-tools"><p>{employee.department || "No department"} ? Attendance {employee.attendancePercentage == null ? "Unavailable" : `${employee.attendancePercentage}%`}</p><button className="admin-button admin-button--primary admin-monthly-pdf-export" type="button" onClick={exportEmployeeReport}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/></svg>Download PDF</button></div>
     <div className="admin-monthly-kpis"><span>Working days <b>{employee.totalWorkingDays ?? "Unavailable"}</b></span><span>Present <b>{employee.presentDays}</b></span><span>Leave <b>{employee.approvedLeaveDays ?? "Unavailable"}</b></span><span>Absent <b>{employee.absentDays}</b></span><span>Delayed <b>{employee.delayedEntries}</b></span><span>Deduction <b>{employee.lateEntryDeduction} day(s)</b></span><span>Permission <b>{employee.permissionDays ?? "Unavailable"}</b></span><span>Half-days <b>{employee.halfDays ?? "Unavailable"}</b></span></div>
     {exportError && <p className="admin-form-error" role="alert">{exportError}</p>}
     <div className="admin-monthly-calendar" role="grid" aria-label={`${month} attendance calendar`}>

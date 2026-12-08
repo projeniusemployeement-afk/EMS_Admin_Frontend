@@ -27,7 +27,7 @@ export default function EmployeeDetails({ employee, onDownloadIdCard, photoUrl =
       <div><h3>{employee.name}</h3><StatusBadge status={employee.status}>{employee.status}</StatusBadge></div>
     </div>
     <dl>{fields.map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value || "Not Provided"}</dd></div>)}</dl>
-    <div className="admin-form-actions"><button type="button" className="admin-button admin-button--primary" onClick={downloadCard} disabled={downloading}>{downloading ? "Preparing ID card…" : "Download ID Card"}</button></div>
+    <div className="admin-form-actions"><button type="button" className="admin-button admin-button--primary admin-employee-id-card-download" onClick={downloadCard} disabled={downloading}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/></svg>{downloading ? "Preparing ID card…" : "Download ID Card"}</button></div>
     {message && <p className={message === "Employee ID card downloaded." ? "admin-form-success" : "admin-form-error"} role="status">{message}</p>}
   </div>;
 }

@@ -12,6 +12,7 @@ import { createCsvBlob } from "../utils/csvExport.js";
 import { downloadBlob } from "../utils/pdfExport.js";
 import { adminApi } from "../services/api.js";
 import Pagination from "../components/common/Pagination/Pagination.jsx";
+import "./ReportsPage.css";
 
 const MISSING_CHECKOUT_PAGE_SIZE = 10;
 
@@ -103,7 +104,7 @@ export default function ReportsPage({ attendance, employees }) {
     await downloadReportPdf({ title: "Attendance Report", subtitle: `Period ${from} to ${to} | Department: ${department || "All departments"} | Employee search: ${employeeSearch || "All employees"}`, columns, rows, summary: summaryMetrics, charts }, `attendance-report-${from}-to-${to}.pdf`);
   }
   return <ReportsLayout>
-    <PageHeader title="Attendance analytics" description="Explore recorded attendance patterns by date, department, and employee." actions={<div className="admin-report-downloads"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv}>Download CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf}>Download PDF</button></div>} />
+    <PageHeader title="Attendance analytics" description="Explore recorded attendance patterns by date, department, and employee." actions={<div className="admin-reports-page-export-actions"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/><path d="M3 7h4M3 11h3M3 15h4"/></svg>Export CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/></svg>Download PDF</button></div>} />
     <div className="admin-card admin-report-controls"><div className="admin-card-body"><div className="admin-report-filters">
       <label className="admin-field">From<input type="date" value={from} max={to} onChange={(event) => changeFrom(event.target.value)} /></label>
       <label className="admin-field">To<input type="date" value={to} min={from} onChange={(event) => changeTo(event.target.value)} /></label>

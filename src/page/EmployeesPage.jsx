@@ -126,9 +126,9 @@ export default function EmployeesPage({
           {joiningMode === "year" && <select className="admin-filter-select" aria-label="Joining year" value={year} onChange={event => setYear(event.target.value)}><option value="">Choose year</option>{[...new Set(employees.map(item => item.joinedDate?.slice(0, 4)).filter(Boolean))].sort((a,b) => b.localeCompare(a)).map(value => <option key={value}>{value}</option>)}</select>}
           {joiningMode === "range" && <div className="admin-joining-date-values admin-joining-date-values--range"><label className="admin-field">From<input type="date" aria-label="Joining date from" value={fromDate} max={toDate || undefined} onChange={event => setFromDate(event.target.value)} /></label><label className="admin-field">To<input type="date" aria-label="Joining date to" value={toDate} min={fromDate || undefined} onChange={event => setToDate(event.target.value)} /></label></div>}
         </div>
-        <div className="admin-report-downloads" aria-label="Export employee directory">
-          <button className="admin-button admin-button--secondary" type="button" onClick={exportCsv}>Download CSV</button>
-          <button className="admin-button admin-button--primary" type="button" onClick={exportPdf}>Download PDF</button>
+        <div className="admin-employee-export-actions" aria-label="Export employee directory">
+          <button className="admin-button admin-button--secondary" type="button" onClick={exportCsv}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/><path d="M3 7h4M3 11h3M3 15h4"/></svg>Export CSV</button>
+          <button className="admin-button admin-button--primary" type="button" onClick={exportPdf}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/></svg>Download PDF</button>
         </div>
       </div>
       <div className="admin-employee-filter-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => { setSearch(""); setDepartment("All departments"); setStatus("All statuses"); setJoiningMode(""); setMonth(""); setYear(""); setFromDate(""); setToDate(""); }}>Clear filters</button></div>

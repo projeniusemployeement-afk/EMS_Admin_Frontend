@@ -5,6 +5,7 @@ import Modal from "../components/common/Modal/Modal.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog/ConfirmDialog.jsx";
 import AccountForm from "../components/access/AccountForm/AccountForm.jsx";
 import AccountTable from "../components/access/AccountTable/AccountTable.jsx";
+import EmptyState from "../components/common/EmptyState/EmptyState.jsx";
 import PasswordResetForm from "../components/access/PasswordResetForm/PasswordResetForm.jsx";
 import PagePermissions from "../components/access/PagePermissions/PagePermissions.jsx";
 import { ADMIN_PAGES } from "../utils/permissionUtils.js";
@@ -21,9 +22,10 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   const [resetting, setResetting] = useState(null);
   const [feedback, setFeedback] = useState("");
   const [query, setQuery] = useState("");
-  const [roleFilter, setRoleFilter] = useState("");
   const [portalFilter, setPortalFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
+  const [accountError, setAccountError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
   const [accountPage, setAccountPage] = useState(1);
   const [accountPages, setAccountPages] = useState(1);
   const [accountTotal, setAccountTotal] = useState(0);
@@ -32,13 +34,15 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
 
   useEffect(() => {
     let active = true;
+    if (!searchAccounts) { setLoadingAccounts(false); return undefined; }
     setLoadingAccounts(true);
-    searchAccounts?.({ q: query, role: roleFilter, portal: portalFilter, status: statusFilter, page: accountPage })
-      ?.then(result => { if (active) { setAccountPages(result.pages || 1); setAccountTotal(result.total || 0); } })
-      .catch(() => {})
+    setAccountError("");
+    searchAccounts({ q: query, portal: portalFilter, status: statusFilter, page: accountPage, limit: 10 })
+      .then(result => { if (active) { setAccountPages(result.pages || 1); setAccountTotal(result.total || 0); } })
+      .catch(error => { if (active) setAccountError(error.message || "Accounts could not be loaded. Check your connection and retry."); })
       .finally(() => { if (active) setLoadingAccounts(false); });
     return () => { active = false; };
-  }, [searchAccounts, query, roleFilter, portalFilter, statusFilter, accountPage]);
+  }, [searchAccounts, query, portalFilter, statusFilter, accountPage, reloadKey]);
 
   function startPermissions(item) {
     if (item.role !== "admin") return;
@@ -77,10 +81,11 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
     {feedback && <p className="admin-form-success admin-access-feedback" role="status">{feedback}</p>}
     {(isSuperAdmin || canCreateStaff) && <section className="admin-card">
       <div className="admin-card-header"><div><h2>Portal accounts</h2><p>{accountTotal} accounts · passwords are never shown; the server stores password hashes.</p></div></div>
-      <div className="admin-toolbar admin-account-filters"><input className="admin-filter-select" type="search" aria-label="Search accounts" placeholder="Search name, email, or employee ID" value={query} onChange={event => { setQuery(event.target.value); setAccountPage(1); }} /><select className="admin-filter-select" aria-label="Role filter" value={roleFilter} onChange={event => { setRoleFilter(event.target.value); setAccountPage(1); }}><option value="">All roles</option><option value="super_admin">Super Admin</option><option value="admin">Admin</option><option value="staff">Staff</option></select><select className="admin-filter-select" aria-label="Portal filter" value={portalFilter} onChange={event => { setPortalFilter(event.target.value); setAccountPage(1); }}><option value="">All portals</option><option value="admin">Admin Portal</option><option value="staff">Staff Portal</option></select><select className="admin-filter-select" aria-label="Status filter" value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setAccountPage(1); }}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button className="admin-button admin-button--secondary" type="button" onClick={() => { setQuery(""); setRoleFilter(""); setPortalFilter(""); setStatusFilter(""); setAccountPage(1); }}>Clear filters</button></div>
+      <div className="admin-toolbar admin-account-filters"><input className="admin-filter-select" type="search" aria-label="Search accounts" placeholder="Search name, email, or employee ID" value={query} onChange={event => { setQuery(event.target.value); setAccountPage(1); }} /><select className="admin-filter-select" aria-label="Portal filter" value={portalFilter} onChange={event => { setPortalFilter(event.target.value); setAccountPage(1); }}><option value="">All portals</option><option value="admin">Admin Portal</option><option value="staff">Staff Portal</option></select><select className="admin-filter-select" aria-label="Status filter" value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setAccountPage(1); }}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button className="admin-button admin-button--secondary" type="button" onClick={() => { setQuery(""); setPortalFilter(""); setStatusFilter(""); setAccountPage(1); }}>Clear filters</button></div>
       {loadingAccounts && <p role="status">Loading accounts…</p>}
-      <AccountTable accounts={accounts} onSelect={startPermissions} onEdit={setEditing} onToggle={setConfirm} onResetPassword={setResetting} isSuperAdmin={isSuperAdmin} canManageStaff={!isSuperAdmin && canCreateStaff} />
-      <Pagination page={accountPage} pages={accountPages} onPageChange={setAccountPage} />
+      {accountError && <div className="admin-alert" role="alert">{accountError} <button className="admin-button admin-button--secondary" type="button" onClick={() => setReloadKey(value => value + 1)}>Retry</button></div>}
+      {!loadingAccounts && !accountError && !accounts.length ? <EmptyState title={query || portalFilter || statusFilter ? "No accounts match these filters" : "No accounts available"} description={query || portalFilter || statusFilter ? "Adjust the search or filters to view matching accounts." : "Accounts will appear here when they are available."} /> : !loadingAccounts && !accountError && accounts.length > 0 ? <AccountTable accounts={accounts} onSelect={startPermissions} onEdit={setEditing} onToggle={setConfirm} onResetPassword={setResetting} isSuperAdmin={isSuperAdmin} canManageStaff={!isSuperAdmin && canCreateStaff} /> : null}
+      {!loadingAccounts && accounts.length > 0 && <Pagination page={accountPage} pages={accountPages} onPageChange={setAccountPage} />}
     </section>}
 
     {selected && selected.role === "admin" && <Modal title={`Page permissions · ${selected.name}`} onClose={() => setSelected(null)}>

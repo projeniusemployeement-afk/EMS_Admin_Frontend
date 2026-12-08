@@ -43,17 +43,22 @@
   padding: 0 8px;
 }
 
-.admin-employee-toolbar .admin-report-downloads {
+.admin-employee-toolbar .admin-employee-export-actions {
   align-self: start;
   display: flex;
   flex-wrap: nowrap;
   gap: 8px;
 }
 
-.admin-employee-toolbar .admin-report-downloads .admin-button {
-  min-height: 38px;
+.admin-employee-toolbar .admin-employee-export-actions .admin-button {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 7px;
   white-space: nowrap;
 }
+.admin-employee-export-actions .admin-button { gap:8px;font-size:11px;font-weight:700; }
+.admin-employee-export-actions svg { display:block;width:17px;height:17px;flex:0 0 17px; }
+.admin-app-shell[data-theme="dark"] .admin-employee-export-actions .admin-button--secondary { color:var(--admin-text) !important;border-color:var(--admin-border);background:var(--admin-raised); }
 
 .admin-employee-filter-actions {
   display: flex;
@@ -81,7 +86,7 @@
     align-items: start;
   }
 
-  .admin-employee-toolbar .admin-report-downloads {
+  .admin-employee-toolbar .admin-employee-export-actions {
     justify-self: end;
   }
 }
@@ -101,7 +106,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .admin-employee-toolbar .admin-report-downloads {
+  .admin-employee-toolbar .admin-employee-export-actions {
     grid-column: 1 / -1;
     justify-self: start;
   }
@@ -114,15 +119,15 @@
 
   .admin-employee-toolbar > .admin-search,
   .admin-joining-date-filter,
-  .admin-employee-toolbar .admin-report-downloads {
+  .admin-employee-toolbar .admin-employee-export-actions {
     grid-column: 1;
   }
 
-  .admin-employee-toolbar .admin-report-downloads {
+  .admin-employee-toolbar .admin-employee-export-actions {
     width: 100%;
   }
 
-  .admin-employee-toolbar .admin-report-downloads .admin-button {
+  .admin-employee-toolbar .admin-employee-export-actions .admin-button {
     flex: 1;
     padding-inline: 8px;
   }

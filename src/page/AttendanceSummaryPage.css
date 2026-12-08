@@ -1,4 +1,7 @@
-.admin-att-summary-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.admin-att-summary-actions { display:flex;gap:9px;flex-wrap:wrap; }
+.admin-att-summary-actions .admin-button { gap:8px;min-height:36px;padding:0 13px;font-size:11px;font-weight:700;border-radius:7px; }
+.admin-att-summary-actions svg { display:block;width:17px;height:17px;flex:0 0 17px; }
+.admin-app-shell[data-theme="dark"] .admin-att-summary-actions .admin-button--secondary { color:var(--admin-text) !important;border-color:var(--admin-border);background:var(--admin-raised); }
 .admin-att-summary-filters { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 14px; padding: 18px; margin-bottom: 16px; }
 .admin-att-summary-filters .admin-field { display: grid; gap: 7px; color: var(--admin-muted, #526176); font-size: 12px; }
 .admin-att-summary-filters select, .admin-att-summary-filters input, .admin-att-summary-range input { box-sizing: border-box; min-width: 0; width: 100%; min-height: 40px; padding: 9px 10px; border: 1px solid var(--admin-border, #dce3ed); border-radius: 8px; background: var(--admin-page, #fff); color: var(--admin-text, #17243a); }

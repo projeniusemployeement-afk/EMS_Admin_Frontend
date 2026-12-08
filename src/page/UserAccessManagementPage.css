@@ -4,7 +4,7 @@
 .admin-user-access-page > .admin-card { min-width: 0; overflow: hidden; }
 .admin-user-access-page .admin-card-header { background: var(--admin-surface); }
 .admin-user-access-page .admin-account-filters { display: flex; gap: 10px; margin: 0; padding: 15px 18px; border-bottom: 1px solid var(--admin-border); background: var(--admin-soft); }
-.admin-user-access-page .admin-account-filters input[type="search"] { flex: 1 1 260px; min-width: 210px; }
+.admin-user-access-page .admin-account-filters input[type="search"] { flex: 1 1 260px;min-width:210px;max-width:420px; }
 .admin-user-access-page .admin-account-filters select { flex: 0 1 150px; }
 .admin-app-shell[data-theme="dark"] .admin-user-access-page .admin-account-filters { border-color: var(--admin-border); background: var(--admin-soft); }
 @media(max-width:900px) { .admin-user-access-page .admin-account-filters select { flex: 1 1 130px; } }

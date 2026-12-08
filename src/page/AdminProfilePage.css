@@ -5,6 +5,8 @@
 .admin-profile-page .admin-field input { min-height:42px;padding:10px 12px;font-size:14px; }
 .admin-profile-page .admin-button { min-height:38px;padding:9px 13px;font-size:13px; }
 .admin-profile-page .admin-profile-photo-tools { gap:10px; }
+.admin-profile-id-card-download { display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border-radius:7px;font-size:11px;font-weight:700; }
+.admin-profile-id-card-download svg { display:block;width:17px;height:17px;flex:0 0 17px; }
 .admin-profile-page .admin-profile-photo-tools img,.admin-profile-page .admin-profile-avatar-photo { display:block;flex:0 0 76px;width:76px;height:76px;object-fit:cover;border-radius:50%; }
 .admin-profile-page .admin-profile-photo-preview.is-selected,.admin-profile-page .admin-profile-avatar-photo.is-preview { outline:3px solid #8aaaf0;outline-offset:2px; }
 .admin-profile-photo-preview-status { flex-basis:100%;margin:0 0 4px 86px;color:#315fc9;font-size:12px;line-height:1.45; }

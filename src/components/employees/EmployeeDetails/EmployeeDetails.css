@@ -18,3 +18,5 @@
 .admin-role-chip { padding:5px 9px;border-radius:15px;color:#496eb5;background:#edf3ff;font-size:9px;font-weight:750;text-transform:capitalize; }
 .admin-profile-summary dl { width:100%;grid-template-columns:1fr;margin:20px 0;text-align:left; }
 @media(max-width:850px){.admin-profile-layout{grid-template-columns:1fr;}}
+.admin-employee-id-card-download { display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border-radius:7px;font-size:11px;font-weight:700; }
+.admin-employee-id-card-download svg { display:block;width:17px;height:17px;flex:0 0 17px; }
