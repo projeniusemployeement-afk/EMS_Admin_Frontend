@@ -17,6 +17,8 @@
 .admin-leave-pagination > span { font-size:10px; line-height:1.5; font-weight:400; }
 .admin-leave-pagination > div { display:flex; align-items:center; gap:4px; }
 .admin-leave-pagination .admin-button { padding:6px 10px; font-size:10px; }
+.admin-leave-employee-link { display:flex;justify-content:flex-start;align-items:center;max-width:100%;min-width:0;min-height:0;padding:0 5px;text-align:left;white-space:normal; }
+.admin-leave-employee-link .admin-employee-identity { width:100%; }
 .admin-leave-primary-filters .admin-filter-select, .admin-leave-primary-filters input, .admin-leave-date-filters input[type="date"] {
   box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px;
   border: 1px solid var(--admin-input-border, var(--admin-border)); border-radius: 8px;

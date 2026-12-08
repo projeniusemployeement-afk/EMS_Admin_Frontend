@@ -11,7 +11,7 @@ import { ADMIN_PAGES } from "../utils/permissionUtils.js";
 import "./UserAccessManagementPage.css";
 import "../components/access/PagePermissions/PagePermissions.css";
 
-export default function UserAccessManagementPage({ accounts, createAccount, updateAccount, resetAccountPassword, isSuperAdmin, account, searchAccounts, loadActivity, timeZone = "Asia/Kolkata" }) {
+export default function UserAccessManagementPage({ accounts, createAccount, updateAccount, resetAccountPassword, isSuperAdmin, account, searchAccounts }) {
   const canCreateStaff = isSuperAdmin || account?.permissions?.["user-access"] === true;
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -28,12 +28,7 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   const [accountPages, setAccountPages] = useState(1);
   const [accountTotal, setAccountTotal] = useState(0);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
-  const [activity, setActivity] = useState([]);
-  const [activityFilter, setActivityFilter] = useState({ account: "", action: "", from: "", to: "" });
-  const [activityError, setActivityError] = useState("");
-  const [activityPage, setActivityPage] = useState(1);
-  const [activityPages, setActivityPages] = useState(1);
-  const [activityLoading, setActivityLoading] = useState(false);
+
 
   useEffect(() => {
     let active = true;
@@ -44,14 +39,6 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
       .finally(() => { if (active) setLoadingAccounts(false); });
     return () => { active = false; };
   }, [searchAccounts, query, roleFilter, portalFilter, statusFilter, accountPage]);
-
-  useEffect(() => {
-    if (!isSuperAdmin || !loadActivity) return;
-    let active = true;
-    setActivityLoading(true); setActivityError("");
-    loadActivity({ ...activityFilter, page: activityPage }).then(result => { if (active) { setActivity(result.items); setActivityPages(result.pagination?.pages || 1); } }).catch(error => { if (active) setActivityError(error.message || "Activity history could not be loaded."); }).finally(() => { if (active) setActivityLoading(false); });
-    return () => { active = false; };
-  }, [isSuperAdmin, loadActivity, activityFilter, activityPage]);
 
   function startPermissions(item) {
     if (item.role !== "admin") return;
@@ -95,8 +82,6 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
       <AccountTable accounts={accounts} onSelect={startPermissions} onEdit={setEditing} onToggle={setConfirm} onResetPassword={setResetting} isSuperAdmin={isSuperAdmin} canManageStaff={!isSuperAdmin && canCreateStaff} />
       <Pagination page={accountPage} pages={accountPages} onPageChange={setAccountPage} />
     </section>}
-
-    {isSuperAdmin && <section className="admin-card admin-account-activity"><div className="admin-card-header"><div><h2>Account activity</h2><p>Administrative actions recorded by the server.</p></div></div><div className="admin-toolbar"><select className="admin-filter-select" aria-label="Activity account" value={activityFilter.account} onChange={event => { setActivityFilter(value => ({ ...value, account: event.target.value })); setActivityPage(1); }}><option value="">All accounts</option>{accounts.map(item => <option key={item.id} value={item.id}>{item.name} ({item.employeeId || item.email})</option>)}</select><select className="admin-filter-select" aria-label="Activity action" value={activityFilter.action} onChange={event => { setActivityFilter(value => ({ ...value, action: event.target.value })); setActivityPage(1); }}><option value="">All actions</option><option value="user.created">Account created</option><option value="user.permissions_changed">Permissions updated</option><option value="user.password_reset">Password reset</option><option value="user.status_changed">Status changed</option></select><input className="admin-filter-select" type="date" aria-label="Activity from date" value={activityFilter.from} onChange={event => { setActivityFilter(value => ({ ...value, from: event.target.value })); setActivityPage(1); }} /><input className="admin-filter-select" type="date" aria-label="Activity to date" value={activityFilter.to} onChange={event => { setActivityFilter(value => ({ ...value, to: event.target.value })); setActivityPage(1); }} /><button className="admin-button admin-button--secondary" onClick={() => { setActivityFilter({ account: "", action: "", from: "", to: "" }); setActivityPage(1); }}>Clear</button></div>{activityLoading && <p role="status">Loading account activity…</p>}{activityError && <p className="admin-form-error" role="alert">{activityError}</p>}{activity.length ? <div className="admin-account-activity-list">{activity.map(item => <article key={item.id}><strong>{({ "user.created": "Account created", "user.role_changed": "Role changed", "user.permissions_changed": "Permissions updated", "user.password_reset": "Password reset", "user.status_changed": "Account status changed" })[item.action] || item.action}</strong><span>{item.performedBy?.name || "Former administrator"} · Account {item.targetAccountId}</span><time dateTime={item.occurredAt}>{new Date(item.occurredAt).toLocaleString("en-IN", { timeZone })}</time><small>{JSON.stringify(item.details || {})}</small></article>)}</div> : !activityLoading && <p>No account activity matches these filters.</p>}<Pagination page={activityPage} pages={activityPages} onPageChange={setActivityPage} disabled={activityLoading} /></section>}
 
     {selected && selected.role === "admin" && <Modal title={`Page permissions · ${selected.name}`} onClose={() => setSelected(null)}>
       <p className="admin-permission-intro">Review and save the Admin Portal pages this account can access.</p>

@@ -1,4 +1,5 @@
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
+import EmployeeIdentity from "../../common/EmployeeIdentity/EmployeeIdentity.jsx";
 import "./AccountTable.css";
 
 export default function AccountTable({ accounts, onSelect, onToggle, onEdit, onResetPassword, isSuperAdmin = false, canManageStaff = false }) {
@@ -6,7 +7,7 @@ export default function AccountTable({ accounts, onSelect, onToggle, onEdit, onR
     <table className="admin-table">
       <thead><tr><th>Account</th><th>Employee/Admin ID</th><th>Role</th><th>Portal</th><th>Status</th><th>Last login</th><th>Access</th></tr></thead>
       <tbody>{accounts.map(item => <tr key={item.id}>
-        <td><span className="admin-table-primary">{item.name}</span><span className="admin-table-secondary">{item.loginId} · {item.email}{item.phone ? ` · ${item.phone}` : ""}</span></td>
+        <td className="admin-account-name-cell"><EmployeeIdentity name={item.name} className="admin-account-name" /></td>
         <td>{item.employeeId}</td>
         <td><span className={`admin-account-role admin-account-role--${item.role}`}>{item.role.replaceAll("_", " ")}</span></td>
         <td>{item.portal === "staff-portal" ? "Staff Portal" : "Admin Portal"}</td>
