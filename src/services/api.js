@@ -11,12 +11,12 @@ async function fetchApi(url, options) {
   }
 }
 
-async function readResponse(response, includeMeta = false, responseType = "json") {
+async function readResponse(response, includeMeta = false, responseType = "json", { notifySessionExpiry = true } = {}) {
   if (response.status === 204) return null;
   if (response.ok && responseType === "blob") return response.blob();
   const body = await response.json().catch(() => null);
   if (!response.ok) {
-    if (response.status === 401) window.dispatchEvent(new CustomEvent("admin-session-expired"));
+    if (response.status === 401 && notifySessionExpiry) window.dispatchEvent(new CustomEvent("admin-session-expired"));
     const error = new Error(body?.error?.message || `Request failed (${response.status}).`);
     error.code = body?.error?.code;
     error.status = response.status;
@@ -33,7 +33,7 @@ async function ensureCsrf() {
   return csrfToken;
 }
 
-async function request(path, { method = "GET", body, headers = {}, retryCsrf = true, includeMeta = false, responseType = "json" } = {}) {
+async function request(path, { method = "GET", body, headers = {}, retryCsrf = true, includeMeta = false, responseType = "json", notifySessionExpiry = true } = {}) {
   const options = { method, credentials: "include", headers: { "X-Portal": "admin", ...headers } };
   if (body instanceof FormData) options.body = body;
   else if (body !== undefined) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify(body); }
@@ -41,19 +41,19 @@ async function request(path, { method = "GET", body, headers = {}, retryCsrf = t
   const response = await fetchApi(`${API_BASE_URL}${path}`, options);
   if (response.status === 403 && retryCsrf && !new Set(["GET", "HEAD", "OPTIONS"]).has(method)) {
     const errorBody = await response.clone().json().catch(() => null);
-    if (errorBody?.error?.code !== "CSRF_INVALID") return readResponse(response, includeMeta, responseType);
+    if (errorBody?.error?.code !== "CSRF_INVALID") return readResponse(response, includeMeta, responseType, { notifySessionExpiry });
     csrfToken = "";
     await ensureCsrf();
-    return request(path, { method, body, headers, retryCsrf: false, includeMeta, responseType });
+    return request(path, { method, body, headers, retryCsrf: false, includeMeta, responseType, notifySessionExpiry });
   }
-  return readResponse(response, includeMeta, responseType);
+  return readResponse(response, includeMeta, responseType, { notifySessionExpiry });
 }
 
 export async function loginAdmin(loginId, password) {
   await ensureCsrf();
-  const data = await request("/auth/login", { method: "POST", body: { identifier: loginId, password, portal: "admin" } });
+  const data = await request("/auth/login", { method: "POST", body: { identifier: loginId, password, portal: "admin" }, notifySessionExpiry: false });
   csrfToken = data.csrfToken || csrfToken;
-  return data.user;
+  return data;
 }
 export async function getInitialSetupStatus() { return adminApi.request("/auth/setup-status"); }
 export async function registerInitialSuperAdmin(details) {
