@@ -15,6 +15,65 @@ export function summaryExportRows(summaries) {
   ]);
 }
 
+export function monthKeysBetween(from, to) {
+  if (!from || !to || from > to) return [];
+  const [startYear, startMonth] = from.split("-").map(Number);
+  const [endYear, endMonth] = to.split("-").map(Number);
+  if (![startYear, startMonth, endYear, endMonth].every(Number.isInteger)) return [];
+  if (startMonth < 1 || startMonth > 12 || endMonth < 1 || endMonth > 12) return [];
+  const result = [];
+  for (let year = startYear, month = startMonth; year < endYear || (year === endYear && month <= endMonth);) {
+    result.push(`${year}-${String(month).padStart(2, "0")}`);
+    if (++month > 12) { year += 1; month = 1; }
+  }
+  return result;
+}
+
+export function summarizeAttendanceRange(monthResponses, from, to, today) {
+  if (!from || !to || from > to || !Array.isArray(monthResponses)) return [];
+  const people = new Map();
+  for (const response of monthResponses) {
+    for (const summary of response?.summaries || []) {
+      if (!people.has(summary.employeeId)) people.set(summary.employeeId, { summary, rows: [], configs: [], monthlyDelayed: new Map() });
+      const person = people.get(summary.employeeId);
+      person.configs.push(response.configured === true);
+      person.summary = summary;
+    }
+    for (const row of response?.records || []) {
+      if (row.date < from || row.date > to) continue;
+      const person = people.get(row.employeeId);
+      if (!person) continue;
+      person.rows.push(row);
+      if (row.isWorkingDay && row.status === "Delayed") {
+        const key = row.date.slice(0, 7);
+        person.monthlyDelayed.set(key, (person.monthlyDelayed.get(key) || 0) + 1);
+      }
+    }
+  }
+  return [...people.values()].map(({ summary, rows, configs, monthlyDelayed }) => {
+    const configured = configs.length > 0 && configs.every(Boolean);
+    const actual = rows.filter(row => row.attendanceId);
+    const counted = configured ? rows.filter(row => row.isWorkingDay) : actual;
+    const presentDays = counted.filter(row => ["Present", "Grace Time", "Delayed"].includes(row.status)).length;
+    const halfDayCount = counted.filter(row => row.status === "Half-day").length;
+    const approvedLeaveDays = configured ? counted.filter(row => row.status === "Approved Leave").length : null;
+    const absentDays = configured ? counted.filter(row => row.status === "Absent").length : actual.filter(row => row.status === "Absent").length;
+    const elapsed = configured ? counted.filter(row => row.date <= today) : [];
+    const eligibleWorkingDays = configured ? Math.max(0, elapsed.length - elapsed.filter(row => row.status === "Approved Leave").length) : null;
+    const attendanceCredit = presentDays + halfDayCount * 0.5;
+    const delayedEntries = counted.filter(row => row.status === "Delayed").length;
+    const lateEntryDeduction = [...monthlyDelayed.values()].reduce((sum, number) => sum + Math.floor(number / 2) * 0.5, 0);
+    return {
+      employeeId: summary.employeeId, employeeName: summary.employeeName, department: summary.department || "",
+      totalWorkingDays: configured ? counted.length : null, presentDays, approvedLeaveDays, absentDays, delayedEntries,
+      lateEntryDeduction, permissionDays: null, halfDays: null,
+      attendanceCredit, eligibleWorkingDays,
+      attendancePercentage: eligibleWorkingDays > 0 ? Math.min(100, Math.round(attendanceCredit / eligibleWorkingDays * 100)) : null,
+      missingCheckouts: actual.filter(row => row.incompleteCheckout).length
+    };
+  });
+}
+
 export function previousMonthKey(month) {
   const [year, number] = String(month || "").split("-").map(Number);
   if (!Number.isInteger(year) || !Number.isInteger(number) || number < 1 || number > 12) return "";

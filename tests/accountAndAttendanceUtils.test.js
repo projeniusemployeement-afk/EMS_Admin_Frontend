@@ -4,7 +4,7 @@ import { buildAccountCreatePayload } from "../src/utils/accountPayload.js";
 import { validateAccount } from "../src/utils/validationUtils.js";
 import { readListPage } from "../src/utils/apiListUtils.js";
 import { attendanceStatus, filterAttendanceRecords, parseTime, summarizeAttendance, validateAttendanceRecords, workingHoursBetween } from "../src/utils/attendanceUtils.js";
-import { compareMonthlySummaries, paginateMonthlySummaries, previousMonthKey, summaryExportRows } from "../src/utils/attendanceSummaryUtils.js";
+import { compareMonthlySummaries, monthKeysBetween, paginateMonthlySummaries, previousMonthKey, summarizeAttendanceRange, summaryExportRows } from "../src/utils/attendanceSummaryUtils.js";
 
 test("Admin create payload omits server-owned identifiers and confirmation fields", () => {
   const form = { name: "Test Admin", role: "admin", department: "Operations", designation: "Coordinator", status: "active", password: "ValidAccountPass2026!", id: "", internalId: "unsafe", loginId: "legacy", employeeId: "client-id", email: "client@example.com", permissions: { dashboard: true } };
@@ -70,6 +70,27 @@ test("monthly employee pagination returns ten rows and clamps the page", () => {
   assert.equal(paginateMonthlySummaries(employees, 1).rows.length, 10);
   assert.equal(paginateMonthlySummaries(employees, 3).rows.length, 3);
   assert.deepEqual(paginateMonthlySummaries(employees, 8), { page: 3, pages: 3, rows: employees.slice(20) });
+});
+
+test("employee totals date range loads every intersecting month and aggregates only selected working dates", () => {
+  assert.deepEqual(monthKeysBetween("2026-12-29", "2027-01-03"), ["2026-12", "2027-01"]);
+  assert.deepEqual(monthKeysBetween("2027-02-01", "2027-01-01"), []);
+  const summary = { employeeId: "EMP-1", employeeName: "Asha", department: "Ops" };
+  const totals = summarizeAttendanceRange([
+    { configured: true, summaries: [summary], records: [
+      { employeeId: "EMP-1", date: "2026-12-31", isWorkingDay: true, status: "Delayed", attendanceId: "a1" },
+      { employeeId: "EMP-1", date: "2026-12-30", isWorkingDay: true, status: "Absent" }
+    ] },
+    { configured: true, summaries: [summary], records: [
+      { employeeId: "EMP-1", date: "2027-01-01", isWorkingDay: true, status: "Delayed", attendanceId: "a2" },
+      { employeeId: "EMP-1", date: "2027-01-02", isWorkingDay: false, status: "Present", attendanceId: "a3" }
+    ] }
+  ], "2026-12-31", "2027-01-01", "2027-01-01");
+  assert.equal(totals[0].totalWorkingDays, 2);
+  assert.equal(totals[0].presentDays, 2);
+  assert.equal(totals[0].absentDays, 0);
+  assert.equal(totals[0].delayedEntries, 2);
+  assert.equal(totals[0].lateEntryDeduction, 0);
 });
 
 test("monthly comparison handles year boundaries, missing prior data, and zero percentage baselines", () => {

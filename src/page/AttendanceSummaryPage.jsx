@@ -5,7 +5,7 @@ import { createCsvBlob } from "../utils/csvExport.js";
 import { downloadBlob } from "../utils/pdfExport.js";
 import { downloadReportPdf } from "../utils/reportExportBrowser.js";
 import { toMonthKey } from "../utils/dateUtils.js";
-import { MONTHLY_ATTENDANCE_COLUMNS, paginateMonthlySummaries, summaryExportRows } from "../utils/attendanceSummaryUtils.js";
+import { MONTHLY_ATTENDANCE_COLUMNS, monthKeysBetween, paginateMonthlySummaries, summarizeAttendanceRange, summaryExportRows } from "../utils/attendanceSummaryUtils.js";
 import MonthlyEmployeeAttendanceDetails from "../components/attendance/MonthlyEmployeeAttendanceDetails/MonthlyEmployeeAttendanceDetails.jsx";
 import "./AttendanceSummaryPage.css";
 
@@ -18,19 +18,20 @@ export default function AttendanceSummaryPage({ employees = [] }) {
   const [department, setDepartment] = useState("");
   const [data, setData] = useState(null);
   const [range, setRange] = useState({ from: `${toMonthKey()}-01`, to: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) });
-  const [employeeRange, setEmployeeRange] = useState({ from: `${toMonthKey()}-01`, to: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) });
+  const initialTotalsRange = { from: `${toMonthKey()}-01`, to: new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }) };
+  const [totalsRange, setTotalsRange] = useState(initialTotalsRange);
+  const [appliedTotalsRange, setAppliedTotalsRange] = useState(initialTotalsRange);
+  const [totalsData, setTotalsData] = useState([]);
+  const [totalsError, setTotalsError] = useState("");
+  const [totalsLoading, setTotalsLoading] = useState(false);
   const [rangeReport, setRangeReport] = useState(null);
   const [previousRangeReport, setPreviousRangeReport] = useState(null);
-  const [employeeReport, setEmployeeReport] = useState(null);
-  const [previousEmployeeReport, setPreviousEmployeeReport] = useState(null);
   const [error, setError] = useState("");
   const [comparisonError, setComparisonError] = useState("");
-  const [employeeComparisonError, setEmployeeComparisonError] = useState("");
   const [exportError, setExportError] = useState("");
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
   const [selectedEmployee, setSelectedEmployee] = useState(null);
-  const [employeePeriodId, setEmployeePeriodId] = useState("");
   const departments = useMemo(() => [...new Set(employees.map(item => item.department).filter(Boolean))].sort(), [employees]);
 
   useEffect(() => {
@@ -44,6 +45,23 @@ export default function AttendanceSummaryPage({ employees = [] }) {
 
   useEffect(() => { setPage(1); }, [month, department, employeeSearch]);
 
+  useEffect(() => {
+    let active = true;
+    if (!validRange(appliedTotalsRange)) { setTotalsError("Choose a valid date range."); setTotalsData([]); return () => { active = false; }; }
+    setTotalsLoading(true); setTotalsError("");
+    const months = monthKeysBetween(appliedTotalsRange.from, appliedTotalsRange.to);
+    Promise.all(months.map(key => {
+      const params = new URLSearchParams({ month: key });
+      if (department) params.set("department", department);
+      return adminApi.request(`/attendance/monthly?${params}`);
+    })).then(values => { if (active) setTotalsData(values); })
+      .catch(reason => { if (active) { setTotalsData([]); setTotalsError(reason.message || "Attendance totals could not be loaded."); } })
+      .finally(() => active && setTotalsLoading(false));
+    return () => { active = false; };
+  }, [appliedTotalsRange.from, appliedTotalsRange.to, department]);
+
+  useEffect(() => { setPage(1); }, [appliedTotalsRange.from, appliedTotalsRange.to]);
+
   const summaries = data?.summaries || [];
   const filteredSummaries = useMemo(() => summaries.filter(item => {
     const person = employees.find(employee => (employee.employeeId || employee.id) === item.employeeId);
@@ -51,12 +69,9 @@ export default function AttendanceSummaryPage({ employees = [] }) {
   }), [summaries, employees, employeeSearch]);
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
   const rangeLength = periodLength(range);
-  const employeeRangeLength = periodLength(employeeRange);
   const priorRange = useMemo(() => shiftRange(range, rangeLength), [range.from, range.to, rangeLength]);
-  const priorEmployeeRange = useMemo(() => shiftRange(employeeRange, employeeRangeLength), [employeeRange.from, employeeRange.to, employeeRangeLength]);
 
   useEffect(() => { let active = true; loadComparison(range, priorRange, "", department, setRangeReport, setPreviousRangeReport, setComparisonError, () => active); return () => { active = false; }; }, [range.from, range.to, priorRange.from, priorRange.to, department]);
-  useEffect(() => { let active = true; loadComparison(employeeRange, priorEmployeeRange, employeePeriodId, "", setEmployeeReport, setPreviousEmployeeReport, setEmployeeComparisonError, () => active); return () => { active = false; }; }, [employeeRange.from, employeeRange.to, priorEmployeeRange.from, priorEmployeeRange.to, employeePeriodId]);
   async function loadComparison(current, prior, selectedId, selectedDepartment, setCurrent, setPrevious, setMessage, isActive = () => true) {
     setCurrent(null); setPrevious(null); setMessage("");
     if (!validRange(current) || (selectedId && !employees.some(item => (item.employeeId || item.id) === selectedId))) return;
@@ -67,7 +82,12 @@ export default function AttendanceSummaryPage({ employees = [] }) {
     } catch (reason) { if (isActive()) setMessage(reason.message || "Attendance comparison could not be loaded."); }
   }
 
-  const pageData = paginateMonthlySummaries(filteredSummaries, page, 10);
+  const totalsSummaries = useMemo(() => summarizeAttendanceRange(totalsData, appliedTotalsRange.from, appliedTotalsRange.to, today), [totalsData, appliedTotalsRange.from, appliedTotalsRange.to, today]);
+  const filteredTotals = useMemo(() => totalsSummaries.filter(item => {
+    const person = employees.find(employee => (employee.employeeId || employee.id) === item.employeeId);
+    return `${item.employeeName || person?.name || ""} ${item.employeeId || ""} ${item.department || person?.department || ""}`.toLowerCase().includes(employeeSearch.trim().toLowerCase());
+  }), [totalsSummaries, employees, employeeSearch]);
+  const pageData = paginateMonthlySummaries(filteredTotals, page, 10);
   const rowsForEmployee = selectedEmployee ? (data?.records || []).filter(row => row.employeeId === selectedEmployee.employeeId) : [];
   const sum = field => filteredSummaries.reduce((total, item) => total + (Number(item[field]) || 0), 0);
   const allConfigured = data?.configured === true;
@@ -83,29 +103,27 @@ export default function AttendanceSummaryPage({ employees = [] }) {
     ["Total Missing Check-outs", sum("missingCheckouts"), "Checked in without a valid checkout"]
   ];
   const comparison = useMemo(() => compareReports(rangeReport, previousRangeReport), [rangeReport, previousRangeReport]);
-  const employeeComparison = useMemo(() => compareReports(employeeReport, previousEmployeeReport), [employeeReport, previousEmployeeReport]);
 
   function exportCsv() {
-    const rows = summaryExportRows(filteredSummaries);
-    const blob = createCsvBlob({ headers: MONTHLY_ATTENDANCE_COLUMNS, rows, metadata: [["Month", month], ["Employee search", employeeSearch || "All employees"], ["Department filter", department || "All departments"], ["Generated", new Date().toLocaleString()]] });
-    downloadBlob(blob, `monthly-attendance-${month}.csv`);
+    const rows = summaryExportRows(filteredTotals);
+    const blob = createCsvBlob({ headers: MONTHLY_ATTENDANCE_COLUMNS, rows, metadata: [["From", appliedTotalsRange.from], ["To", appliedTotalsRange.to], ["Employee search", employeeSearch || "All employees"], ["Department filter", department || "All departments"], ["Generated", new Date().toLocaleString()]] });
+    downloadBlob(blob, `attendance-totals-${appliedTotalsRange.from}-to-${appliedTotalsRange.to}.csv`);
   }
   async function exportPdf() {
     setExportError("");
-    try { await downloadReportPdf({ title: "Monthly Attendance Report", subtitle: `${month} | Employee search: ${employeeSearch || "All employees"} | Department: ${department || "All departments"}`, columns: MONTHLY_ATTENDANCE_COLUMNS, rows: summaryExportRows(filteredSummaries), summary: [["Company working days", data?.companyWorkingDays ?? "Not Configured"], ["Permission workflow", "Unavailable"], ["Late deduction policy", "0.5 day per pair of delayed check-ins"]] }, `monthly-attendance-${month}.pdf`); }
+    try { await downloadReportPdf({ title: "Employee Attendance Totals", subtitle: `${appliedTotalsRange.from} to ${appliedTotalsRange.to} | Employee search: ${employeeSearch || "All employees"} | Department: ${department || "All departments"}`, columns: MONTHLY_ATTENDANCE_COLUMNS, rows: summaryExportRows(filteredTotals), summary: [["Date range", `${appliedTotalsRange.from} to ${appliedTotalsRange.to}`], ["Permission workflow", "Unavailable"], ["Late deduction policy", "0.5 day per pair of delayed check-ins in each calendar month"]] }, `attendance-totals-${appliedTotalsRange.from}-to-${appliedTotalsRange.to}.pdf`); }
     catch (reason) { setExportError(reason.message || "The PDF report could not be created."); }
   }
 
   return <>
-    <PageHeader title="Attendance Summary" description="Monthly employee attendance, leave, absences, late classifications and deductions." actions={<div className="admin-att-summary-actions"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv} disabled={!summaries.length}>Download CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf} disabled={!summaries.length}>Download PDF</button></div>} />
+    <PageHeader title="Attendance Summary" description="Monthly employee attendance, leave, absences, late classifications and deductions." actions={<div className="admin-att-summary-actions"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv} disabled={!filteredTotals.length || totalsLoading}>Download CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf} disabled={!filteredTotals.length || totalsLoading}>Download PDF</button></div>} />
     <section className="admin-card admin-att-summary-filters"><label className="admin-field">Search employee<input type="search" placeholder="Name, employee ID or department" value={employeeSearch} onChange={event => setEmployeeSearch(event.target.value)} /></label><label className="admin-field">Department<select value={department} onChange={event => setDepartment(event.target.value)}><option value="">All departments</option>{departments.map(item => <option key={item} value={item}>{item}</option>)}</select></label><label className="admin-field">Month<input type="month" value={month} onChange={event => setMonth(event.target.value)} /></label></section>
     {error && <div className="admin-alert" role="alert">{error}</div>}{exportError && <div className="admin-alert" role="alert">{exportError}</div>}
     {loading ? <p className="admin-empty-inline" role="status">Loading monthly attendanceâ€¦</p> : data && <>
       <section className="admin-metric-grid admin-att-summary-metrics">{cards.map(([label, value, note]) => <article className="admin-metric" key={label}><span className="admin-metric-label">{label}</span><b className="admin-metric-value">{value ?? 0}</b><small className="admin-metric-note">{note}</small></article>)}</section>
       {!data.configured && <p className="admin-att-summary-unconfigured" role="status">Working days are not configured for {month}. Attendance percentages and working-day-based absence totals are unavailable.</p>}
-      <section className="admin-card admin-att-summary-comparison"><div className="admin-card-header"><div><h2>Monthly comparison</h2><p>Compare this selected date range with the preceding range of equal length.</p></div></div><RangeInputs value={range} onChange={setRange} label="Monthly comparison" />{comparisonError ? <p className="admin-form-error" role="alert">{comparisonError}</p> : comparison ? <ComparisonTable rows={comparison} /> : <p className="admin-empty-inline">Choose a valid date range.</p>}</section>
-      <section className="admin-card admin-att-summary-comparison"><div className="admin-card-header"><div><h2>Employee monthly comparison</h2><p>Compare one employee across an independent date range and its preceding period.</p></div></div><div className="admin-att-summary-period-filters"><label className="admin-field">Employee<select value={employeePeriodId} onChange={event => setEmployeePeriodId(event.target.value)}><option value="">Select employee</option>{employees.map(item => <option key={item.id} value={item.employeeId || item.id}>{item.name} ({item.employeeId || item.id})</option>)}</select></label><RangeInputs value={employeeRange} onChange={setEmployeeRange} label="Employee comparison" /></div>{employeeComparisonError ? <p className="admin-form-error" role="alert">{employeeComparisonError}</p> : employeePeriodId && employeeComparison ? <ComparisonTable rows={employeeComparison} /> : <p className="admin-empty-inline">Choose an employee and valid date range.</p>}</section>
-      <section className="admin-card"><div className="admin-card-header"><div><h2>Employee monthly totals</h2><p>{filteredSummaries.length} employees · 10 per page · calculations follow the saved company calendar</p></div></div><div className="admin-table-wrap"><table className="admin-table"><thead><tr>{MONTHLY_ATTENDANCE_COLUMNS.map(column => <th key={column}>{column}</th>)}</tr></thead><tbody>{pageData.rows.map(item => <tr key={item.employeeId}><td><button type="button" className="admin-button admin-button--text admin-att-summary-employee-link" onClick={() => setSelectedEmployee(item)}>{item.employeeName} | {item.employeeId}</button></td><td>{item.department || "—"}</td><td>{showValue(item.totalWorkingDays)}</td><td>{item.presentDays}</td><td>{showValue(item.approvedLeaveDays)}</td><td>{item.absentDays}</td><td>{item.delayedEntries}</td><td>{item.lateEntryDeduction}</td><td>{showValue(item.permissionDays)}</td><td>{showValue(item.halfDays)}</td><td>{item.attendancePercentage == null ? "Unavailable" : `${item.attendancePercentage}%`}</td></tr>)}{!filteredSummaries.length && <tr><td colSpan={MONTHLY_ATTENDANCE_COLUMNS.length}>No employee totals match these filters.</td></tr>}</tbody></table></div><div className="admin-att-summary-pagination"><span>Page {pageData.page} of {pageData.pages}</span><button className="admin-button admin-button--secondary" type="button" disabled={pageData.page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))}>Previous</button>{Array.from({ length: pageData.pages }, (_, index) => index + 1).map(number => <button key={number} className={`admin-button ${number === pageData.page ? "admin-button--primary" : "admin-button--secondary"}`} aria-current={number === pageData.page ? "page" : undefined} type="button" onClick={() => setPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={pageData.page >= pageData.pages} onClick={() => setPage(value => Math.min(pageData.pages, value + 1))}>Next</button></div></section>
+      <section className="admin-card admin-att-summary-comparison"><div className="admin-card-header"><div><h2>Monthly comparison</h2><p>Compare this selected date range with the preceding range of equal length.</p></div></div><RangeInputs value={range} onChange={setRange} label="Monthly comparison" compact />{comparisonError ? <p className="admin-form-error" role="alert">{comparisonError}</p> : comparison ? <ComparisonTable rows={comparison} /> : <p className="admin-empty-inline">Choose a valid date range.</p>}</section>
+      <section className="admin-card"><div className="admin-card-header"><div><h2>Employee monthly totals</h2><p>{filteredTotals.length} employees · 10 per page · calculations follow the saved company calendar</p></div></div><div className="admin-att-summary-totals-filters"><RangeInputs value={totalsRange} onChange={setTotalsRange} label="Employee monthly totals date range" /><div className="admin-att-summary-range-actions"><button className="admin-button admin-button--primary" type="button" disabled={!validRange(totalsRange)} onClick={() => setAppliedTotalsRange(totalsRange)}>Apply</button><button className="admin-button admin-button--secondary" type="button" onClick={() => { setTotalsRange(initialTotalsRange); setAppliedTotalsRange(initialTotalsRange); }}>Clear dates</button></div></div>{totalsRange.from && totalsRange.to && totalsRange.from > totalsRange.to && <p className="admin-form-error" role="alert">End Date must be on or after Start Date.</p>}{totalsError && <p className="admin-form-error" role="alert">{totalsError}</p>}{totalsLoading ? <p className="admin-empty-inline" role="status">Loading totals…</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr>{MONTHLY_ATTENDANCE_COLUMNS.map(column => <th key={column}>{column}</th>)}</tr></thead><tbody>{pageData.rows.map(item => <tr key={item.employeeId}><td><button type="button" className="admin-button admin-button--text admin-att-summary-employee-link" onClick={() => setSelectedEmployee(item)}>{item.employeeName} | {item.employeeId}</button></td><td>{item.department || "—"}</td><td>{showValue(item.totalWorkingDays)}</td><td>{item.presentDays}</td><td>{showValue(item.approvedLeaveDays)}</td><td>{item.absentDays}</td><td>{item.delayedEntries}</td><td>{item.lateEntryDeduction}</td><td>{showValue(item.permissionDays)}</td><td>{showValue(item.halfDays)}</td><td>{item.attendancePercentage == null ? "Unavailable" : `${item.attendancePercentage}%`}</td></tr>)}{!filteredTotals.length && <tr><td colSpan={MONTHLY_ATTENDANCE_COLUMNS.length}>No employee totals match this date range and search.</td></tr>}</tbody></table></div>}<div className="admin-att-summary-pagination"><span>Page {pageData.page} of {pageData.pages}</span><button className="admin-button admin-button--secondary" type="button" disabled={pageData.page <= 1} onClick={() => setPage(value => Math.max(1, value - 1))}>Previous</button>{Array.from({ length: pageData.pages }, (_, index) => index + 1).map(number => <button key={number} className={`admin-button ${number === pageData.page ? "admin-button--primary" : "admin-button--secondary"}`} aria-current={number === pageData.page ? "page" : undefined} type="button" onClick={() => setPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={pageData.page >= pageData.pages} onClick={() => setPage(value => Math.min(pageData.pages, value + 1))}>Next</button></div></section>
     </>}
     {selectedEmployee && <MonthlyEmployeeAttendanceDetails employee={selectedEmployee} month={month} rows={rowsForEmployee} onClose={() => setSelectedEmployee(null)} />}
   </>;
@@ -136,8 +154,8 @@ function compareReports(currentReport, previousReport) {
   return rows.map(row => ({ ...row, difference: row.current == null || row.previous == null ? null : row.current - row.previous, percentageChange: row.current == null || row.previous == null || row.previous === 0 ? null : Math.round((row.current - row.previous) / Math.abs(row.previous) * 100) }));
 }
 
-function RangeInputs({ value, onChange, label }) {
-  return <div className="admin-att-summary-range" aria-label={label}><label className="admin-field">From<input type="date" value={value.from} max={value.to || undefined} onChange={event => onChange(current => ({ ...current, from: event.target.value }))} /></label><label className="admin-field">To<input type="date" value={value.to} min={value.from || undefined} onChange={event => onChange(current => ({ ...current, to: event.target.value }))} /></label></div>;
+function RangeInputs({ value, onChange, label, compact = false }) {
+  return <div className={`admin-att-summary-range${compact ? " admin-att-summary-range--compact" : ""}`} aria-label={label}><label className="admin-field">From<input type="date" value={value.from} max={value.to || undefined} onChange={event => onChange(current => ({ ...current, from: event.target.value }))} /></label><label className="admin-field">To<input type="date" value={value.to} min={value.from || undefined} onChange={event => onChange(current => ({ ...current, to: event.target.value }))} /></label></div>;
 }
 
 function ComparisonTable({ rows }) {
