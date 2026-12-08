@@ -7,6 +7,7 @@ import AccountTable from "../components/access/AccountTable/AccountTable.jsx";
 import PasswordResetForm from "../components/access/PasswordResetForm/PasswordResetForm.jsx";
 import PagePermissions from "../components/access/PagePermissions/PagePermissions.jsx";
 import { ADMIN_PAGES } from "../utils/permissionUtils.js";
+import "./UserAccessManagementPage.css";
 import "../components/access/PagePermissions/PagePermissions.css";
 
 export default function UserAccessManagementPage({ accounts, createAccount, updateAccount, resetAccountPassword, isSuperAdmin, account, searchAccounts, loadActivity, timeZone = "Asia/Kolkata" }) {
@@ -81,7 +82,7 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
     return true;
   }
 
-  return <>
+  return <div className="admin-user-access-page">
     <PageHeader title="User access" description={isSuperAdmin ? "Manage administrator and Staff Portal accounts and Admin page permissions." : "Create Staff Portal employee accounts."} actionLabel={canCreateStaff ? (isSuperAdmin ? "Create Account" : "Create Staff Account") : undefined} onAction={() => { setFeedback(""); setCreating(true); }} />
     {!isSuperAdmin && <div className="admin-alert">You can create and edit Staff Portal account details here. Admin accounts, account status, passwords, and Admin page permissions remain reserved for the Super Admin.</div>}
     <div className="admin-alert">Manage portal accounts and permissions here. Share initial passwords with employees through an approved secure process.</div>
@@ -146,5 +147,5 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
         setConfirm(null);
       }}
     />}
-  </>;
+  </div>;
 }

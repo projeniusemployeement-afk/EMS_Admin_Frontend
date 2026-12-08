@@ -40,3 +40,25 @@
 .admin-app-shell[data-theme="dark"] .admin-profile-password-message.is-success,.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-form-success { color:#9de0b7; }
 @media(max-width:850px) { .admin-profile-page .admin-profile-summary { min-height:0; } }
 @media(max-width:540px) { .admin-profile-page .admin-card-header h2 { font-size:17px; }.admin-profile-page .admin-card-body { padding:15px; }.admin-profile-page .admin-profile-photo-tools { align-items:flex-start; }.admin-profile-page .admin-profile-photo-tools img,.admin-profile-page .admin-profile-avatar-photo { flex-basis:68px;width:68px;height:68px; }.admin-profile-photo-preview-status { margin-left:0; }.admin-profile-page .admin-button { min-height:40px; }.admin-profile-page .admin-form-grid { grid-template-columns:1fr; } }
+
+/* Corporate profile summary hierarchy and theme-safe status indicators. */
+.admin-profile-page { gap: 20px; }
+.admin-profile-page .admin-profile-layout { grid-template-columns: minmax(0,1fr) minmax(290px,340px); gap: 20px; }
+.admin-profile-page .admin-profile-summary { align-items: flex-start; padding: 26px; text-align: left; border-color: var(--admin-border); background: var(--admin-surface); box-shadow: var(--admin-shadow); }
+.admin-profile-page .admin-profile-summary h2 { margin-top: 16px; color: var(--admin-text); font-size: 22px; }
+.admin-profile-page .admin-profile-summary > p { margin-bottom: 12px; color: var(--admin-muted); font-size: 14px; }
+.admin-profile-page .admin-profile-summary dl { grid-template-columns: 1fr 1fr; gap: 16px 18px; padding-top: 18px; border-top: 1px solid var(--admin-border); }
+.admin-profile-page .admin-profile-summary dt { color: var(--admin-muted); font-size: 12px; }
+.admin-profile-page .admin-profile-summary dd { margin-top: 5px; color: var(--admin-text); font-size: 14px; line-height: 1.4; }
+.admin-profile-page .admin-profile-avatar { width: 88px; height: 88px; color: var(--admin-brand); background: var(--admin-soft); font-size: 24px; }
+.admin-profile-page .admin-profile-avatar-photo { width: 88px; height: 88px; border: 3px solid var(--admin-border); }
+.admin-profile-page .admin-role-chip { border: 1px solid var(--admin-border); color: var(--admin-brand); background: var(--admin-soft); font-size: 12px; }
+.admin-profile-page .admin-profile-status-chip { display: inline-flex; padding: 4px 9px; border-radius: 999px; color: #216b42; background: #e5f5eb; font-size: 12px; font-weight: 700; text-transform: capitalize; }
+.admin-profile-page .admin-profile-status-chip--inactive { color: #8a3d3d; background: #fbe9e9; }
+.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-profile-summary { border-color: var(--admin-border); background: var(--admin-surface); }
+.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-profile-summary :is(h2,dd) { color: var(--admin-text); }
+.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-profile-summary :is(p,dt) { color: var(--admin-muted); }
+.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-profile-status-chip { color: #b7e6c8; background: #1d3d30; }
+.admin-app-shell[data-theme="dark"] .admin-profile-page .admin-profile-status-chip--inactive { color: #f1b1a6; background: #482a2a; }
+@media(max-width:850px) { .admin-profile-page .admin-profile-layout { grid-template-columns: 1fr; } }
+@media(max-width:540px) { .admin-profile-page .admin-profile-summary dl { grid-template-columns: 1fr 1fr; gap: 14px; } }

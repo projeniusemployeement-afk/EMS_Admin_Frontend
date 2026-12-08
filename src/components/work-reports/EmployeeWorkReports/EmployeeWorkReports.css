@@ -79,3 +79,14 @@
   .work-report-pagination { align-items:flex-start;flex-direction:column; }
 }
 @media(max-width:480px) { .work-reports-filters { grid-template-columns:1fr; }.work-report-summary { grid-template-columns:1fr 1fr; }.work-reports-table tr { grid-template-columns:1fr; }.work-reports-table td:first-child,.work-reports-table td:last-child { grid-column:auto; }.work-report-details-modal>header { padding:13px; }.work-report-modal-backdrop { padding:10px; } }
+
+/* Keep department labels intact while the report table scrolls as one unit. */
+.work-reports-table { min-width: 1360px; table-layout: fixed; }
+.work-reports-table th:nth-child(1), .work-reports-table td:nth-child(1) { width: 14%; }
+.work-reports-table th:nth-child(2), .work-reports-table td:nth-child(2) { width: 22%; }
+.work-reports-table th:nth-child(3), .work-reports-table td:nth-child(3) { width: 9%; }
+.work-reports-table th:nth-child(4), .work-reports-table th:nth-child(5),
+.work-reports-table td:nth-child(4), .work-reports-table td:nth-child(5) { width: 17%; }
+.work-reports-table th:nth-child(6), .work-reports-table td:nth-child(6) { width: 21%; }
+.work-reports-table td:nth-child(2) { white-space: nowrap; overflow-wrap: normal; }
+@media(max-width:700px) { .work-reports-table { min-width: 0; } .work-reports-table td:nth-child(2) { white-space: normal; overflow-wrap: anywhere; } }

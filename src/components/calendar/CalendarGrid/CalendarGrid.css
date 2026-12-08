@@ -105,3 +105,20 @@
 .admin-event-card { border-left:3px solid #3978d4;padding-left:10px; }.admin-event-card--holiday { border-left-color:#e56b45; }.admin-event-card--meeting { border-left-color:#8b5bc7; }
 .admin-event-category { padding:4px 8px;border-radius:20px;background:#e8f0ff;color:#285da9;font-size:11px;font-weight:700; }.admin-event-category--holiday { background:#fff0e9;color:#a74424; }.admin-event-category--meeting { background:#f2eaff;color:#68439b; }
 .admin-app-shell[data-theme="dark"] .admin-event-category { background:#233958;color:#bdd2ff; }.admin-app-shell[data-theme="dark"] .admin-event-category--holiday { background:#4b2a22;color:#ffc1a4; }.admin-app-shell[data-theme="dark"] .admin-event-category--meeting { background:#38264e;color:#d8baff; }
+
+/* Theme-aware date cells and native date controls. */
+.admin-app-shell .admin-calendar-weekday { color: var(--admin-muted); font-size: 12px; }
+.admin-app-shell .admin-calendar-day { min-height: 49px; height: auto; color: var(--admin-text); font-size: 14px; }
+.admin-app-shell .admin-calendar-day:hover { color: var(--admin-text); background: var(--admin-soft); }
+.admin-app-shell .admin-calendar-day--muted { color: var(--admin-subtle); opacity: .72; }
+.admin-app-shell .admin-calendar-day--selected { color: #fff; background: var(--admin-brand); }
+.admin-app-shell .admin-calendar-day--today:not(.admin-calendar-day--selected) { color: var(--admin-brand); background: color-mix(in srgb, var(--admin-brand) 13%, var(--admin-surface)); outline: 1px solid color-mix(in srgb, var(--admin-brand) 42%, transparent); }
+.admin-app-shell .admin-calendar-legend { color: var(--admin-muted); border-color: var(--admin-border); }
+.admin-app-shell .admin-calendar-selectors { border-color: var(--admin-border); background: var(--admin-surface); }
+.admin-app-shell .admin-calendar-selectors label { color: var(--admin-muted); }
+.admin-app-shell .admin-calendar-selectors select, .admin-app-shell .admin-calendar-selectors input { border-color: var(--admin-input-border); background: var(--admin-raised); color: var(--admin-text); color-scheme: light; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-selectors select,
+.admin-app-shell[data-theme="dark"] .admin-calendar-selectors input { color-scheme: dark; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-grid { border-color: var(--admin-border); }
+.admin-app-shell[data-theme="dark"] .admin-calendar-day--today:not(.admin-calendar-day--selected) { color: #c5d6ff; }
+.admin-app-shell[data-theme="dark"] .admin-calendar-event-dot { box-shadow: 0 0 0 2px var(--admin-surface); }

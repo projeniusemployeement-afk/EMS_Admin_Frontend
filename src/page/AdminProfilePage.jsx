@@ -177,8 +177,25 @@ export default function AdminProfilePage({
       {displayedPhotoUrl ? <img className={`admin-profile-avatar-photo${previewUrl ? " is-preview" : ""}`} src={displayedPhotoUrl} alt={previewUrl ? "Selected profile photo preview" : "Admin profile"} /> : <span className="admin-profile-avatar">{account.name.split(" ").map(part => part[0]).slice(0, 2).join("")}</span>}
       <h2>{account.name}</h2>
       <p>{account.designation}</p>
-      <span className="admin-role-chip">{account.role.replaceAll("_", " ")}</span>
+      <span className={`admin-role-chip admin-role-chip--${account.role}`}>{account.role.replaceAll("_", " ")}</span>
       <dl>
+        <div>
+          <dt>Account status</dt>
+          <dd><span className={`admin-profile-status-chip admin-profile-status-chip--${account.status || "active"}`}>{account.status || "active"}</span></dd>
+        </div>
+        <div>
+          <dt>Work email</dt>
+          <dd>{account.email || "Not provided"}</dd>
+        </div>
+        <div>
+          <dt>Department</dt>
+          <dd>{account.department || "Not assigned"}</dd>
+        </div>
+        <div>
+          <dt>Designation</dt>
+          <dd>{account.designation || (account.role === "super_admin" ? "System Administrator" : "Administrator")}</dd>
+        </div>
+        {account.joinedDate && <div><dt>Joining date</dt><dd>{account.joinedDate}</dd></div>}
         <div>
           <dt>Login ID</dt>
           <dd>{account.loginId}</dd>
