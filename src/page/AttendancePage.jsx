@@ -3,6 +3,9 @@ import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import { attendanceStatus, filterAttendanceRecords, summarizeAttendance, validateAttendanceRecords } from "../utils/attendanceUtils.js";
 import { formatDate, toDateKey, toMonthKey } from "../utils/dateUtils.js";
 import { formatTime12Hour } from "../utils/timeFormat.js";
+import { createCsvBlob } from "../utils/csvExport.js";
+import { downloadBlob } from "../utils/pdfExport.js";
+import { downloadReportPdf } from "../utils/reportExportBrowser.js";
 import StatusBadge from "../components/common/StatusBadge/StatusBadge.jsx";
 import EmptyState from "../components/common/EmptyState/EmptyState.jsx";
 import SearchBar from "../components/common/SearchBar/SearchBar.jsx";
@@ -11,6 +14,7 @@ import AttendanceCorrection from "../components/attendance/AttendanceCorrection/
 import AttendanceRecordDetails from "../components/attendance/AttendanceRecordDetails/AttendanceRecordDetails.jsx";
 import { adminApi } from "../services/api.js";
 import "../components/attendance/AttendanceSummary/AttendanceSummary.css";
+import "./AttendancePage.css";
 const normalizeRangeAttendance = item => {
   const coordinates = typeof item.location === "string" ? item.location : "";
   const location = item.location && typeof item.location === "object" ? item.location : {};
@@ -64,7 +68,7 @@ export default function AttendancePage({ employees = [] }) {
       requestPending = true;
       setRangeError("");
       try {
-        const records = await adminApi.getAll(`/attendance/organization?${params}`);
+        const records = await adminApi.getAll(`/attendance/organization?${params}`, 100);
         if (!active) return;
         const nextAttendance = records.map(normalizeRangeAttendance);
         setRangeAttendance(current => JSON.stringify(current) === JSON.stringify(nextAttendance) ? current : nextAttendance);
@@ -84,6 +88,40 @@ export default function AttendancePage({ employees = [] }) {
   useEffect(() => { let active = true; adminApi.request("/attendance/correction-requests?status=Pending").then(items => active && setCorrectionRequests(Array.isArray(items) ? items : [])).catch(() => active && setCorrectionRequests([])); return () => { active = false; }; }, []);
   const valid = useMemo(() => validateAttendanceRecords(rangeAttendance), [rangeAttendance]);
   const filtered = filterAttendanceRecords(valid, { employees, department, status, search, checkout: checkoutFilter, onTime: onTimeFilter });
+  const employeeFor = item => employees.find(employee => employee.id === item.employeeId);
+  const exportRows = filtered.map(item => {
+    const person = employeeFor(item);
+    const itemStatus = item.status || attendanceStatus(item.checkIn);
+    const arrival = ["Present", "Grace Time", "Delayed"].includes(itemStatus) ? itemStatus : "N/A";
+    return [
+      item.employeeId,
+      person?.name ?? item.employeeName ?? "Employee profile unavailable",
+      person?.department ?? item.department ?? "Unassigned",
+      item.date,
+      formatTime12Hour(item.checkIn) || "—",
+      formatTime12Hour(item.checkOut) || (item.incompleteCheckout ? "Pending" : "—"),
+      itemStatus,
+      item.workingHours || (item.incompleteCheckout ? "Pending" : "—"),
+      arrival,
+      item.locationAddress || item.location || "—",
+      item.incompleteCheckout ? "Pending" : "Complete"
+    ];
+  });
+  const exportHeaders = ["Employee ID", "Employee Name", "Department", "Date", "Check-in Time", "Check-out Time", "Attendance Status", "Working Hours", "Arrival Classification", "Location", "Checkout Status"];
+  function attendanceExportMetadata() {
+    return [["Date range", `${range.from} to ${range.to}`], ["Department", department], ["Status", status], ["Search", search || "All employees"], ["Records", filtered.length], ["Generated", new Date().toLocaleString()]];
+  }
+  function exportCsv() {
+    if (!exportRows.length) { setRangeError("There are no attendance records matching the selected filters to export."); return; }
+    downloadBlob(createCsvBlob({ headers: exportHeaders, rows: exportRows, metadata: attendanceExportMetadata() }), `Attendance_Report_${toDateKey()}.csv`);
+  }
+  async function exportPdf() {
+    if (!exportRows.length) { setRangeError("There are no attendance records matching the selected filters to export."); return; }
+    setRangeError("");
+    try {
+      await downloadReportPdf({ title: "Attendance Report", subtitle: `Date range ${range.from} to ${range.to} | Department: ${department} | Status: ${status} | Search: ${search || "All employees"}`, columns: exportHeaders.map((header, index) => ({ header, weight: [1.05, 1.45, 1.4, 1, 1, 1, 1.05, 1, 1.2, 1.6, 1][index] })), rows: exportRows, summary: [["Matching records", filtered.length], ["Date range", `${range.from} to ${range.to}`], ["Department", department], ["Status", status]] }, `Attendance_Report_${toDateKey()}.pdf`);
+    } catch (error) { setRangeError(error.message || "The attendance PDF could not be generated."); }
+  }
   const summary = summarizeAttendance(filtered);
   async function saveAttendanceCorrection(body) {
     try {
@@ -106,8 +144,8 @@ export default function AttendancePage({ employees = [] }) {
     } catch (error) { setRangeError(error.message || "Correction request could not be reviewed."); }
   }
   return <>
-  <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." />
-  {correctionRequests.length > 0 && <div className="admin-card admin-attendance-correction-requests"><div className="admin-card-header"><div><h2>Pending attendance corrections</h2><p>Review requests submitted by Staff.</p></div></div><div className="admin-card-body">{correctionRequests.map(item => <article key={item.id}><div><b>{item.employeeName} ? {item.employeeId}</b><span>{item.workDate}</span></div><p>{Object.entries(item.requestedValues || {}).map(([field,value]) => `${field === "checkIn" ? "Check-in" : "Check-out"}: ${formatTime12Hour(value) || value}`).join(" ? ")}</p><p>{item.reason}</p><label className="admin-field">Decision reason<input value={requestDecision[item.id] || ""} onChange={event => setRequestDecision(current => ({ ...current, [item.id]: event.target.value }))} placeholder="Required if rejecting" /></label><div className="admin-form-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => decideCorrectionRequest(item,"Rejected")}>Reject</button><button className="admin-button admin-button--primary" type="button" onClick={() => decideCorrectionRequest(item,"Approved")}>Approve</button></div></article>)}</div></div>}
+  <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." actions={<div className="admin-attendance-export-actions"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv} disabled={rangeLoading || !rangeLoaded || !filtered.length}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/><path d="M3 7h4M3 11h3M3 15h4"/></svg>Export CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf} disabled={rangeLoading || !rangeLoaded || !filtered.length}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/><path d="M3 7v14"/></svg>Download PDF</button></div>} />
+  {correctionRequests.length > 0 && <div className="admin-card admin-attendance-correction-requests"><div className="admin-card-header"><div><h2>Pending attendance corrections</h2><p>Review requests submitted by Staff.</p></div></div><div className="admin-card-body">{correctionRequests.map(item => <article key={item.id}><div><b>{item.employeeName} · {item.employeeId}</b><span>{item.workDate}</span></div><p>{Object.entries(item.requestedValues || {}).map(([field,value]) => `${field === "checkIn" ? "Check-in" : "Check-out"}: ${formatTime12Hour(value) || value}`).join(" · ")}</p><p>{item.reason}</p><label className="admin-field">Decision reason<input value={requestDecision[item.id] || ""} onChange={event => setRequestDecision(current => ({ ...current, [item.id]: event.target.value }))} placeholder="Required if rejecting" /></label><div className="admin-form-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => decideCorrectionRequest(item,"Rejected")}>Reject</button><button className="admin-button admin-button--primary" type="button" onClick={() => decideCorrectionRequest(item,"Approved")}>Approve</button></div></article>)}</div></div>}
   <div className="admin-metric-grid admin-attendance-metrics">
     <div className="admin-metric">
       <span className="admin-metric-label">Attendance Records</span>
@@ -122,7 +160,7 @@ export default function AttendancePage({ employees = [] }) {
     <div className="admin-metric">
       <span className="admin-metric-label">Grace time</span>
       <b className="admin-metric-value">{summary.grace}</b>
-      <small className="admin-metric-note">10:30?10:35 AM inclusive</small>
+      <small className="admin-metric-note">10:30–10:35 AM inclusive</small>
     </div>
     <div className="admin-metric">
       <span className="admin-metric-label">Delayed</span>
@@ -152,7 +190,7 @@ export default function AttendancePage({ employees = [] }) {
         <select className="admin-filter-select" value={status} onChange={event => setStatus(event.target.value)}>
           <option>All statuses</option>{["Present", "Grace Time", "Delayed", "Absent", "Leave"].map(item =>
           <option key={item}>{item}</option>)}</select>
-      </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records?</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
+      </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records…</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
         {rangeError && <p className="admin-form-error" role="alert">Attendance refresh failed: {rangeError}. Showing the last loaded records.</p>}
         {filtered.length ? <div className="admin-table-wrap">
         <table className="admin-table">
@@ -175,11 +213,11 @@ export default function AttendancePage({ employees = [] }) {
               <td>{formatDate(item.date)}</td>
               <td>
                 <span className="admin-table-primary">{person?.name ?? item.employeeName ?? item.employeeId}</span>
-                <span className="admin-table-secondary">{item.employeeId}{item.employeeLinkMissing ? " ? Employee profile link unavailable" : ""}</span>
+                <span className="admin-table-secondary">{item.employeeId}{item.employeeLinkMissing ? " · Employee profile link unavailable" : ""}</span>
               </td>
               <td>{formatTime12Hour(item.checkIn) || "—"}</td>
-              <td>{formatTime12Hour(item.checkOut) || "?"}</td>
-              <td>{item.incompleteCheckout ? <StatusBadge status="Pending">Pending</StatusBadge> : item.workingHours || "?"}</td>
+              <td>{formatTime12Hour(item.checkOut) || (item.incompleteCheckout ? "Pending" : "—")}</td>
+              <td>{item.incompleteCheckout ? <StatusBadge status="Pending">Pending</StatusBadge> : item.workingHours || "—"}</td>
               <td>{item.locationAddress ? <><span className="admin-table-primary">{item.locationAddress}</span>{item.locationCoordinates && <span className="admin-table-secondary">GPS: {item.locationCoordinates}</span>}</> : item.locationCoordinates ? <><span className="admin-table-primary">Address unavailable</span><span className="admin-table-secondary">GPS: {item.locationCoordinates}</span></> : item.location || "?"}</td>
               <td>
                 <StatusBadge>{item.status || attendanceStatus(item.checkIn)}</StatusBadge>

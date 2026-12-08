@@ -1,0 +1,8 @@
+.admin-attendance-export-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.admin-app-shell .admin-attendance-export-actions .admin-button { gap: 8px; }
+.admin-attendance-export-actions svg { display: block; width: 17px; height: 17px; flex: 0 0 17px; }
+.admin-app-shell[data-theme="dark"] .admin-attendance-export-actions .admin-button--secondary { color: var(--admin-text) !important; border-color: var(--admin-border); background: var(--admin-raised); }
+@media (max-width: 600px) {
+  .admin-attendance-export-actions { width: 100%; }
+  .admin-attendance-export-actions .admin-button { flex: 1 1 auto; }
+}
