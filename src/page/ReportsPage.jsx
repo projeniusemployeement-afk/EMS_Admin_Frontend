@@ -64,10 +64,10 @@ export default function ReportsPage({ attendance, employees }) {
   const missingCheckoutPageCount = Math.max(1, Math.ceil(missingCheckoutRows.length / MISSING_CHECKOUT_PAGE_SIZE));
   const visibleMissingCheckoutRows = missingCheckoutRows.slice((missingCheckoutPage - 1) * MISSING_CHECKOUT_PAGE_SIZE, missingCheckoutPage * MISSING_CHECKOUT_PAGE_SIZE);
   const monthlyPenaltyTotal = penaltyForRecords(penaltyRecords);
-  const selectedPeriod = formatDate(from) + " ? " + formatDate(to);
+  const selectedPeriod = formatDate(from) + " – " + formatDate(to);
   const configuredWorkingDates = workingDayRange?.configurations.flatMap(item => item.workingDates).filter(date => date >= from && date <= to) || [];
   const workingDaysValue = workingDayRange?.configured ? new Set(configuredWorkingDates).size : null;
-  const workingDaysLabel = workingDayRange ? workingDaysValue ?? "Not Configured" : workingDayError ? "Unavailable" : "Loading?";
+  const workingDaysLabel = workingDayRange ? workingDaysValue ?? "Not Configured" : workingDayError ? "Unavailable" : "Loading…";
 
   useEffect(() => { if (employeeId && !filteredEmployees.some(item => item.id === employeeId)) setEmployeeId(""); }, [employeeId, filteredEmployees]);
   useEffect(() => { setMissingCheckoutPage(1); }, [from, to, department, employeeId]);
@@ -139,7 +139,7 @@ export default function ReportsPage({ attendance, employees }) {
     <section className="admin-report-section-title"><div><h2>Missing check-outs</h2><p>Employees with a recorded check-in and no check-out for the selected filters.</p></div></section>
     <div className="admin-card admin-report-detail"><div className="admin-card-body">
       {visibleMissingCheckoutRows.length ? <><div className="admin-report-table-wrap"><table className="admin-report-table"><thead><tr><th>Date</th><th>Employee</th><th>Employee ID</th><th>Department</th><th>Check-in</th><th>Status</th></tr></thead><tbody>{visibleMissingCheckoutRows.map((item, index) => <tr key={item.id || `${item.date}-${item.employeeId}-${index}`}><td>{formatDate(item.date)}</td><td>{item.employee?.name || "Employee profile unavailable"}</td><td>{item.employeeId}</td><td>{item.employee?.department || "Unassigned"}</td><td>{formatTime12Hour(item.checkIn) || "?"}</td><td>{item.status || attendanceStatus(item.checkIn)}</td></tr>)}</tbody></table></div>
-      <div className="admin-report-pagination"><span>{missingCheckoutRows.length} records ? page {missingCheckoutPage} of {missingCheckoutPageCount}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage <= 1} onClick={() => setMissingCheckoutPage(page => Math.max(1, page - 1))}>Previous</button><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage >= missingCheckoutPageCount} onClick={() => setMissingCheckoutPage(page => Math.min(missingCheckoutPageCount, page + 1))}>Next</button></div></div></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
+      <div className="admin-report-pagination"><span>Page {missingCheckoutPage} of {missingCheckoutPageCount}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage <= 1} onClick={() => setMissingCheckoutPage(page => Math.max(1, page - 1))}>Previous</button>{Array.from({ length: missingCheckoutPageCount }, (_, index) => index + 1).map(number => <button key={number} className={`admin-button ${number === missingCheckoutPage ? "admin-button--primary" : "admin-button--secondary"}`} aria-current={number === missingCheckoutPage ? "page" : undefined} type="button" onClick={() => setMissingCheckoutPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage >= missingCheckoutPageCount} onClick={() => setMissingCheckoutPage(page => Math.min(missingCheckoutPageCount, page + 1))}>Next</button></div></div></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
     </div></div>
 
   </ReportsLayout>;

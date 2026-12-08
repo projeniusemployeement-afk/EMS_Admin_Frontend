@@ -36,11 +36,11 @@ export default function EmployeesPage({
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const pageSize = 10;
   const [photoUrl, setPhotoUrl] = useState("");
   const [photoLoading, setPhotoLoading] = useState(false);
   const [createFeedback, setCreateFeedback] = useState("");
-  useEffect(() => { setPage(1); }, [search, department, status, joiningMode, month, year, fromDate, toDate, pageSize]);
+  useEffect(() => { setPage(1); }, [search, department, status, joiningMode, month, year, fromDate, toDate]);
   useEffect(() => { setPage(1); }, [employees.length]);
   useEffect(() => {
     let active = true; let url = "";
@@ -134,7 +134,7 @@ export default function EmployeesPage({
       <EmployeeTable employees={pageItems} onView={item => {
           setSelectedEmployee(item);
           setModal("details"); }} />
-      <div className="admin-employee-pagination"><label>Rows per page <select className="admin-filter-select" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option value="10">10</option><option value="25">25</option><option value="50">50</option></select></label><span>Page {Math.min(page, pageCount)} of {pageCount}</span><button className="admin-button admin-button--secondary" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button>{Array.from({ length: pageCount }, (_, i) => i + 1).map(number => <button className={`admin-button ${number === page ? "admin-button--primary" : "admin-button--secondary"}`} type="button" key={number} onClick={() => setPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}>Next</button></div>
+      <div className="admin-employee-pagination"><span>Page {Math.min(page, pageCount)} of {pageCount}</span><button className="admin-button admin-button--secondary" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button>{Array.from({ length: pageCount }, (_, i) => i + 1).map(number => <button className={`admin-button ${number === page ? "admin-button--primary" : "admin-button--secondary"}`} type="button" key={number} onClick={() => setPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}>Next</button></div>
     </div>
 </div>{modal === "details" && selectedEmployee && <Modal title="Employee details" onClose={() => setModal("")}>
     <EmployeeDetails employee={selectedEmployee} photoUrl={photoUrl} photoLoading={photoLoading} onDownloadIdCard={downloadEmployeeIdCard} />

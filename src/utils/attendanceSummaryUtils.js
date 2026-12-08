@@ -1,4 +1,4 @@
-export const MONTHLY_ATTENDANCE_COLUMNS = ["Employee", "Department", "Working Days", "Present", "Leave", "Absent", "Delayed", "Deduction", "Permission", "Half-days", "Attendance"];
+﻿export const MONTHLY_ATTENDANCE_COLUMNS = ["Employee", "Department", "Working Days", "Present", "Leave", "Absent", "Delayed", "Deduction", "Permission", "Half-days", "Attendance"];
 
 export function paginateMonthlySummaries(summaries, page, pageSize = 10) {
   const rows = Array.isArray(summaries) ? summaries : [];
@@ -9,7 +9,7 @@ export function paginateMonthlySummaries(summaries, page, pageSize = 10) {
 
 export function summaryExportRows(summaries) {
   return (summaries || []).map(item => [
-    `${item.employeeName} · ${item.employeeId}`, item.department || "", item.totalWorkingDays ?? "Unavailable", item.presentDays ?? 0,
+    `${item.employeeName} | ${item.employeeId}`, item.department || "", item.totalWorkingDays ?? "Unavailable", item.presentDays ?? 0,
     item.approvedLeaveDays ?? "Unavailable", item.absentDays ?? 0, item.delayedEntries ?? 0, item.lateEntryDeduction ?? 0,
     item.permissionDays ?? "Unavailable", item.halfDays ?? "Unavailable", item.attendancePercentage == null ? "Unavailable" : `${item.attendancePercentage}%`
   ]);

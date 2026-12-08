@@ -15,6 +15,17 @@ export function formatDate(value, options = {
   if (!isDateKey(value)) return "Date unavailable";
   return new Date(`${value}T12:00:00`).toLocaleDateString("en-US", options);
 }
+export function formatDateDMY(value) {
+  if (value == null || value === "") return "Date unavailable";
+  let year, month, day;
+  if (isDateKey(value)) [year, month, day] = value.split("-");
+  else {
+    const date = value instanceof Date ? value : new Date(value);
+    if (!Number.isFinite(date.valueOf())) return "Date unavailable";
+    year = String(date.getFullYear()); month = String(date.getMonth() + 1).padStart(2, "0"); day = String(date.getDate()).padStart(2, "0");
+  }
+  return `${day}-${month}-${year}`;
+}
 export function isDateKey(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);

@@ -18,5 +18,10 @@
 .admin-attendance-audit-clear:hover { background:var(--admin-surface); border-color:var(--admin-brand); }
 .admin-attendance-audit-clear:focus-visible { outline:2px solid var(--admin-brand); outline-offset:2px; }
 .admin-attendance-audit-panel td { white-space:normal;vertical-align:top; }
+.admin-attendance-audit-summary { margin:0 0 6px;padding-left:18px; }
+.admin-attendance-audit-summary li { margin:0 0 3px; }
+.admin-audit-detail-table td { overflow-wrap:anywhere; }
+.admin-attendance-audit-detail-reason { grid-column:1/-1; }
+.admin-attendance-audit-panel .admin-field small { color:var(--admin-muted);font-size:11px; }
 @media (max-width: 850px) { .admin-attendance-audit-filters { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media (max-width: 600px) { .admin-attendance-pagination { align-items:stretch; } .admin-attendance-pagination > span { width:100%; } .admin-attendance-page-controls { width:100%; } .admin-attendance-page-controls .admin-button { flex:1 1 auto;padding-inline:9px; } .admin-attendance-audit-filters { grid-template-columns:minmax(0,1fr); } .admin-attendance-audit-clear { width:100%; justify-self:stretch; } .admin-attendance-audit-actions { width:100%; } .admin-attendance-audit-actions .admin-button { flex:1 1 auto; } }

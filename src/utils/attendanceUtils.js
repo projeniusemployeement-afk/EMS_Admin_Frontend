@@ -65,8 +65,9 @@ export function filterAttendanceRecords(records, { month, date = "", employees =
     const person = people.get(item.employeeId);
     const recordStatus = item.status || attendanceStatus(item.checkIn);
     const type = person?.employeeType || person?.employmentType || person?.type || item.employeeType || item.employmentType || item.type || "";
-    const statusMatches = status === "All statuses" || status === "Present" ? status === "All statuses" || ["Present", "Grace Time", "Delayed"].includes(recordStatus) : recordStatus === status;
-    return (!month || item.date.startsWith(month)) && (!date || item.date === date) && (!checkout || (checkout === "incomplete" && !item.checkOut)) && (!onTime || ["Present", "Grace Time"].includes(recordStatus)) && (employeeId === "All employees" || item.employeeId === employeeId) && (department === "All departments" || (person?.department || item.department) === department) && (employeeType === "All employee types" || type === employeeType) && statusMatches && `${person?.name ?? item.employeeName ?? ""} ${item.employeeId}`.toLowerCase().includes(normalizedSearch);
+    const statusMatches = status === "All statuses" || (status === "Present" ? ["Present", "Grace Time", "Delayed"].includes(recordStatus) : status === "Delayed" ? recordStatus === "Delayed" : recordStatus === status);
+    const searchable = `${person?.name ?? item.employeeName ?? ""} ${item.employeeId} ${person?.department ?? item.department ?? ""}`.toLowerCase();
+    return (!month || item.date.startsWith(month)) && (!date || item.date === date) && (!checkout || (checkout === "incomplete" && !item.checkOut)) && (!onTime || ["Present", "Grace Time"].includes(recordStatus)) && (employeeId === "All employees" || item.employeeId === employeeId) && (department === "All departments" || (person?.department || item.department) === department) && (employeeType === "All employee types" || type === employeeType) && statusMatches && searchable.includes(normalizedSearch);
   }).sort((a, b) => b.date.localeCompare(a.date) || a.employeeId.localeCompare(b.employeeId));
 }
 export function summarizeAttendance(records) {
