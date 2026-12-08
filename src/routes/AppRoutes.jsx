@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Layout from "../components/common/Layout/Layout.jsx";
 import { routeConfig, AccessDenied } from "./routeConfig.js";
 import { canAccessPage } from "../utils/permissionUtils.js";
@@ -40,6 +40,7 @@ function landingPathFor(user) {
 
 export default function AppRoutes() {
   const [account, setAccount] = useState(null);
+  const [timeZone, setTimeZone] = useState("Asia/Kolkata");
   const [loading, setLoading] = useState(true);
   const [employees, setEmployees] = useState([]);
   const [attendance, setAttendance] = useState([]);
@@ -116,10 +117,11 @@ export default function AppRoutes() {
     window.addEventListener("focus", load);
     return () => { active = false; if (timer) window.clearInterval(timer); window.removeEventListener("focus", load); };
   }, [path, account]);
-  const establishSession = useCallback(async user => {
+  const establishSession = useCallback(async (user, sessionTimeZone) => {
     const safeUser = normalizeUser(user);
     if (!safeUser || !["admin", "super_admin"].includes(safeUser.role) || safeUser.status !== "active") throw new Error("This account cannot access the Admin Portal.");
     setAccount(safeUser);
+    if (sessionTimeZone) setTimeZone(sessionTimeZone);
     await refreshData(safeUser);
     setDataError("");
     navigate(landingPathFor(safeUser));
@@ -178,6 +180,7 @@ export default function AppRoutes() {
     return result;
   } catch (error) { options.onError?.(error); return false; } }
   const [accounts, setAccounts] = useState([]);
+  const [accountPagination, setAccountPagination] = useState({ pages: 1, total: 0 });
   const [dashboardOverview, setDashboardOverview] = useState(null);
   const [profilePhotoUrl, setProfilePhotoUrl] = useState(null);
   useEffect(() => {
@@ -189,13 +192,25 @@ export default function AppRoutes() {
     }).catch(() => { if (active) setProfilePhotoUrl(null); });
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
   }, [account?.id]);
-  useEffect(() => { if (account?.role === "super_admin" || (account?.role === "admin" && account.permissions?.["user-access"] === true)) getAll("/users/accounts").then(items => setAccounts(items.map(normalizeUser))).catch(fail); else setAccounts([]); }, [account]);
+  async function searchAccounts(filters = {}) {
+    const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== "" && value !== undefined));
+    const result = await adminApi.request(`/users/accounts?${params}`, { includeMeta: true });
+    setAccounts((result?.data || []).map(normalizeUser));
+    setAccountPagination({ pages: result?.pagination?.pages || 1, total: result?.pagination?.total || 0 });
+    return { pages: result?.pagination?.pages || 1, total: result?.pagination?.total || 0 };
+  }
+  async function loadAccountActivity(filters = {}) {
+    const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== "" && value !== undefined));
+    const result = await adminApi.request(`/users/accounts/activity?${params}`, { includeMeta: true });
+    return { items: result?.data || [], pagination: result?.pagination || { pages: 1, total: 0 } };
+  }
+  useEffect(() => { if (account?.role === "super_admin" || (account?.role === "admin" && account.permissions?.["user-access"] === true)) searchAccounts({ page: 1 }).catch(fail); else setAccounts([]); }, [account]);
   async function createAccount(item) { try { const saved = normalizeUser(await mutate("/users/accounts", "POST", item)); setAccounts(current => [saved, ...current]); if (saved.role === "staff" && canAccessPage(account, "employees")) setEmployees((await getAll("/users/employees")).map(normalizeEmployee)); await refreshUnreadNotifications(); return saved; } catch { return false; } }
   async function createEmployeeAccount(item) { try { const saved = normalizeUser(await mutate("/users/employees", "POST", { ...item, role: "staff", permissions: {} })); setAccounts(current => [saved, ...current]); setEmployees((await getAll("/users/employees")).map(normalizeEmployee)); await refreshUnreadNotifications(); return saved; } catch { return false; } }
   async function resetAccountPassword(id, details) { try { await mutate(`/users/accounts/${encodeURIComponent(id)}/password`, "PUT", details); return true; } catch { return false; } }
   async function logout() { try { await logoutAdmin(); } catch (error) { fail(error); } finally { setAccount(null); navigate("/login"); } }
   const uiAccount = account;
-  const props = { account: uiAccount, profilePhotoUrl, onProfilePhotoChange: next => { setProfilePhotoUrl(previous => { if (previous) URL.revokeObjectURL(previous); return next; }); }, accounts, employees, attendance, attendanceLoading, leaves, events, calendarLoading, calendarRefreshKey, settings, dashboardOverview, loadDashboardMonth: async month => { navigate(`/dashboard?month=${encodeURIComponent(month)}`); try { const result = await adminApi.request(`/dashboard/overview?month=${encodeURIComponent(month)}`); setDashboardOverview(result); setDataError(""); return result; } catch (error) { setDataError(error.message || "Dashboard data could not be loaded."); throw error; } }, notice, setNotice, setEmployees, setAttendance, setLeaves, saveEvent, deleteEvent, setEventStatus, updateEmployee, reviewLeave, reviewLeaveCancellation, updateAccount, createAccount, createEmployeeAccount, resetAccountPassword, onLogout: logout, selectedEmployee, setSelectedEmployee, navigate, unreadNotificationCount, refreshUnreadNotifications, loadWorkReports: query => { const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== "" && value !== undefined)); return adminApi.request(`/work-reports/admin?${params}`, { includeMeta: true }); }, sendWorkSuggestion: (staffUserId, workDate, message) => adminApi.request(`/work-reports/admin/${encodeURIComponent(staffUserId)}/${encodeURIComponent(workDate)}/suggestions`, { method: "POST", body: { message } }), setSettings: async value => { const next = { ...(typeof value === "function" ? value(settings) : value) }; if (next.absenceCutoffTime === "") delete next.absenceCutoffTime; const result = await saveAndConfirmSettings((url, options) => adminApi.request(url, { method: options.method, body: options.body }), next); if (!result.saved) { setDataError(result.error); return false; } const saved = normalizeSettings(result.saved); setSettings(saved); setDataError(""); return saved; }, isSuperAdmin: account?.role === "super_admin" };
+  const props = { account: uiAccount, profilePhotoUrl, onProfilePhotoChange: next => { setProfilePhotoUrl(previous => { if (previous) URL.revokeObjectURL(previous); return next; }); }, accounts, searchAccounts, loadActivity: loadAccountActivity, timeZone, employees, attendance, attendanceLoading, leaves, events, calendarLoading, calendarRefreshKey, settings, dashboardOverview, loadDashboardMonth: async month => { navigate(`/dashboard?month=${encodeURIComponent(month)}`); try { const result = await adminApi.request(`/dashboard/overview?month=${encodeURIComponent(month)}`); setDashboardOverview(result); setDataError(""); return result; } catch (error) { setDataError(error.message || "Dashboard data could not be loaded."); throw error; } }, notice, setNotice, setEmployees, setAttendance, setLeaves, saveEvent, deleteEvent, setEventStatus, updateEmployee, reviewLeave, reviewLeaveCancellation, updateAccount, createAccount, createEmployeeAccount, resetAccountPassword, onLogout: logout, selectedEmployee, setSelectedEmployee, navigate, unreadNotificationCount, refreshUnreadNotifications, loadWorkReports: query => { const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== "" && value !== undefined)); return adminApi.request(`/work-reports/admin?${params}`, { includeMeta: true }); }, sendWorkSuggestion: (staffUserId, workDate, message) => adminApi.request(`/work-reports/admin/${encodeURIComponent(staffUserId)}/${encodeURIComponent(workDate)}/suggestions`, { method: "POST", body: { message } }), setSettings: async value => { const next = { ...(typeof value === "function" ? value(settings) : value) }; if (next.absenceCutoffTime === "") delete next.absenceCutoffTime; const result = await saveAndConfirmSettings((url, options) => adminApi.request(url, { method: options.method, body: options.body }), next); if (!result.saved) { setDataError(result.error); return false; } const saved = normalizeSettings(result.saved); setSettings(saved); setDataError(""); return saved; }, isSuperAdmin: account?.role === "super_admin" };
   const toggleTheme = () => setTheme(current => current === "dark" ? "light" : "dark");
   const refreshSetupStatus = useCallback(async () => {
     setSetupStatusLoading(true);
@@ -217,7 +232,7 @@ export default function AppRoutes() {
     }
   }
   if (path === "/initial-setup" && !account) return <InitialSetupPage theme={theme} onToggleTheme={toggleTheme} setupRequired={setupRequired} loading={setupStatusLoading} error={setupStatusError} onRetry={refreshSetupStatus} onRegister={registerFirstAdmin} />;
-  if (path === "/login" || !account) return <><LoginPage onLogin={async (id, password) => establishSession(await loginAdmin(id, password))} theme={theme} onToggleTheme={toggleTheme} loading={loading} setupRequired={setupRequired} setupStatusLoading={setupStatusLoading} setupStatusError={setupStatusError} onRetrySetupStatus={refreshSetupStatus} />{dataError && <p className="admin-notice" role="alert">{dataError}</p>}</>;
+  if (path === "/login" || !account) return <><LoginPage onLogin={async (id, password) => { const result = await loginAdmin(id, password); return establishSession(result.user, result.timeZone); }} theme={theme} onToggleTheme={toggleTheme} loading={loading} setupRequired={setupRequired} setupStatusLoading={setupStatusLoading} setupStatusError={setupStatusError} onRetrySetupStatus={refreshSetupStatus} />{dataError && <p className="admin-notice" role="alert">{dataError}</p>}</>;
   if (route && !canRouteAccess(route)) return <Layout routes={visibleRoutes} path={path} account={account} profilePhotoUrl={profilePhotoUrl} onLogout={logout} pendingLeaveCount={pendingLeaveCount} unreadNotificationCount={unreadNotificationCount} refreshUnreadNotifications={refreshUnreadNotifications} theme={theme} onToggleTheme={toggleTheme}><AccessDenied account={account} /></Layout>;
   const Page = route ? route.page : AccessDenied;
   return <Layout routes={visibleRoutes} path={path} account={account} profilePhotoUrl={profilePhotoUrl} onLogout={logout} pendingLeaveCount={pendingLeaveCount} unreadNotificationCount={unreadNotificationCount} refreshUnreadNotifications={refreshUnreadNotifications} theme={theme} onToggleTheme={toggleTheme}>{dataError && <div className="admin-alert" role="alert">{dataError}</div>}<Page {...props} />{notice && <div className="admin-notice" role="status">{notice}</div>}</Layout>;

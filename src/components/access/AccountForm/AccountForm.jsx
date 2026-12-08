@@ -73,7 +73,7 @@ export default function AccountForm({
     };
     setSaving(true);
     try {
-      const payload = editing ? safe : buildAccountCreatePayload({ ...safe, password: form.password });
+      const payload = editing ? { ...safe, ...(initial.role !== form.role ? { role: form.role } : {}) } : buildAccountCreatePayload({ ...safe, password: form.password });
       const saved = await onSave(payload);
       if (saved !== false) setForm(blank);
     } finally {
@@ -128,7 +128,7 @@ export default function AccountForm({
     {form.designation === "Other" && <label className="admin-field">Custom designation<input value={form.customDesignation || ""} onChange={change("customDesignation")} required /></label>}
     <label className="admin-field">Date of Joining<input type="date" value={form.joinedDate || ""} onChange={change("joinedDate")} required={!editing && form.role === "staff"} /><small>{form.role === "staff" ? "Required for employee accounts." : "Optional for Admin accounts."}</small></label>
     <label className="admin-field">Phone number<input type="tel" autoComplete="tel" value={form.phone || ""} onChange={change("phone")} maxLength="40" pattern="[+0-9().\s-]{7,40}" title="Enter 7–20 digits, with optional +, spaces, parentheses, dots or hyphens." /><small>Enter a phone number with 7–20 digits.</small></label>
-    {editing ? <label className="admin-field">Role<input className="admin-generated-input" value={form.role === "staff" ? "Staff" : "Admin"} readOnly /></label> : !staffOnly && <label className="admin-field">Role<select value={form.role} onChange={changeRole}>
+    {editing ? <label className="admin-field">Role{statusReadOnly ? <input className="admin-generated-input" value={form.role === "staff" ? "Staff" : "Admin"} readOnly /> : <select value={form.role} onChange={changeRole}><option value="admin">Admin</option><option value="staff">Staff</option></select>}</label> : !staffOnly && <label className="admin-field">Role<select value={form.role} onChange={changeRole}>
         {!staffOnly && <option value="admin">Admin</option>}
         <option value="staff">Staff</option>
       </select>
