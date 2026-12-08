@@ -6,6 +6,11 @@ export const DEPARTMENT_METRICS = ["Present Percentage", "Delayed Percentage", "
 const REPORT_STATUSES = new Set(["Present", "Grace Time", "Delayed", "Absent", "Leave", "Permission", "Half-day"]);
 const reportStatus = record => REPORT_STATUSES.has(record.status) ? record.status : attendanceStatus(record.checkIn);
 
+export function filterReportEmployees(employees, { department = "", search = "" } = {}) {
+  const query = String(search).trim().toLocaleLowerCase();
+  return employees.filter(employee => (!department || employee.department === department) && (!query || [employee.name, employee.employeeId, employee.id, employee.department].some(value => String(value || "").toLocaleLowerCase().includes(query))));
+}
+
 export function filterReportRecords(records, employees, filters) {
   if (!isDateKey(filters.from) || !isDateKey(filters.to) || filters.from > filters.to) return [];
   const employeeById = new Map(employees.map((employee) => [employee.id, employee]));

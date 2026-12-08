@@ -1,16 +1,17 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import ReportsLayout from "../components/reports/ReportsLayout/ReportsLayout.jsx";
 import AttendanceTrendChart from "../components/reports/AttendanceTrendChart/AttendanceTrendChart.jsx";
 import DepartmentComparisonChart from "../components/reports/DepartmentComparisonChart/DepartmentComparisonChart.jsx";
 import { attendanceStatus, penaltyForRecords } from "../utils/attendanceUtils.js";
-import { aggregateAttendanceTrend, compareDepartments, filterReportRecords, REPORT_GRANULARITIES, summarizeReportRecords } from "../utils/reportsAnalytics.js";
+import { aggregateAttendanceTrend, compareDepartments, filterReportEmployees, filterReportRecords, REPORT_GRANULARITIES, summarizeReportRecords } from "../utils/reportsAnalytics.js";
 import { formatDate, toDateKey } from "../utils/dateUtils.js";
 import { formatTime12Hour } from "../utils/timeFormat.js";
 import { downloadReportPdf } from "../utils/reportExportBrowser.js";
 import { createCsvBlob } from "../utils/csvExport.js";
 import { downloadBlob } from "../utils/pdfExport.js";
 import { adminApi } from "../services/api.js";
+import Pagination from "../components/common/Pagination/Pagination.jsx";
 
 const MISSING_CHECKOUT_PAGE_SIZE = 10;
 
@@ -33,7 +34,7 @@ export default function ReportsPage({ attendance, employees }) {
   const [from, setFrom] = useState(`${today.slice(0, 7)}-01`);
   const [to, setTo] = useState(today);
   const [department, setDepartment] = useState("");
-  const [employeeId, setEmployeeId] = useState("");
+  const [employeeSearch, setEmployeeSearch] = useState("");
   const [granularity, setGranularity] = useState("Daily");
   const [comparisonMetric, setComparisonMetric] = useState("Present Percentage");
   const [missingCheckoutPage, setMissingCheckoutPage] = useState(1);
@@ -42,9 +43,9 @@ export default function ReportsPage({ attendance, employees }) {
 
   const availableEmployees = useMemo(() => employees.filter(employee => employee.status !== "Inactive"), [employees]);
   const departments = useMemo(() => [...new Set(availableEmployees.map((employee) => employee.department).filter(Boolean))].sort(), [availableEmployees]);
-  const filteredEmployees = useMemo(() => availableEmployees.filter(employee => !department || employee.department === department).sort((a, b) => String(a.name).localeCompare(String(b.name))), [availableEmployees, department]);
-  const selectedEmployeeCount = employeeId ? Number(filteredEmployees.some(item => item.id === employeeId)) : filteredEmployees.length;
-  const reportRecords = useMemo(() => filterReportRecords(attendance, availableEmployees, { from, to, department, employeeId }), [attendance, availableEmployees, from, to, department, employeeId]);
+  const filteredEmployees = useMemo(() => filterReportEmployees(availableEmployees, { department, search: employeeSearch }).sort((a, b) => String(a.name).localeCompare(String(b.name))), [availableEmployees, department, employeeSearch]);
+  const selectedEmployeeCount = filteredEmployees.length;
+  const reportRecords = useMemo(() => filterReportRecords(attendance, filteredEmployees, { from, to, department }), [attendance, filteredEmployees, from, to, department]);
   const monthWindowStart = `${from.slice(0, 7)}-01`;
   const nextMonth = new Date(`${to.slice(0, 7)}-01T00:00:00Z`);
   nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
@@ -56,7 +57,7 @@ export default function ReportsPage({ attendance, employees }) {
     adminApi.request(`/attendance/working-days?from=${monthWindowStart.slice(0, 7)}&to=${monthWindowEnd.slice(0, 7)}`).then(value => { if (active) setWorkingDayRange(value); }).catch(error => { if (active) setWorkingDayError(error.message || "Monthly working days could not be loaded."); });
     return () => { active = false; };
   }, [monthWindowStart, monthWindowEnd]);
-  const penaltyRecords = useMemo(() => filterReportRecords(attendance, availableEmployees, { from: monthWindowStart, to: monthWindowEnd, department, employeeId }), [attendance, availableEmployees, monthWindowStart, monthWindowEnd, department, employeeId]);
+  const penaltyRecords = useMemo(() => filterReportRecords(attendance, filteredEmployees, { from: monthWindowStart, to: monthWindowEnd, department }), [attendance, filteredEmployees, monthWindowStart, monthWindowEnd, department]);
   const summary = summarizeReportRecords(reportRecords);
   const trend = aggregateAttendanceTrend(reportRecords, granularity);
   const departmentData = compareDepartments(reportRecords);
@@ -69,8 +70,7 @@ export default function ReportsPage({ attendance, employees }) {
   const workingDaysValue = workingDayRange?.configured ? new Set(configuredWorkingDates).size : null;
   const workingDaysLabel = workingDayRange ? workingDaysValue ?? "Not Configured" : workingDayError ? "Unavailable" : "Loading…";
 
-  useEffect(() => { if (employeeId && !filteredEmployees.some(item => item.id === employeeId)) setEmployeeId(""); }, [employeeId, filteredEmployees]);
-  useEffect(() => { setMissingCheckoutPage(1); }, [from, to, department, employeeId]);
+  useEffect(() => { setMissingCheckoutPage(1); }, [from, to, department, employeeSearch]);
 
   function changeFrom(value) {
     setFrom(value);
@@ -84,7 +84,7 @@ export default function ReportsPage({ attendance, employees }) {
 
   function exportCsv() {
     const rows = reportRecords.map(item => [item.date, item.employeeId, item.employee?.name ?? "", item.employee?.department ?? "", item.checkIn || "", item.checkOut || "", item.status || attendanceStatus(item.checkIn), attendanceLocation(item)]);
-    const blob = createCsvBlob({ headers: ["Date", "Employee ID", "Employee", "Department", "Check-in", "Check-out", "Status", "Location"], rows, metadata: [["Period", `${from} to ${to}`], ["Department filter", department || "All departments"], ["Employee filter", filteredEmployees.find(item => item.id === employeeId)?.name || "All employees"], ["Company working days", workingDaysLabel]] });
+    const blob = createCsvBlob({ headers: ["Date", "Employee ID", "Employee", "Department", "Check-in", "Check-out", "Status", "Location"], rows, metadata: [["Period", `${from} to ${to}`], ["Department filter", department || "All departments"], ["Employee search", employeeSearch || "All employees"], ["Company working days", workingDaysLabel]] });
     downloadBlob(blob, `attendance-report-${from}-to-${to}.csv`);
   }
 
@@ -100,7 +100,7 @@ export default function ReportsPage({ attendance, employees }) {
       { title: `Department comparison (${comparisonMetric.toLowerCase()})`, maxValue: comparisonMetric === "Average Working Hours" ? Math.max(1, ...departmentData.map(item => item.averageWorkingHours || 0)) : 100, groups: departmentData.map(item => ({ label: item.department, values: [{ label: comparisonMetric, value: item[{ "Present Percentage": "presentPercentage", "Delayed Percentage": "delayedPercentage", "Absent Percentage": "absentPercentage", "Average Working Hours": "averageWorkingHours" }[comparisonMetric]], color: "#315fc9" }] })), series: [{ label: comparisonMetric, color: "#315fc9" }] }
     ];
     const summaryMetrics = [["Attendance records", summary.total], ["Attended", summary.attended], ["Delayed", summary.delayed], ["On-time rate", summary.onTimeRate == null ? "N/A" : `${summary.onTimeRate}%`], ["Absent", summary.absent], ["Approved leave", summary.approvedLeave], ["Permission days", summary.permissionDays], ["Half-days", summary.halfDays], ["Incomplete checkouts", summary.incompleteCheckouts], ["Working days", workingDaysLabel]];
-    await downloadReportPdf({ title: "Attendance Report", subtitle: `Period ${from} to ${to} | Department: ${department || "All departments"} | Employee: ${filteredEmployees.find(item => item.id === employeeId)?.name || "All employees"}`, columns, rows, summary: summaryMetrics, charts }, `attendance-report-${from}-to-${to}.pdf`);
+    await downloadReportPdf({ title: "Attendance Report", subtitle: `Period ${from} to ${to} | Department: ${department || "All departments"} | Employee search: ${employeeSearch || "All employees"}`, columns, rows, summary: summaryMetrics, charts }, `attendance-report-${from}-to-${to}.pdf`);
   }
   return <ReportsLayout>
     <PageHeader title="Attendance analytics" description="Explore recorded attendance patterns by date, department, and employee." actions={<div className="admin-report-downloads"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv}>Download CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf}>Download PDF</button></div>} />
@@ -108,15 +108,16 @@ export default function ReportsPage({ attendance, employees }) {
       <label className="admin-field">From<input type="date" value={from} max={to} onChange={(event) => changeFrom(event.target.value)} /></label>
       <label className="admin-field">To<input type="date" value={to} min={from} onChange={(event) => changeTo(event.target.value)} /></label>
       <label className="admin-field">Department<select className="admin-filter-select" value={department} onChange={(event) => setDepartment(event.target.value)}><option value="">All departments</option>{departments.map((item) => <option key={item}>{item}</option>)}</select></label>
-      <label className="admin-field">Employee<select className="admin-filter-select" value={employeeId} onChange={(event) => setEmployeeId(event.target.value)}><option value="">All employees</option>{filteredEmployees.map(item => <option key={item.id} value={item.id}>{item.name} ({item.employeeId || item.id})</option>)}</select></label>
+      <label className="admin-field">Search employees<input type="search" value={employeeSearch} onChange={event => setEmployeeSearch(event.target.value)} placeholder="Name, employee ID, or department" /></label>
       <label className="admin-field">Trend interval<select className="admin-filter-select" value={granularity} onChange={(event) => setGranularity(event.target.value)}>{REPORT_GRANULARITIES.map((item) => <option key={item}>{item}</option>)}</select></label>
       <span className="admin-report-period">{selectedPeriod}</span>
     </div></div></div>
+    {!filteredEmployees.length && <div className="admin-report-empty" role="status">No employees match this search and department filter. Clear the search or adjust the department to restore report results.</div>}
 
     <div className="admin-metric-grid admin-report-summary">
       <div className="admin-metric"><span className="admin-metric-label">Attendance records</span><b className="admin-metric-value">{summary.total}</b><small className="admin-metric-note">Selected period</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Attended</span><b className="admin-metric-value">{summary.attended}</b><small className="admin-metric-note">Present + Grace + Delayed + half-day</small></div>
-      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30?10:35 AM inclusive</small></div>
+      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30–10:35 AM inclusive</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Delayed arrivals</span><b className="admin-metric-value">{summary.delayed}</b><small className="admin-metric-note">{summary.eligibleAttendanceDays ? `${Math.round(summary.delayed / summary.eligibleAttendanceDays * 100)}% of eligible attendance days` : "No eligible attendance days"}</small></div>
       <div className="admin-metric"><span className="admin-metric-label">On-time rate</span><b className="admin-metric-value">{summary.onTimeRate === null ? "?" : `${summary.onTimeRate}%`}</b><small className="admin-metric-note">Present + Grace / attended entries</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Incomplete checkouts</span><b className="admin-metric-value">{summary.incompleteCheckouts}</b><small className="admin-metric-note">Recorded check-in without checkout</small></div>
@@ -139,7 +140,7 @@ export default function ReportsPage({ attendance, employees }) {
     <section className="admin-report-section-title"><div><h2>Missing check-outs</h2><p>Employees with a recorded check-in and no check-out for the selected filters.</p></div></section>
     <div className="admin-card admin-report-detail"><div className="admin-card-body">
       {visibleMissingCheckoutRows.length ? <><div className="admin-report-table-wrap"><table className="admin-report-table"><thead><tr><th>Date</th><th>Employee</th><th>Employee ID</th><th>Department</th><th>Check-in</th><th>Status</th></tr></thead><tbody>{visibleMissingCheckoutRows.map((item, index) => <tr key={item.id || `${item.date}-${item.employeeId}-${index}`}><td>{formatDate(item.date)}</td><td>{item.employee?.name || "Employee profile unavailable"}</td><td>{item.employeeId}</td><td>{item.employee?.department || "Unassigned"}</td><td>{formatTime12Hour(item.checkIn) || "?"}</td><td>{item.status || attendanceStatus(item.checkIn)}</td></tr>)}</tbody></table></div>
-      <div className="admin-report-pagination"><span>Page {missingCheckoutPage} of {missingCheckoutPageCount}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage <= 1} onClick={() => setMissingCheckoutPage(page => Math.max(1, page - 1))}>Previous</button>{Array.from({ length: missingCheckoutPageCount }, (_, index) => index + 1).map(number => <button key={number} className={`admin-button ${number === missingCheckoutPage ? "admin-button--primary" : "admin-button--secondary"}`} aria-current={number === missingCheckoutPage ? "page" : undefined} type="button" onClick={() => setMissingCheckoutPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={missingCheckoutPage >= missingCheckoutPageCount} onClick={() => setMissingCheckoutPage(page => Math.min(missingCheckoutPageCount, page + 1))}>Next</button></div></div></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
+      <Pagination page={missingCheckoutPage} pages={missingCheckoutPageCount} onPageChange={setMissingCheckoutPage} /></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
     </div></div>
 
   </ReportsLayout>;

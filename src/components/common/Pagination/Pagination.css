@@ -1,0 +1,8 @@
+.admin-pagination { display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:13px 18px;border-top:1px solid var(--admin-border,#dce3ed);color:var(--admin-muted,#526176);font-size:11px; }
+.admin-pagination .admin-button { min-width:30px;min-height:28px;padding:5px 9px;font-size:11px;line-height:1.2; }
+.admin-pagination .admin-button:disabled { opacity:.48;cursor:not-allowed; }
+.admin-app-shell :is(.admin-att-summary-pagination,.admin-employee-pagination,.admin-attendance-pagination,.admin-leave-pagination,.admin-report-pagination,.work-report-pagination) { display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:13px 18px;border-top:1px solid var(--admin-border,#dce3ed);margin:0;color:var(--admin-muted,#526176);font-size:11px;line-height:1.2; }
+.admin-app-shell :is(.admin-att-summary-pagination,.admin-employee-pagination,.admin-attendance-pagination,.admin-leave-pagination,.admin-report-pagination,.work-report-pagination) .admin-button { min-width:30px;min-height:28px;padding:5px 9px;font-size:11px;line-height:1.2; }
+.admin-app-shell :is(.admin-report-pagination,.work-report-pagination) > div { display:contents; }
+@media (max-width: 540px) { .admin-pagination { justify-content:center;flex-wrap:wrap; } }
+@media (max-width: 640px) { .admin-app-shell :is(.admin-att-summary-pagination,.admin-employee-pagination,.admin-attendance-pagination,.admin-leave-pagination,.admin-report-pagination,.work-report-pagination) { justify-content:center;flex-wrap:wrap; } }

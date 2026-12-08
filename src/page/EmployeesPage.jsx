@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import Pagination from "../components/common/Pagination/Pagination.jsx";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import SearchBar from "../components/common/SearchBar/SearchBar.jsx";
 import Modal from "../components/common/Modal/Modal.jsx";
@@ -134,7 +135,7 @@ export default function EmployeesPage({
       <EmployeeTable employees={pageItems} onView={item => {
           setSelectedEmployee(item);
           setModal("details"); }} />
-      <div className="admin-employee-pagination"><span>Page {Math.min(page, pageCount)} of {pageCount}</span><button className="admin-button admin-button--secondary" type="button" disabled={page <= 1} onClick={() => setPage(value => value - 1)}>Previous</button>{Array.from({ length: pageCount }, (_, i) => i + 1).map(number => <button className={`admin-button ${number === page ? "admin-button--primary" : "admin-button--secondary"}`} type="button" key={number} onClick={() => setPage(number)}>{number}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={page >= pageCount} onClick={() => setPage(value => value + 1)}>Next</button></div>
+      <Pagination page={page} pages={pageCount} onPageChange={setPage} className="admin-employee-pagination" />
     </div>
 </div>{modal === "details" && selectedEmployee && <Modal title="Employee details" onClose={() => setModal("")}>
     <EmployeeDetails employee={selectedEmployee} photoUrl={photoUrl} photoLoading={photoLoading} onDownloadIdCard={downloadEmployeeIdCard} />

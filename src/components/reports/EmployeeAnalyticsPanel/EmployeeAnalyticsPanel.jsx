@@ -1,4 +1,4 @@
-﻿import { useMemo } from "react";
+import { useMemo } from "react";
 import EmptyState from "../../common/EmptyState/EmptyState.jsx";
 import PageHeader from "../../common/PageHeader/PageHeader.jsx";
 import StatusBadge from "../../common/StatusBadge/StatusBadge.jsx";
@@ -71,7 +71,7 @@ export default function EmployeeAnalyticsPanel({ employee, records, penaltyRecor
     <div className="admin-metric-grid admin-employee-metrics">
       <div className="admin-metric"><span className="admin-metric-label">On-time rate ? selected range</span><b className="admin-metric-value">{summary.onTimeRate === null ? "?" : `${summary.onTimeRate}%`}</b><small className="admin-metric-note">Present + Grace / recorded check-ins</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Present</span><b className="admin-metric-value">{summary.present}</b><small className="admin-metric-note">Before 10:30 AM</small></div>
-      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30?10:35 AM inclusive</small></div>
+      <div className="admin-metric"><span className="admin-metric-label">Grace time</span><b className="admin-metric-value">{summary.grace}</b><small className="admin-metric-note">10:30–10:35 AM inclusive</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Delayed arrivals</span><b className="admin-metric-value">{summary.delayed}</b><small className="admin-metric-note">After 10:35 AM</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Working days</span><b className="admin-metric-value">{configuredWorkingDays ?? "Not Configured"}</b><small className="admin-metric-note">Unique configured dates for this employee?s range</small></div>
       <div className="admin-metric"><span className="admin-metric-label">Attendance percentage</span><b className="admin-metric-value">{attendancePercentage == null ? "Not Configured" : `${attendancePercentage}%`}</b><small className="admin-metric-note">Present check-ins / configured working days</small></div>

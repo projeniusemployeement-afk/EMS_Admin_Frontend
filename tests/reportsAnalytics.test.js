@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { aggregateAttendanceTrend, compareDepartments, filterReportRecords, summarizeReportRecords } from "../src/utils/reportsAnalytics.js";
+import { aggregateAttendanceTrend, compareDepartments, filterReportEmployees, filterReportRecords, summarizeReportRecords } from "../src/utils/reportsAnalytics.js";
 
 const records = [
   { id: "1", date: "2026-11-02", employeeId: "E1", status: "Delayed", checkIn: "10:50:00", checkOut: "18:00:00", workingMinutes: 430, employee: { department: "Engineering" } },
@@ -31,6 +31,17 @@ test("employee, department and date filters compose and prevent stale records", 
   const employees = [{ id: "E1", department: "Engineering" }, { id: "E2", department: "Engineering" }];
   assert.deepEqual(filterReportRecords(records, employees, { from: "2026-11-02", to: "2026-11-02", department: "Engineering", employeeId: "E2" }).map(item => item.employeeId), ["E2"]);
   assert.equal(filterReportRecords(records, employees, { from: "2026-11-02", to: "2026-11-03", department: "Sales", employeeId: "" }).length, 0);
+});
+
+test("report employee search matches partial names, IDs, and departments case-insensitively", () => {
+  const employees = [
+    { id: "EMP-102", employeeId: "EMP-102", name: "Asha Kumar", department: "Engineering" },
+    { id: "EMP-205", employeeId: "EMP-205", name: "Ravi Shah", department: "Human Resources" },
+  ];
+  assert.deepEqual(filterReportEmployees(employees, { search: "ASHA" }).map(item => item.id), ["EMP-102"]);
+  assert.deepEqual(filterReportEmployees(employees, { search: "p-20" }).map(item => item.id), ["EMP-205"]);
+  assert.deepEqual(filterReportEmployees(employees, { search: "resources" }).map(item => item.id), ["EMP-205"]);
+  assert.deepEqual(filterReportEmployees(employees, { department: "Engineering", search: "resources" }), []);
 });
 
 test("department metrics include delayed attended days and exclude invalid durations", () => {

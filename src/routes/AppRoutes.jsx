@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import "../components/common/Pagination/Pagination.css";
 import Layout from "../components/common/Layout/Layout.jsx";
 import { routeConfig, AccessDenied } from "./routeConfig.js";
 import { canAccessPage } from "../utils/permissionUtils.js";
@@ -136,7 +137,8 @@ export default function AppRoutes() {
     return () => { active = false; window.removeEventListener("admin-session-expired", expire); window.removeEventListener("popstate", pop); document.removeEventListener("click", click); };
   }, [establishSession, navigate]);
   useEffect(() => { writeStoredValue(ADMIN_THEME_KEY, theme); }, [theme]);
-  useEffect(() => { if (!notice) return undefined; const timer = window.setTimeout(() => setNotice(""), 3400); return () => window.clearTimeout(timer); }, [notice]);
+  useEffect(() => { if (!notice) return undefined; const timer = window.setTimeout(() => setNotice(""), 2000); return () => window.clearTimeout(timer); }, [notice]);
+  useLayoutEffect(() => { setNotice(""); setDataError(""); }, [path]);
   const canRouteAccess = route => canAccessPage(account, route.permission.slice(1));
   const visibleRoutes = useMemo(() => routeConfig.filter(route => canAccessPage(account, route.permission.slice(1))), [account]);
   const route = routeConfig.find(item => item.path === path);
