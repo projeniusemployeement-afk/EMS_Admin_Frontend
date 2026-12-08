@@ -242,3 +242,140 @@
 .admin-app-shell .admin-main-inner .admin-attendance-toolbar .admin-search { box-sizing: border-box; border: 1px solid var(--admin-input-border); border-radius: 7px; background: var(--admin-surface); }
 .admin-app-shell .admin-main-inner .admin-attendance-toolbar .admin-search input { flex: 1 1 auto; width: 0; min-width: 0; height: 36px; padding: 0; border: 0; border-radius: 0; outline: 0; box-shadow: none; background: transparent; color: var(--admin-text); }
 .admin-app-shell .admin-main-inner .admin-attendance-toolbar .admin-search:focus-within { outline: 3px solid #3568d4; outline-offset: 2px; border-color: #3568d4; }
+
+/* Shared enterprise design tokens and accessible control scale. */
+.admin-app-shell, .admin-login-shell {
+  --admin-brand: #285fc4;
+  --admin-brand-hover: #204faa;
+  --admin-text: #17243a;
+  --admin-muted: #526176;
+  --admin-subtle: #63738a;
+  --admin-border: #dce3ed;
+  --admin-input-border: #aab6c6;
+  --admin-surface: #fff;
+  --admin-raised: #fff;
+  --admin-soft: #f6f8fc;
+  --admin-page: #f4f7fb;
+  --admin-shadow: 0 8px 24px rgb(23 36 58 / 6%);
+  font-size: 15px;
+}
+.admin-app-shell .admin-main { background: var(--admin-page); }
+.admin-app-shell .admin-main-inner { width: min(100%, 1500px); padding: 32px clamp(20px, 3vw, 44px) 48px; }
+.admin-app-shell .admin-page-header h1 { font-size: clamp(25px, 2vw, 31px); letter-spacing: -.025em; }
+.admin-app-shell .admin-page-header p { font-size: 14px; }
+.admin-app-shell .admin-card, .admin-app-shell .admin-metric, .admin-app-shell .admin-chart-card,
+.admin-app-shell .admin-event-card, .admin-app-shell .admin-modal, .admin-app-shell .admin-employee-profile,
+.admin-app-shell .admin-profile-summary { border-color: var(--admin-border); border-radius: 12px; }
+.admin-app-shell .admin-card { background: var(--admin-surface); box-shadow: var(--admin-shadow); }
+.admin-app-shell .admin-card-header { padding: 18px 21px; border-color: var(--admin-border); }
+.admin-app-shell .admin-card-header h2, .admin-app-shell .admin-card-header h3 { color: var(--admin-text); font-size: 17px; }
+.admin-app-shell .admin-card-header p { color: var(--admin-muted); font-size: 13px; }
+.admin-app-shell .admin-button { min-height: 40px; padding-inline: 15px; border-radius: 8px; font-size: 13px; }
+.admin-app-shell .admin-button--primary { background: var(--admin-brand); }
+.admin-app-shell .admin-button--secondary { color: var(--admin-muted) !important; border-color: var(--admin-border); background: var(--admin-raised); }
+.admin-app-shell .admin-button--text { min-height: 34px; font-size: 13px; }
+.admin-app-shell .admin-table-wrap { border-radius: 9px; }
+.admin-app-shell .admin-table th { padding: 14px 16px; color: var(--admin-muted); background: var(--admin-soft); font-size: 12px; }
+.admin-app-shell .admin-table td { padding: 15px 16px; color: var(--admin-text); font-size: 13px; }
+.admin-app-shell .admin-table-secondary { color: var(--admin-muted); font-size: 12px; }
+.admin-app-shell .admin-table-primary { color: var(--admin-text); font-size: 14px; }
+.admin-app-shell .admin-field { gap: 7px; color: var(--admin-muted); font-size: 13px; }
+.admin-app-shell .admin-field input, .admin-app-shell .admin-field select, .admin-app-shell .admin-field textarea,
+.admin-app-shell .admin-filter-select, .admin-app-shell .admin-toolbar select, .admin-app-shell .admin-select {
+  min-height: 42px; border-radius: 8px; border-color: var(--admin-input-border); color: var(--admin-text); background: var(--admin-raised); font-size: 14px;
+}
+.admin-app-shell .admin-toolbar { gap: 12px; }
+.admin-app-shell .admin-status { padding: 5px 10px; font-size: 12px; }
+.admin-app-shell .admin-metric-label, .admin-app-shell .admin-metric-note { font-size: 12px; }
+.admin-app-shell .admin-metric-value { font-size: 27px; }
+.admin-app-shell .admin-main-inner :is(p, small, li, dt, dd) { line-height: 1.55; }
+.admin-app-shell .admin-main-inner small { color: var(--admin-muted); font-size: 12px; }
+.admin-app-shell .admin-main-inner p:not(.admin-form-error):not(.admin-form-success) { color: var(--admin-muted); }
+.admin-app-shell .admin-main-inner label { color: var(--admin-muted); }
+.admin-app-shell :is(button, a, input, select, textarea) { transition: color .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease; }
+.admin-app-shell :is(button, a):focus-visible, .admin-app-shell :is(input, select, textarea):focus-visible { outline: 3px solid #7098ec; outline-offset: 2px; }
+.admin-app-shell[data-theme="dark"] {
+  --admin-text: #e7edf7;
+  --admin-muted: #c0ccdc;
+  --admin-subtle: #aab9ce;
+  --admin-border: #35465f;
+  --admin-input-border: #586b85;
+  --admin-surface: #172337;
+  --admin-raised: #1b2a40;
+  --admin-soft: #1c2a40;
+  --admin-page: #0d1523;
+  --admin-shadow: 0 8px 24px rgb(0 0 0 / 16%);
+  color-scheme: dark;
+}
+.admin-app-shell[data-theme="dark"] .admin-main { background: var(--admin-page); }
+.admin-app-shell[data-theme="dark"] .admin-card,
+.admin-app-shell[data-theme="dark"] .admin-metric,
+.admin-app-shell[data-theme="dark"] .admin-chart-card,
+.admin-app-shell[data-theme="dark"] .admin-modal { color: var(--admin-text); background: var(--admin-surface); border-color: var(--admin-border); }
+.admin-app-shell[data-theme="dark"] .admin-card-header { border-color: var(--admin-border); }
+.admin-app-shell[data-theme="dark"] .admin-card-header :is(h2,h3) { color: var(--admin-text); }
+.admin-app-shell[data-theme="dark"] .admin-card-header p,
+.admin-app-shell[data-theme="dark"] .admin-main-inner :is(p,small,label,li,dt,dd) { color: var(--admin-muted); }
+.admin-app-shell[data-theme="dark"] .admin-table th { color: var(--admin-muted); background: var(--admin-soft); border-color: var(--admin-border); }
+.admin-app-shell[data-theme="dark"] .admin-table td { color: var(--admin-text); border-color: var(--admin-border); }
+.admin-app-shell[data-theme="dark"] .admin-table-primary { color: var(--admin-text); }
+.admin-app-shell[data-theme="dark"] .admin-field input,
+.admin-app-shell[data-theme="dark"] .admin-field select,
+.admin-app-shell[data-theme="dark"] .admin-field textarea,
+.admin-app-shell[data-theme="dark"] .admin-filter-select,
+.admin-app-shell[data-theme="dark"] .admin-toolbar select,
+.admin-app-shell[data-theme="dark"] .admin-select { color: var(--admin-text); background: var(--admin-raised); border-color: var(--admin-input-border); color-scheme: dark; }
+.admin-app-shell[data-theme="dark"] .admin-button--secondary { color: var(--admin-text) !important; background: var(--admin-raised); border-color: var(--admin-border); }
+.admin-app-shell[data-theme="dark"] .admin-metric-value { color: var(--admin-text); }
+.admin-app-shell[data-theme="dark"] .admin-status { filter: brightness(.82) saturate(.9); }
+.admin-login-shell { font-size: 15px; }
+.admin-login-shell .admin-field { font-size: 14px; }
+.admin-login-shell .admin-field input { min-height: 44px; font-size: 15px; }
+.admin-login-shell .admin-button { min-height: 44px; font-size: 14px; }
+@media (max-width: 760px) {
+  .admin-app-shell .admin-main-inner { padding: 22px 16px 34px; }
+  .admin-app-shell .admin-page-header { align-items: flex-start; gap: 14px; }
+  .admin-app-shell .admin-card-header { align-items: flex-start; padding: 16px; }
+  .admin-app-shell .admin-toolbar > * { max-width: 100%; }
+  .admin-app-shell .admin-table-wrap { overscroll-behavior-inline: contain; }
+}
+@media (max-width: 480px) {
+  .admin-app-shell .admin-main-inner { padding-inline: 12px; }
+  .admin-app-shell .admin-form-grid { grid-template-columns: minmax(0,1fr); }
+  .admin-app-shell .admin-page-header h1 { font-size: 24px; }
+  .admin-app-shell .admin-form-actions { flex-wrap: wrap; }
+  .admin-app-shell .admin-form-actions .admin-button { flex: 1 1 130px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-app-shell *, .admin-login-shell * { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+.admin-app-shell .admin-nav-icon { display: inline-grid; width: 22px; height: 22px; place-items: center; flex: 0 0 22px; }
+.admin-app-shell .admin-nav-icon svg { width: 19px; height: 19px; display: block; }
+.admin-app-shell[data-theme="dark"] .admin-sidebar { background: #121d2e; border-color: var(--admin-border); }
+.admin-app-shell[data-theme="dark"] .admin-nav-link { color: var(--admin-muted); }
+.admin-app-shell[data-theme="dark"] .admin-nav-link:hover { color: var(--admin-text); background: #1b2a40; }
+.admin-app-shell[data-theme="dark"] .admin-nav-link--active { color: #b9ceff; background: #24395e; }
+.admin-app-shell[data-theme="dark"] .admin-nav-group-title,
+.admin-app-shell[data-theme="dark"] .admin-sidebar-caption { color: #aab9ce; }
+.admin-app-shell[data-theme="dark"] .admin-page-header h1 { color: var(--admin-text); }
+.admin-app-shell[data-theme="dark"] .admin-detail-grid > div,
+.admin-app-shell[data-theme="dark"] .admin-permission-list,
+.admin-app-shell[data-theme="dark"] .admin-settings-list,
+.admin-app-shell[data-theme="dark"] .admin-settings-account,
+.admin-app-shell[data-theme="dark"] .admin-confirm-message,
+.admin-app-shell[data-theme="dark"] .admin-empty-state { color: var(--admin-text); border-color: var(--admin-border); background: var(--admin-raised); }
+.admin-app-shell[data-theme="dark"] .admin-form-error { color: #ffaaa0; }
+.admin-app-shell[data-theme="dark"] .admin-form-success { color: #9de0b7; }
+.admin-app-shell[data-theme="dark"] .admin-notice { color: #f4f7fc; background: #263c5c; }
+.admin-app-shell[data-theme="dark"] .admin-status--active,
+.admin-app-shell[data-theme="dark"] .admin-status--approved,
+.admin-app-shell[data-theme="dark"] .admin-status--present,
+.admin-app-shell[data-theme="dark"] .admin-status--published { color: #b7e6c8; background: #1d3d30; filter: none; }
+.admin-app-shell[data-theme="dark"] .admin-status--pending,
+.admin-app-shell[data-theme="dark"] .admin-status--grace-time,
+.admin-app-shell[data-theme="dark"] .admin-status--draft,
+.admin-app-shell[data-theme="dark"] .admin-status--on-leave { color: #f1d696; background: #41371f; filter: none; }
+.admin-app-shell[data-theme="dark"] .admin-status--rejected,
+.admin-app-shell[data-theme="dark"] .admin-status--delayed { color: #f1b1a6; background: #482a2a; filter: none; }
+.admin-app-shell .admin-theme-toggle svg, .admin-login-shell .admin-login-theme-toggle svg { display: block; width: 19px; height: 19px; }
+.admin-app-shell .admin-notification-icon svg { display: block; width: 20px; height: 20px; }

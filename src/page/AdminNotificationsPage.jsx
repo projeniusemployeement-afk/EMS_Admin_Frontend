@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { adminApi, getAll } from "../services/api.js";
 import "../components/notifications/AdminNotifications.css";
 
-const icons = { leave: "▣", calendar: "▦", attendance: "◷", employee: "♙", system: "♧" };
+const notificationIcons = {
+  leave: <><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></>,
+  calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></>,
+  attendance: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+  employee: <><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.5-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 5.8M18 14c2 .7 3 2.6 3 5"/></>,
+  system: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></>
+};
 const destinations = new Set(["/leave", "/calendar", "/attendance", "/employees"]);
 
 export default function AdminNotificationsPage({ navigate, refreshUnreadNotifications }) {
@@ -117,7 +123,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     {error && <p className="admin-notifications-error" role="alert">{error}</p>}
     {loading ? <p className="admin-notifications-empty" role="status">Loading notifications…</p> : items.length ? <div className="admin-notification-list">{items.map(item => <article key={item.id} className={`admin-notification-row ${item.read ? "is-read" : "is-unread"} ${selected.has(item.id) ? "is-selected" : ""}`}>
       <label className="admin-notification-select"><input type="checkbox" checked={selected.has(item.id)} onChange={() => setSelected(current => { const next = new Set(current); next.has(item.id) ? next.delete(item.id) : next.add(item.id); return next; })} aria-label={`Select ${item.title}`} /></label>
-      <span className={`admin-notification-icon admin-notification-icon--${item.kind}`} aria-hidden="true">{icons[item.kind] || icons.system}</span>
+      <span className={`admin-notification-icon admin-notification-icon--${item.kind}`} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{notificationIcons[item.kind] || notificationIcons.system}</svg></span>
       <div className="admin-notification-content">
         <h2>{item.title}</h2>
         <p>{item.body}</p>
