@@ -107,7 +107,7 @@ export default function AttendancePage({ employees = [] }) {
   }
   return <>
   <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." />
-  {correctionRequests.length > 0 && <div className="admin-card admin-attendance-correction-requests"><div className="admin-card-header"><div><h2>Pending attendance corrections</h2><p>Review requests submitted by Staff.</p></div></div><div className="admin-card-body">{correctionRequests.map(item => <article key={item.id}><div><b>{item.employeeName} Â· {item.employeeId}</b><span>{item.workDate}</span></div><p>{Object.entries(item.requestedValues || {}).map(([field,value]) => `${field === "checkIn" ? "Check-in" : "Check-out"}: ${formatTime12Hour(value) || value}`).join(" Â· ")}</p><p>{item.reason}</p><label className="admin-field">Decision reason<input value={requestDecision[item.id] || ""} onChange={event => setRequestDecision(current => ({ ...current, [item.id]: event.target.value }))} placeholder="Required if rejecting" /></label><div className="admin-form-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => decideCorrectionRequest(item,"Rejected")}>Reject</button><button className="admin-button admin-button--primary" type="button" onClick={() => decideCorrectionRequest(item,"Approved")}>Approve</button></div></article>)}</div></div>}
+  {correctionRequests.length > 0 && <div className="admin-card admin-attendance-correction-requests"><div className="admin-card-header"><div><h2>Pending attendance corrections</h2><p>Review requests submitted by Staff.</p></div></div><div className="admin-card-body">{correctionRequests.map(item => <article key={item.id}><div><b>{item.employeeName} ? {item.employeeId}</b><span>{item.workDate}</span></div><p>{Object.entries(item.requestedValues || {}).map(([field,value]) => `${field === "checkIn" ? "Check-in" : "Check-out"}: ${formatTime12Hour(value) || value}`).join(" ? ")}</p><p>{item.reason}</p><label className="admin-field">Decision reason<input value={requestDecision[item.id] || ""} onChange={event => setRequestDecision(current => ({ ...current, [item.id]: event.target.value }))} placeholder="Required if rejecting" /></label><div className="admin-form-actions"><button className="admin-button admin-button--secondary" type="button" onClick={() => decideCorrectionRequest(item,"Rejected")}>Reject</button><button className="admin-button admin-button--primary" type="button" onClick={() => decideCorrectionRequest(item,"Approved")}>Approve</button></div></article>)}</div></div>}
   <div className="admin-metric-grid admin-attendance-metrics">
     <div className="admin-metric">
       <span className="admin-metric-label">Attendance Records</span>
@@ -122,7 +122,7 @@ export default function AttendancePage({ employees = [] }) {
     <div className="admin-metric">
       <span className="admin-metric-label">Grace time</span>
       <b className="admin-metric-value">{summary.grace}</b>
-      <small className="admin-metric-note">10:30â€“10:35 AM inclusive</small>
+      <small className="admin-metric-note">10:30?10:35 AM inclusive</small>
     </div>
     <div className="admin-metric">
       <span className="admin-metric-label">Delayed</span>
@@ -152,7 +152,7 @@ export default function AttendancePage({ employees = [] }) {
         <select className="admin-filter-select" value={status} onChange={event => setStatus(event.target.value)}>
           <option>All statuses</option>{["Present", "Grace Time", "Delayed", "Absent", "Leave"].map(item =>
           <option key={item}>{item}</option>)}</select>
-      </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance recordsâ€¦</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
+      </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records?</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
         {rangeError && <p className="admin-form-error" role="alert">Attendance refresh failed: {rangeError}. Showing the last loaded records.</p>}
         {filtered.length ? <div className="admin-table-wrap">
         <table className="admin-table">
@@ -175,12 +175,12 @@ export default function AttendancePage({ employees = [] }) {
               <td>{formatDate(item.date)}</td>
               <td>
                 <span className="admin-table-primary">{person?.name ?? item.employeeName ?? item.employeeId}</span>
-                <span className="admin-table-secondary">{item.employeeId}{item.employeeLinkMissing ? " Â· Employee profile link unavailable" : ""}</span>
+                <span className="admin-table-secondary">{item.employeeId}{item.employeeLinkMissing ? " ? Employee profile link unavailable" : ""}</span>
               </td>
               <td>{formatTime12Hour(item.checkIn) || "—"}</td>
-              <td>{formatTime12Hour(item.checkOut) || "â€”"}</td>
-              <td>{item.incompleteCheckout ? <StatusBadge status="Pending">Pending</StatusBadge> : item.workingHours || "â€”"}</td>
-              <td>{item.locationAddress ? <><span className="admin-table-primary">{item.locationAddress}</span>{item.locationCoordinates && <span className="admin-table-secondary">GPS: {item.locationCoordinates}</span>}</> : item.locationCoordinates ? <><span className="admin-table-primary">Address unavailable</span><span className="admin-table-secondary">GPS: {item.locationCoordinates}</span></> : item.location || "â€”"}</td>
+              <td>{formatTime12Hour(item.checkOut) || "?"}</td>
+              <td>{item.incompleteCheckout ? <StatusBadge status="Pending">Pending</StatusBadge> : item.workingHours || "?"}</td>
+              <td>{item.locationAddress ? <><span className="admin-table-primary">{item.locationAddress}</span>{item.locationCoordinates && <span className="admin-table-secondary">GPS: {item.locationCoordinates}</span>}</> : item.locationCoordinates ? <><span className="admin-table-primary">Address unavailable</span><span className="admin-table-secondary">GPS: {item.locationCoordinates}</span></> : item.location || "?"}</td>
               <td>
                 <StatusBadge>{item.status || attendanceStatus(item.checkIn)}</StatusBadge>
               </td>

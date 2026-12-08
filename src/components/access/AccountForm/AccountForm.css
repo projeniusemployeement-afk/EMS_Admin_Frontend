@@ -121,3 +121,43 @@
     padding: 12px 18px 16px;
   }
 }
+
+/* Keep every account field visibly outlined in both portal themes. */
+.admin-app-shell .admin-account-form .admin-field > input,
+.admin-app-shell .admin-account-form .admin-field > select,
+.admin-app-shell .admin-account-form .admin-field > textarea,
+.admin-app-shell .admin-account-form .admin-login-password > input {
+  border: 1px solid var(--admin-input-border, #aab6c6);
+  border-radius: 8px;
+  background-color: var(--admin-raised, #fff);
+  color: var(--admin-text, #17243a);
+  color-scheme: light;
+}
+.admin-app-shell .admin-account-form .admin-field > select { padding-right: 34px; }
+.admin-app-shell .admin-account-form .admin-field > :is(input, select, textarea):hover { border-color: #71839b; }
+.admin-app-shell .admin-account-form .admin-field > :is(input, select, textarea):focus-visible,
+.admin-app-shell .admin-account-form .admin-login-password > input:focus-visible {
+  border-color: #3568d4;
+  outline: 3px solid rgb(53 104 212 / 28%);
+  outline-offset: 1px;
+}
+.admin-app-shell .admin-account-form .admin-field > :is(input, select, textarea):disabled,
+.admin-app-shell .admin-account-form .admin-login-password > input:disabled {
+  border-color: var(--admin-border, #dce3ed);
+  color: var(--admin-muted, #526176);
+  opacity: .8;
+}
+.admin-app-shell[data-theme="dark"] .admin-account-form .admin-field > input,
+.admin-app-shell[data-theme="dark"] .admin-account-form .admin-field > select,
+.admin-app-shell[data-theme="dark"] .admin-account-form .admin-field > textarea,
+.admin-app-shell[data-theme="dark"] .admin-account-form .admin-login-password > input {
+  border-color: var(--admin-input-border, #64758e);
+  background-color: var(--admin-raised, #1b2a40);
+  color: var(--admin-text, #e7edf7);
+  color-scheme: dark;
+}
+.admin-app-shell[data-theme="dark"] .admin-account-form .admin-field > :is(input, select, textarea):focus-visible,
+.admin-app-shell[data-theme="dark"] .admin-account-form .admin-login-password > input:focus-visible {
+  border-color: #91adf1;
+  outline-color: rgb(145 173 241 / 35%);
+}

@@ -77,7 +77,7 @@ export default function HomePage({ account, leaves, events }) {
         <div className="admin-home-list">
           {upcoming.length ? upcoming.map(item => <div className="admin-home-event" key={item.id}>
             <time dateTime={item.startDate}>{new Date(`${item.startDate}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</time>
-            <span><b>{item.title}</b><small>{item.allDay ? "All day" : `${formatTime12Hour(item.startTime) || "Time TBD"}${item.endTime ? ` Ã¢â‚¬â€œ ${formatTime12Hour(item.endTime)}` : ""}`} Ã‚Â· {item.category || "Event"}</small></span>
+            <span><b>{item.title}</b><small>{item.allDay ? "All day" : `${formatTime12Hour(item.startTime) || "Time TBD"}${item.endTime ? ` Ã¢â‚¬â€œ ${formatTime12Hour(item.endTime)}` : ""}`} ? {item.category || "Event"}</small></span>
             <StatusBadge>{item.status}</StatusBadge>
           </div>) : <p className="admin-home-empty">No upcoming published events.</p>}
         </div>
