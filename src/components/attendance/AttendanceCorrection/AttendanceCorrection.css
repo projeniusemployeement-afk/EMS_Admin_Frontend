@@ -1,0 +1,34 @@
+﻿.admin-modal-content:has(.admin-attendance-correction-form) { display:flex; overflow:hidden; }
+.admin-modal-content .admin-attendance-correction-form { display:flex; flex:1 1 auto; flex-direction:column; min-height:0; overflow:auto; }
+.admin-attendance-correction-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:18px 22px; }
+.admin-attendance-correction-grid > .admin-field { min-width:0; display:grid; align-content:start; gap:7px; color:var(--admin-muted,#526176); font-size:12px; }
+.admin-attendance-correction-grid > .admin-field input,
+.admin-attendance-correction-grid > .admin-field select,
+.admin-attendance-correction-grid > .admin-field textarea { box-sizing:border-box; width:100%; min-width:0; min-height:42px; padding:10px 12px; border:1px solid var(--admin-border,#dce3ed); border-radius:8px; background:var(--admin-page,#fff); color:var(--admin-text,#17243a); font:inherit; }
+.admin-attendance-correction-grid > .admin-field textarea { min-height:104px; resize:vertical; }
+.admin-attendance-correction-grid > .admin-field small { color:var(--admin-muted,#68778c); font-size:11px; line-height:1.45; }
+.admin-attendance-correction-grid .admin-field--full { grid-column:1 / -1; }
+.admin-attendance-correction-grid .admin-dmy-date-input { width:100%; box-sizing:border-box; }
+.admin-attendance-correction-grid .admin-dmy-date-text { width:100%; min-height:42px; box-sizing:border-box; padding-right:44px; }
+.admin-attendance-correction-grid .admin-time-12-hour { width:100%; min-height:42px; box-sizing:border-box; }
+.admin-attendance-correction-grid .admin-time-12-hour-hour,
+.admin-attendance-correction-grid .admin-time-12-hour-minute { width:48px; min-height:42px; box-sizing:border-box; }
+.admin-attendance-correction-grid .admin-time-12-hour select { width:auto; min-width:76px; min-height:42px; }
+.admin-attendance-correction-form .admin-form-actions { justify-content:flex-end; margin-top:22px; padding-top:16px; border-top:1px solid var(--admin-border,#dce3ed); }
+.admin-attendance-correction-form .admin-form-actions .admin-button { min-height:42px; }
+.admin-app-shell[data-theme="dark"] .admin-modal:has(.admin-attendance-correction-form),
+.admin-app-shell[data-theme="dark"] .admin-modal:has(.admin-attendance-correction-form) .admin-modal-header { background:var(--admin-raised,#142136); }
+.admin-app-shell[data-theme="dark"] .admin-modal:has(.admin-attendance-correction-form) .admin-modal-header { border-color:var(--admin-border,#35465f); }
+.admin-app-shell[data-theme="dark"] .admin-modal:has(.admin-attendance-correction-form) .admin-modal-header h2 { color:var(--admin-text,#e7edf7); }
+.admin-app-shell[data-theme="dark"] .admin-attendance-correction-grid > .admin-field input,
+.admin-app-shell[data-theme="dark"] .admin-attendance-correction-grid > .admin-field select,
+.admin-app-shell[data-theme="dark"] .admin-attendance-correction-grid > .admin-field textarea { border-color:var(--admin-border,#465873); background:var(--admin-page,#101b2b); color:var(--admin-text,#e7edf7); color-scheme:dark; }
+.admin-app-shell[data-theme="dark"] .admin-attendance-correction-grid > .admin-field small { color:var(--admin-muted,#b9c7d9); }
+@media(max-width:600px) {
+  .admin-attendance-correction-grid { grid-template-columns:minmax(0,1fr); gap:15px; }
+  .admin-attendance-correction-grid .admin-field--full { grid-column:auto; }
+  .admin-attendance-correction-form .admin-form-actions { flex-wrap:wrap; }
+  .admin-attendance-correction-form .admin-form-actions .admin-button { flex:1 1 auto; }
+}
+
+

@@ -79,9 +79,9 @@
 .admin-app-shell .admin-main-inner small { color: #5c6c82; }
 .admin-app-shell .admin-main-inner p:not(.admin-form-error):not(.admin-form-success) { color: #596a80; }
 .admin-app-shell .admin-main-inner label { color: #52647c; }
-.admin-app-shell .admin-main-inner small { color: #5c6c82; }
-.admin-app-shell .admin-main-inner p:not(.admin-form-error):not(.admin-form-success) { color: #596a80; }
-.admin-app-shell .admin-main-inner label { color: #52647c; }
+
+
+
 .admin-app-shell .admin-main-inner :is(.admin-eyebrow,.admin-sidebar-caption,.admin-nav-group-title) { font-size: 10px; }
 .admin-app-shell .admin-page-header p,.admin-app-shell .admin-card-header p { color: var(--admin-muted); font-size: 12px; line-height: 1.55; }
 .admin-app-shell .admin-card-header h2,.admin-app-shell .admin-card-header h3 { font-size: 15px; }
@@ -379,3 +379,8 @@
 .admin-app-shell[data-theme="dark"] .admin-status--delayed { color: #f1b1a6; background: #482a2a; filter: none; }
 .admin-app-shell .admin-theme-toggle svg, .admin-login-shell .admin-login-theme-toggle svg { display: block; width: 19px; height: 19px; }
 .admin-app-shell .admin-notification-icon svg { display: block; width: 20px; height: 20px; }
+
+
+
+@media (max-width:750px) { .admin-app-shell .admin-main-inner { padding:25px 18px 36px; } }
+

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import Pagination from "../components/common/Pagination/Pagination.jsx";
 import Modal from "../components/common/Modal/Modal.jsx";
@@ -77,7 +77,6 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   return <div className="admin-user-access-page">
     <PageHeader title="User access" description={isSuperAdmin ? "Manage administrator and Staff Portal accounts and Admin page permissions." : "Create Staff Portal employee accounts."} actionLabel={canCreateStaff ? (isSuperAdmin ? "Create Account" : "Create Staff Account") : undefined} onAction={() => { setFeedback(""); setCreating(true); }} />
     {!isSuperAdmin && <div className="admin-alert">You can create and edit Staff Portal account details here. Admin accounts, account status, passwords, and Admin page permissions remain reserved for the Super Admin.</div>}
-    <div className="admin-alert">Manage portal accounts and permissions here. Share initial passwords with employees through an approved secure process.</div>
     {feedback && <p className="admin-form-success admin-access-feedback" role="status">{feedback}</p>}
     {(isSuperAdmin || canCreateStaff) && <section className="admin-card">
       <div className="admin-card-header"><div><h2>Portal accounts</h2><p>{accountTotal} accounts · passwords are never shown; the server stores password hashes.</p></div></div>
@@ -140,3 +139,6 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
     />}
   </div>;
 }
+
+
+

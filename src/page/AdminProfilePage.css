@@ -64,3 +64,7 @@
 .admin-app-shell[data-theme="dark"] .admin-profile-page .admin-profile-status-chip--inactive { color: #f1b1a6; background: #482a2a; }
 @media(max-width:850px) { .admin-profile-page .admin-profile-layout { grid-template-columns: 1fr; } }
 @media(max-width:540px) { .admin-profile-page .admin-profile-summary dl { grid-template-columns: 1fr 1fr; gap: 14px; } }
+
+.admin-profile-camera { display:grid; justify-items:start; gap:10px; margin:12px 0 18px; }
+.admin-profile-camera video { width:min(100%,480px); max-height:360px; border-radius:10px; background:#111; object-fit:contain; }
+
