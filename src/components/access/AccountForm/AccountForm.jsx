@@ -5,7 +5,7 @@ import { buildAccountCreatePayload } from "../../../utils/accountPayload.js";
 import { ADMIN_PAGES } from "../../../utils/permissionUtils.js";
 import PagePermissions from "../PagePermissions/PagePermissions.jsx";
 import "./AccountForm.css";
-const DEPARTMENTS = ["Administration", "Human Resources", "Engineering", "Artificial Intelligence & Machine Learning", "Data Science", "Software Development", "Research & Development", "Marketing", "Finance", "Operations", "Other"];
+const DEPARTMENTS = ["Administration", "People Operations", "Engineering", "Finance", "Customer Success", "Sales"];
 const DESIGNATIONS = ["Software Developer", "Machine Learning Engineer", "Data Scientist", "AI Engineer", "Web Developer", "UI/UX Designer", "HR Executive", "Project Manager", "Intern", "Administrator", "Other"];
 const blank = {
   name: "",
@@ -44,6 +44,7 @@ export default function AccountForm({
   });
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [identity, setIdentity] = useState(() => initial ? { employeeId: initial.employeeId || "", email: initial.email || "" } : null);
@@ -54,7 +55,7 @@ export default function AccountForm({
     ...current,
     [key]: event.target.value
   }));
-  async function submit(event) {
+  function review(event) {
     event.preventDefault();
     if (saving) return;
     setError("");
@@ -62,6 +63,10 @@ export default function AccountForm({
       editing
     });
     if (message) return setError(message);
+    setReviewing(true);
+  }
+  async function submitReviewed() {
+    if (saving) return;
     const safe = {
       name: form.name.trim(),
       ...(editing ? { email: form.email.trim().toLowerCase() } : {}),
@@ -75,7 +80,7 @@ export default function AccountForm({
     try {
       const payload = editing ? { ...safe, ...(initial.role !== form.role ? { role: form.role } : {}) } : buildAccountCreatePayload({ ...safe, password: form.password });
       const saved = await onSave(payload);
-      if (saved !== false) setForm(blank);
+      if (saved !== false) { setForm(blank); setReviewing(false); }
     } finally {
       setSaving(false);
     }
@@ -112,7 +117,7 @@ export default function AccountForm({
     setIdentityError("");
     if (!editing && form.name.trim()) void requestIdentity(form.name, role);
   }
-  return <form className="admin-form admin-account-form" onSubmit={submit}>
+  return <><form className="admin-form admin-account-form" onSubmit={review}>
   {editing && <div className="admin-alert">Edit account details. Passwords are not viewable or editable here.</div>}
   <div className="admin-form-grid">
       <label className="admin-field">Full name<input value={form.name} onChange={event => { change("name")(event); reservationRequest.current += 1; setIdentity(null); setIdentityLoading(false); setIdentityError(""); }} onBlur={event => { if (event.currentTarget.value.trim()) void requestIdentity(event.currentTarget.value); }} required />
@@ -122,12 +127,11 @@ export default function AccountForm({
       <label className="admin-field">Work email<input className="admin-generated-input" value={identity?.email || (identityLoading ? "Generating email…" : "")} readOnly aria-label="Automatically generated work email" aria-busy={identityLoading} /></label>
     </>}
     {editing && <><label className="admin-field">Work email<input type="email" autoComplete="email" value={form.email || ""} onChange={change("email")} required /></label><label className="admin-field">Employee/Admin ID<input className="admin-generated-input" value={(initial.employeeId || "").toUpperCase()} readOnly /></label></>}
-    <label className="admin-field">Department<select value={form.department} onChange={change("department")} required><option value="">Choose department</option>{DEPARTMENTS.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
-    {form.department === "Other" && <label className="admin-field">Custom department<input value={form.customDepartment || ""} onChange={change("customDepartment")} required /></label>}
+    <label className="admin-field">Department<select value={form.department} onChange={change("department")} required><option value="">Choose department</option>{form.department && !DEPARTMENTS.includes(form.department) && <option value={form.department}>{form.department}</option>}{DEPARTMENTS.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
     <label className="admin-field">Designation<select value={form.designation} onChange={change("designation")} required><option value="">Choose designation</option>{DESIGNATIONS.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
     {form.designation === "Other" && <label className="admin-field">Custom designation<input value={form.customDesignation || ""} onChange={change("customDesignation")} required /></label>}
     <label className="admin-field">Date of Joining<input type="date" value={form.joinedDate || ""} onChange={change("joinedDate")} required={!editing && form.role === "staff"} /><small>{form.role === "staff" ? "Required for employee accounts." : "Optional for Admin accounts."}</small></label>
-    <label className="admin-field">Phone number<input type="tel" autoComplete="tel" value={form.phone || ""} onChange={change("phone")} maxLength="40" pattern="[+0-9().\s-]{7,40}" title="Enter 7–20 digits, with optional +, spaces, parentheses, dots or hyphens." /><small>Enter a phone number with 7–20 digits.</small></label>
+    <label className="admin-field">Phone number<input type="tel" inputMode="numeric" autoComplete="tel" value={form.phone || ""} onChange={event => setForm(current => ({ ...current, phone: event.target.value.replace(/\D/g, "").slice(0, 10) }))} maxLength="10" minLength="10" pattern="\d{10}" title="Enter exactly 10 digits." required aria-invalid={Boolean(form.phone && !/^\d{10}$/.test(form.phone))} /><small>Enter exactly 10 digits.</small></label>
     {editing ? <label className="admin-field">Role{statusReadOnly ? <input className="admin-generated-input" value={form.role === "staff" ? "Staff" : "Admin"} readOnly /> : <select value={form.role} onChange={changeRole}><option value="admin">Admin</option><option value="staff">Staff</option></select>}</label> : !staffOnly && <label className="admin-field">Role<select value={form.role} onChange={changeRole}>
         {!staffOnly && <option value="admin">Admin</option>}
         <option value="staff">Staff</option>
@@ -147,7 +151,7 @@ export default function AccountForm({
       </label>
     </>}</div>{!editing && !staffOnly && form.role === "admin" && <section className="admin-account-permissions" aria-labelledby="new-admin-permissions-heading"><h3 id="new-admin-permissions-heading">Admin page permissions</h3><p>Choose the pages this Admin account can access. You can change these later.</p><PagePermissions account={{ ...form, role: "admin" }} onChange={(pageId, enabled) => setForm(current => ({ ...current, permissions: { ...current.permissions, [pageId]: enabled } }))} /></section>}{!editing && (staffOnly || form.role === "staff") && <p className="admin-form-hint" role="note">Staff accounts use the separate Staff Portal.</p>}{error && <p className="admin-form-error" role="alert">{error}</p>}<div className="admin-form-actions">
     <button type="button" className="admin-button admin-button--secondary" onClick={onCancel}>Cancel</button>
-    <button className="admin-button admin-button--primary" type="submit" disabled={saving}>{saving ? "Saving account…" : editing ? "Save account" : "Create Account"}</button>
+    <button className="admin-button admin-button--primary" type="submit" disabled={saving}>{editing ? "Review changes" : "Review account"}</button>
   </div>
-</form>;
+</form>{reviewing && <div className="admin-modal-backdrop" role="presentation"><section className="admin-modal" role="dialog" aria-modal="true" aria-labelledby="account-review-title"><div className="admin-modal-header"><h2 id="account-review-title">Review account details</h2><button type="button" className="admin-button admin-button--secondary" disabled={saving} onClick={() => setReviewing(false)}>Back to edit</button></div><div className="admin-detail-grid">{[["Name", form.name], ["Department", form.department], ["Designation", form.designation], ["Phone", form.phone], ["Work email", identity?.email || form.email], ["Account role", form.role], ["Status", form.status], ["Date of joining", form.joinedDate || "Not provided"]].map(([label, value]) => <div key={label}><small>{label}</small><b>{value || "Not provided"}</b></div>)}</div><p className="admin-form-hint">Password is hidden in this review.</p>{error && <p role="alert" className="admin-form-error">{error}</p>}<div className="admin-form-actions"><button type="button" className="admin-button admin-button--secondary" disabled={saving} onClick={() => setReviewing(false)}>Back to edit</button><button type="button" className="admin-button admin-button--primary" disabled={saving} onClick={submitReviewed}>{saving ? "Creating account…" : editing ? "Confirm changes" : "Confirm and create account"}</button></div></section></div>}</>;
 }

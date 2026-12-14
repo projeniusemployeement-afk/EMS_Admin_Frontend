@@ -269,7 +269,7 @@ export default function AttendancePage({ employees = [] }) {
           <option>All departments</option>{[...new Set([...employees.map(item => item.department), ...rangeAttendance.map(item => item.department)].filter(Boolean))].map(item =>
           <option key={item}>{item}</option>)}</select>
         <select className="admin-filter-select" value={status} onChange={event => setStatus(event.target.value)}>
-          <option>All statuses</option><option>Present</option><option>Absent</option><option value="Delayed">Late / Delayed</option><option>Grace Time</option><option>Permission</option><option>Leave</option></select>
+          <option>All statuses</option><option>Present</option><option>Absent</option><option value="Delayed">Late / Delayed</option><option>Grace Time</option><option>Half-day</option><option>Permission</option><option>Leave</option></select>
       </div>{rangeLoading && !rangeLoaded ? <p className="admin-empty-inline" role="status">Loading attendance records…</p> : !rangeLoaded && rangeError ? <p className="admin-form-error" role="alert">{rangeError}</p> : <>
         {rangeError && <p className="admin-form-error" role="alert">Attendance refresh failed: {rangeError}. Showing the last loaded records.</p>}
         {filtered.length ? <div className="admin-table-wrap">

@@ -30,7 +30,7 @@ export function validateAttendanceRecords(records) {
   if (!Array.isArray(records)) return [];
   const unique = new Map();
   records.forEach(record => {
-    if (!record || typeof record !== "object" || !isDateKey(record.date) || typeof record.employeeId !== "string" || !record.employeeId.trim() || (parseTime(record.checkIn) === null && !["Absent", "Leave", "Permission"].includes(record.status))) return;
+    if (!record || typeof record !== "object" || !isDateKey(record.date) || typeof record.employeeId !== "string" || !record.employeeId.trim() || (parseTime(record.checkIn) === null && !["Absent", "Leave", "Permission", "Half-day"].includes(record.status))) return;
     const key = `${record.employeeId}:${record.date}`;
     const incompleteCheckout = record.incompleteCheckout ?? Boolean(record.checkIn && !record.checkOut);
     const clean = {
@@ -40,7 +40,7 @@ export function validateAttendanceRecords(records) {
       location: typeof record.location === "string" ? record.location : "",
       locationAddress: typeof record.locationAddress === "string" ? record.locationAddress : "",
       locationCoordinates: typeof record.locationCoordinates === "string" ? record.locationCoordinates : "",
-      status: record.status && ["Present", "Grace Time", "Delayed", "Absent", "Leave", "Permission"].includes(record.status) ? record.status : attendanceStatus(record.checkIn),
+      status: record.status && ["Present", "Grace Time", "Delayed", "Absent", "Leave", "Permission", "Half-day"].includes(record.status) ? record.status : attendanceStatus(record.checkIn),
       workingHours: record.workingHours || (incompleteCheckout ? "Pending" : record.checkIn && record.checkOut ? workingHoursBetween(record.checkIn, record.checkOut) : ""),
       incompleteCheckout,
       source: record.source || ""

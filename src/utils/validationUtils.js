@@ -12,6 +12,9 @@ export function validateAccount(account, accounts = [], {
   editing = false
 } = {}) {
   if (!account.name?.trim()) return "Enter the account holder's full name.";
+  if (!editing && (!account.department?.trim() || account.department === "Other" && !account.customDepartment?.trim())) return "Choose or enter a department.";
+  if (!editing && (!account.designation?.trim() || account.designation === "Other" && !account.customDesignation?.trim())) return "Choose or enter a designation.";
+  if (!editing && !/^\d{10}$/.test(String(account.phone || "").trim())) return "Enter a valid 10-digit phone number.";
   if (!new Set(["admin", "staff"]).has(account.role)) return "Choose an admin or staff role.";
   if (!editing && account.role === "staff" && !account.joinedDate) return "Choose the employee's date of joining.";
   if (account.joinedDate && !isDateKey(account.joinedDate)) return "Enter a valid date of joining.";

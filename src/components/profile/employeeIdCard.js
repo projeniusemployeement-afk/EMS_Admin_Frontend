@@ -19,8 +19,7 @@ async function createCircularPhoto(photoUrl) {
   if (!context) throw new Error("The employee photo could not be prepared for the ID card.");
   const cropSize = Math.min(photo.naturalWidth, photo.naturalHeight);
   const sourceX = (photo.naturalWidth - cropSize) / 2;
-  // Portraits often include extra space below the face, so bias the square crop upward.
-  const sourceY = Math.max(0, Math.min(photo.naturalHeight - cropSize, (photo.naturalHeight - cropSize) * 0.2));
+  const sourceY = (photo.naturalHeight - cropSize) / 2;
   context.save();
   context.beginPath();
   context.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, Math.PI * 2);

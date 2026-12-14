@@ -15,7 +15,7 @@ export default function AttendanceFilters({
     <option>All employees</option>{employees.map(item =>
     <option key={item.id} value={item.id}>{item.name}</option>)}</select>
   <select className="admin-filter-select" value={status} onChange={event => onStatusChange(event.target.value)}>
-    <option>All statuses</option>{["Present", "Grace Time", "Delayed"].map(item =>
+    <option>All statuses</option>{["Present", "Grace Time", "Delayed", "Half-day", "Absent", "Leave", "Permission"].map(item =>
     <option key={item}>{item}</option>)}</select>
 </div>;
 }

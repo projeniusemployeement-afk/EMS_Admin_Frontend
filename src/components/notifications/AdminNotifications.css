@@ -16,9 +16,9 @@
 .admin-notification-icon--attendance { color:#31805d; }
 .admin-notification-icon--employee { color:#7650a6; }
 .admin-notification-content { flex:1; min-width:0; }
-.admin-notification-content h2 { margin:0; color:#293b53; font-size:12px; font-weight:700; }
-.admin-notification-content p { margin:4px 0; color:#68788e; font-size:11px; line-height:1.55; }
-.admin-notification-content time { color:#8996a8; font-size:9px; }
+.admin-notification-content h2 { margin:0; color:#293b53; font-size:15px; font-weight:700; line-height:1.4; }
+.admin-notification-content p { margin:5px 0; color:#68788e; font-size:13px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+.admin-notification-content time { color:#8996a8; font-size:11px; }
 .admin-notification-read-indicator { width:7px; height:7px; flex:0 0 7px; margin-top:5px; border-radius:50%; background:#2d65d4; }
 .admin-notification-read-indicator.is-read { background:#d6dce5; }
 .admin-notification-open { padding:4px 0; border:0; background:none; color:#315fc0; font-size:10px; cursor:pointer; white-space:nowrap; }
