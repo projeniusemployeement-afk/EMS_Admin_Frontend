@@ -1,17 +1,19 @@
-.admin-notifications-heading { display:flex; align-items:center; gap:12px; margin:0 0 22px; }
+.admin-notifications-page { display:grid;gap:16px;min-width:0; }
+.admin-notifications-heading { display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0;padding:18px 20px;border:1px solid var(--admin-border);border-radius:12px;background:var(--admin-surface); }
 .admin-notifications-heading h1 { margin:0; color:#1b2a41; font-size:clamp(23px,3vw,29px); letter-spacing:-.035em; }
-.admin-notifications-unread { color:#718096; font-size:11px; }
-.admin-notifications-mark-all { margin-left:auto; padding:7px 0; border:0; background:none; color:#315fc0; font-size:11px; font-weight:650; cursor:pointer; }
+.admin-notifications-unread { padding:5px 9px;border-radius:999px;background:#edf3ff;color:#315fc0;font-size:11px;font-weight:700; }
+.admin-notifications-mark-all { padding:8px 10px;border:0;border-radius:7px;background:transparent;color:#315fc0;font-size:11px;font-weight:650;cursor:pointer; }
 .admin-notifications-mark-all:disabled { color:#9aa5b4; cursor:default; }
-.admin-notification-list { display:grid; }
-.admin-notification-row { display:flex; align-items:flex-start; gap:12px; padding:15px 2px; border-bottom:1px solid #e9edf3; }
-.admin-notification-row.is-selected { background:color-mix(in srgb,#4879e5 9%,transparent); }
+.admin-notification-list { display:grid;gap:10px; }
+.admin-notification-row { display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--admin-border);border-left:3px solid transparent;border-radius:11px;background:var(--admin-surface);box-shadow:0 2px 8px rgb(22 34 51 / 3%); }
+.admin-notification-row.is-unread { border-left-color:#3568d4;background:color-mix(in srgb,#3568d4 4%,var(--admin-surface)); }
+.admin-notification-row.is-selected { outline:2px solid #4879e5;outline-offset:1px; }
 .admin-notification-select { display:grid;place-items:center;min-width:26px;min-height:32px;cursor:pointer; }
 .admin-notification-select input { width:18px;height:18px;accent-color:#3568d4; }
 .admin-notifications-selected { color:#315fc0;font-size:12px;font-weight:700; }
 .admin-notifications-heading button { min-height:38px;padding-inline:12px;font-size:12px; }
 .admin-notification-row:first-child { border-top:1px solid #e9edf3; }
-.admin-notification-icon { width:25px; height:25px; flex:0 0 25px; display:grid; place-items:center; color:#4268b1; font-size:15px; }
+.admin-notification-icon { width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#edf3ff;color:#4268b1;font-size:15px; }
 .admin-notification-icon--leave { color:#a37822; }
 .admin-notification-icon--attendance { color:#31805d; }
 .admin-notification-icon--employee { color:#7650a6; }
@@ -19,15 +21,15 @@
 .admin-notification-content h2 { margin:0; color:#293b53; font-size:15px; font-weight:700; line-height:1.4; }
 .admin-notification-content p { margin:5px 0; color:#68788e; font-size:13px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
 .admin-notification-content time { color:#8996a8; font-size:11px; }
-.admin-notification-read-indicator { width:7px; height:7px; flex:0 0 7px; margin-top:5px; border-radius:50%; background:#2d65d4; }
+.admin-notification-read-indicator { width:8px;height:8px;flex:0 0 8px;margin-top:7px;border-radius:50%;background:#2d65d4; }
 .admin-notification-read-indicator.is-read { background:#d6dce5; }
-.admin-notification-open { padding:4px 0; border:0; background:none; color:#315fc0; font-size:10px; cursor:pointer; white-space:nowrap; }
-.admin-notifications-empty { padding:22px 0; color:#7d899a; font-size:11px; }
+.admin-notification-open { align-self:center;padding:7px 9px;border:1px solid var(--admin-border);border-radius:7px;background:var(--admin-surface);color:#315fc0;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap; }
+.admin-notifications-empty { margin:0;padding:36px 20px;border:1px dashed var(--admin-border);border-radius:12px;background:var(--admin-surface);color:#7d899a;font-size:13px;text-align:center; }
 .admin-notifications-error { color:#b75c4a; font-size:11px; }
 .admin-notifications-success { color:#267148;font-size:12px; }.admin-notifications-delete-all{margin-left:0}.admin-app-shell[data-theme="dark"] .admin-notifications-success{color:#9de0b7}
 .admin-app-shell[data-theme="dark"] .admin-notifications-heading h1,.admin-app-shell[data-theme="dark"] .admin-notification-content h2 { color:#e4ebf5; }
 .admin-app-shell[data-theme="dark"] .admin-notifications-mark-all { color:#9bb8f3; }
-.admin-app-shell[data-theme="dark"] .admin-notification-row,.admin-app-shell[data-theme="dark"] .admin-notification-row:first-child { border-color:#2a3950; }
+.admin-app-shell[data-theme="dark"] .admin-notification-row { border-color:#2a3950; }.admin-app-shell[data-theme="dark"] .admin-notification-row.is-unread { border-left-color:#7599f1;background:color-mix(in srgb,#7599f1 8%,var(--admin-surface)); }.admin-app-shell[data-theme="dark"] .admin-notification-icon { background:#233958;color:#9bb8f3; }.admin-app-shell[data-theme="dark"] .admin-notifications-unread { background:#233958;color:#b7cbff; }.admin-app-shell[data-theme="dark"] .admin-notification-open { border-color:#35465f;background:#172337;color:#a9c1ff; }
 .admin-app-shell[data-theme="dark"] .admin-notification-content p,.admin-app-shell[data-theme="dark"] .admin-notification-content time,.admin-app-shell[data-theme="dark"] .admin-notifications-unread,.admin-app-shell[data-theme="dark"] .admin-notifications-empty { color:#a2b0c4; }
-@media(max-width:620px){.admin-notifications-heading{flex-wrap:wrap}.admin-notifications-heading h1{width:100%}.admin-notifications-mark-all{margin-left:0}.admin-notifications-delete-all{margin-left:auto}}
-@media (max-width:600px) { .admin-notification-row { gap:8px; flex-wrap:wrap; } .admin-notification-content { flex-basis:calc(100% - 38px); } .admin-notification-read-indicator { margin-left:33px; } }
+@media(max-width:620px){.admin-notifications-heading{padding:14px}.admin-notifications-heading h1{width:100%}.admin-notifications-heading button{flex:1 1 auto}.admin-notifications-delete-all{margin-left:0}}
+@media (max-width:600px) { .admin-notification-row { gap:8px; flex-wrap:wrap; }.admin-notification-content { flex:1 1 calc(100% - 58px); }.admin-notification-open { margin-left:2px; }.admin-notification-read-indicator { margin-left:44px; } }

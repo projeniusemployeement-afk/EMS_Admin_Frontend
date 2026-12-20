@@ -80,7 +80,6 @@ export default function AttendancePage({ employees = [] }) {
   const [photoRecord, setPhotoRecord] = useState(null);
   const [detailRecord, setDetailRecord] = useState(null);
   const [editingRecord, setEditingRecord] = useState(null);
-  const [creatingManual, setCreatingManual] = useState(false);
   const [correctionRequests, setCorrectionRequests] = useState([]);
   const [requestDecision, setRequestDecision] = useState({});
   useEffect(() => {
@@ -198,13 +197,6 @@ export default function AttendancePage({ employees = [] }) {
   const auditPageTokens = auditPages <= 7 ? Array.from({ length: auditPages }, (_, index) => index + 1) : [1, ...(auditStartPage > 2 ? ["ellipsis-left"] : []), ...Array.from({ length: auditEndPage - auditStartPage + 1 }, (_, index) => auditStartPage + index), ...(auditEndPage < auditPages - 1 ? ["ellipsis-right"] : []), auditPages];
   async function saveAttendanceCorrection(body) {
     try {
-      if (creatingManual) {
-        const saved = normalizeRangeAttendance(await adminApi.createManualAttendanceCorrection(body));
-        setRange(current => ({ from: current.from > body.date ? body.date : current.from, to: current.to < body.date ? body.date : current.to }));
-        setRangeAttendance(current => [...current.filter(item => !(item.employeeId === saved.employeeId && item.date === saved.date)), saved]);
-        setCreatingManual(false);
-        return true;
-      }
       const saved = await adminApi.correctAttendance(editingRecord.id, body);
       const next = normalizeRangeAttendance(saved);
       setRangeAttendance(current => current.map(item => item.id === next.id ? next : item));
@@ -258,7 +250,6 @@ export default function AttendancePage({ employees = [] }) {
         <h2>Attendance records</h2>
         <p>Review recorded check-ins and administrator corrections.</p>
       </div>
-      <button type="button" className="admin-button admin-button--primary" onClick={() => setCreatingManual(true)}>Manually mark present</button>
     </div>
     <div className="admin-card-body">
       <div className="admin-toolbar admin-attendance-toolbar">
@@ -319,7 +310,7 @@ export default function AttendancePage({ employees = [] }) {
         <label className="admin-field">Search admin name or ID<input value={auditFilters.adminSearch} onChange={event => { setAuditFilters(current => ({ ...current, adminSearch: event.target.value })); setAuditPage(1); }} /></label>
         <label className="admin-field">Attendance date from<DateDmyInput ariaLabel="audit attendance start date" value={auditFilters.from} onChange={from => { setAuditFilters(current => ({ ...current, from })); setAuditPage(1); }} /></label>
         <label className="admin-field">Attendance date to<DateDmyInput ariaLabel="audit attendance end date" value={auditFilters.to} onChange={to => { setAuditFilters(current => ({ ...current, to })); setAuditPage(1); }} /></label>
-        <label className="admin-field">Action type<select value={auditFilters.action} onChange={event => { setAuditFilters(current => ({ ...current, action: event.target.value })); setAuditPage(1); }}><option value="">All actions</option><option value="updated">Attendance updated</option><option value="manual_created">Admin manually marked attendance</option></select></label>
+        <label className="admin-field">Action type<select value={auditFilters.action} onChange={event => { setAuditFilters(current => ({ ...current, action: event.target.value })); setAuditPage(1); }}><option value="">All actions</option><option value="updated">Attendance updated</option></select></label>
         <button className="admin-button admin-button--secondary admin-attendance-audit-clear" type="button" onClick={() => { setAuditFilters({ employeeSearch: "", adminSearch: "", from: "", to: "", action: "" }); setAuditPage(1); }}>Clear filters</button>
       </div>
       {auditHistorySince && <p className="admin-attendance-history-note">Recorded audit history available since {formatDateDMY(auditHistorySince)}.</p>}{auditError && <p className="admin-form-error" role="alert">{auditError}</p>}
@@ -330,7 +321,6 @@ export default function AttendancePage({ employees = [] }) {
   {photoRecord && <AttendancePhotoPreview record={photoRecord} onClose={() => setPhotoRecord(null)} />}
   {detailRecord && <AttendanceRecordDetails record={detailRecord} onClose={() => setDetailRecord(null)} />}
   {editingRecord && <AttendanceCorrection record={editingRecord} onClose={() => setEditingRecord(null)} onSave={saveAttendanceCorrection} />}
-  {creatingManual && <AttendanceCorrection employees={employees} onClose={() => setCreatingManual(false)} onSave={saveAttendanceCorrection} />}
   {auditDetail && <AttendanceAuditDetails item={auditDetail} onClose={() => setAuditDetail(null)} />}
 </>;
 }
