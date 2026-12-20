@@ -199,7 +199,7 @@ export default function AppRoutes() {
     const params = new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== "" && value !== undefined));
     const result = await adminApi.request(`/users/accounts?${params}`, { includeMeta: true });
     const rows = Array.isArray(result?.data) ? result.data.map(normalizeUser) : [];
-    const pagination = { pages: result?.pagination?.pages || 1, total: result?.pagination?.total || 0 };
+    const pagination = { pages: result?.pagination?.pages || 1, total: result?.pagination?.total || 0, departments: result?.departments || [] };
     if (requestId === accountSearchRequestRef.current) setAccounts(rows);
     return pagination;
   }, []);

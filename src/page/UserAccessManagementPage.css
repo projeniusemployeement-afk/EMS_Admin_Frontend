@@ -7,8 +7,19 @@
 .admin-user-access-page .admin-account-filters input[type="search"] { flex: 1 1 260px;min-width:210px;max-width:420px; }
 .admin-user-access-page .admin-account-filters select { flex: 0 1 150px; }
 .admin-app-shell[data-theme="dark"] .admin-user-access-page .admin-account-filters { border-color: var(--admin-border); background: var(--admin-soft); }
+.admin-user-access-page .admin-account-filters .admin-access-custom-department { flex:1 1 150px;max-width:220px; }
+.admin-account-view { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px; }
+.admin-account-view section { min-width:0;padding:16px 0;border-bottom:1px solid var(--admin-border); }
+.admin-account-view h3 { margin:0 0 12px;color:var(--admin-text);font-size:13px;font-weight:750; }
+.admin-account-view dl { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0; }
+.admin-account-view dl>div { min-width:0; }
+.admin-account-view dt { margin-bottom:4px;color:var(--admin-muted);font-size:11px;font-weight:650; }
+.admin-account-view dd { margin:0;color:var(--admin-text);font-size:13px;line-height:1.45;overflow-wrap:anywhere; }
+.admin-account-view .admin-account-permissions { grid-column:1/-1; }
 @media(max-width:900px) { .admin-user-access-page .admin-account-filters select { flex: 1 1 130px; } }
 @media(max-width:650px) {
+  .admin-account-view { grid-template-columns:1fr; }
+  .admin-account-view dl { grid-template-columns:minmax(0,1fr); }
   .admin-user-access-page .admin-account-filters { align-items: stretch; }
   .admin-user-access-page .admin-account-filters input[type="search"], .admin-user-access-page .admin-account-filters select { flex: 1 1 100%; min-width: 0; }
   .admin-user-access-page .admin-account-filters button { width: 100%; }

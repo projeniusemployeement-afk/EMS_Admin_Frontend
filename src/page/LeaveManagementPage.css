@@ -11,7 +11,9 @@
   gap: 12px;
   margin: 0;
 }
-.admin-leave-primary-filters { grid-template-columns: minmax(220px, 1fr) minmax(145px, .38fr) minmax(155px, .42fr); }
+.admin-leave-primary-filters { grid-template-columns: minmax(230px, .85fr) minmax(145px, .55fr) minmax(145px, .55fr) minmax(150px, .55fr); }
+.admin-leave-primary-filters .admin-leave-search { width:100%;max-width:380px; }
+.admin-leave-primary-filters .admin-leave-custom-department { min-width:0;width:100%;min-height:42px;padding:8px 10px;border:1px solid var(--admin-input-border,var(--admin-border));border-radius:8px;background:var(--admin-raised,var(--admin-surface));color:var(--admin-text);font:inherit; }
 .admin-leave-date-filters { grid-template-columns: repeat(4, minmax(130px, 1fr)) auto; }
 .admin-leave-pagination { justify-content:space-between; margin-top:16px; font-size:10px; line-height:1.5; color:var(--admin-muted); }
 .admin-leave-pagination > span { font-size:10px; line-height:1.5; font-weight:400; }
@@ -30,4 +32,5 @@
 .admin-leave-date-filters input[type="date"] { color-scheme: light; }
 .dark .admin-leave-date-filters input[type="date"], [data-theme="dark"] .admin-leave-date-filters input[type="date"] { color-scheme: dark; }
 @media (max-width: 1050px) { .admin-leave-date-filters { grid-template-columns: repeat(2, minmax(140px, 1fr)); } .admin-leave-date-filters .admin-button { justify-self: start; } }
+@media (max-width: 1050px) { .admin-leave-primary-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }.admin-leave-primary-filters .admin-leave-search { max-width:none; } }
 @media (max-width: 640px) { .admin-leave-filter-panel { padding: 12px; } .admin-leave-primary-filters, .admin-leave-date-filters { grid-template-columns: minmax(0, 1fr); } .admin-leave-date-filters .admin-button { width: 100%; } .admin-leave-pagination { align-items:flex-start; flex-direction:column; gap:10px; } .admin-leave-pagination > div { flex-wrap:wrap; } }
