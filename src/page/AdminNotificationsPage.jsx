@@ -68,7 +68,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     }
   }
   async function deleteItem(item) {
-    if (!window.confirm(`Delete notification â€œ${item.title}â€?`)) return;
+    if (!window.confirm(`Delete notification Ã¢â‚¬Å“${item.title}Ã¢â‚¬Â?`)) return;
     const previous = items;
     setItems(current => current.filter(row => row.id !== item.id));
     try {
@@ -110,13 +110,19 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
 
   return <section className="admin-notifications-page">
     <header className="admin-notifications-heading">
-      <div className="admin-notifications-title"><h1>Notifications</h1><p>Stay up to date with activity across your workspace.</p></div>
+      <div className="admin-notifications-title"><h1>Notifications</h1><p>Stay informed about important workspace activities.</p></div>
       <div className="admin-notifications-summary"><span className="admin-notifications-unread">{unreadCount} unread</span><span className="admin-notifications-selected">{selectedCount} selected</span></div>
-      <div className="admin-notifications-actions"><button type="button" className="admin-notifications-mark-all" onClick={selectAll} disabled={!items.length || selectedCount === items.length}>Select all</button><button type="button" className="admin-notifications-mark-all" onClick={deselectAll} disabled={!selectedCount}>Deselect all</button><button type="button" className="admin-button admin-button--danger" onClick={deleteSelected} disabled={!selectedCount || deletingSelected}>{deletingSelected ? "Deleting…" : `Delete selected${selectedCount ? ` (${selectedCount})` : ""}`}</button><button type="button" className="admin-notifications-mark-all" onClick={markAllRead} disabled={!unreadCount}>Mark all as read</button><button type="button" className="admin-button admin-button--danger admin-notifications-delete-all" onClick={deleteAll} disabled={!items.length || deletingAll}>{deletingAll ? "Deleting…" : "Delete all"}</button></div>
+      <div className="admin-notifications-actions">
+        <button type="button" className="admin-notifications-action" onClick={selectAll} disabled={!items.length || selectedCount === items.length}>Select All</button>
+        <button type="button" className="admin-notifications-action" onClick={deselectAll} disabled={!selectedCount}>Deselect All</button>
+        <button type="button" className="admin-notifications-action is-destructive" onClick={deleteSelected} disabled={!selectedCount || deletingSelected}>{deletingSelected ? "Deleting..." : `Delete Selected${selectedCount ? ` (${selectedCount})` : ""}`}</button>
+        <button type="button" className="admin-notifications-action is-primary" onClick={markAllRead} disabled={!unreadCount}>Mark All as Read</button>
+        <button type="button" className="admin-notifications-action is-destructive" onClick={deleteAll} disabled={!items.length || deletingAll}>{deletingAll ? "Deleting…" : "Delete All"}</button>
+      </div>
     </header>
     {notice && <p className="admin-notifications-success" role="status">{notice}</p>}
     {error && <p className="admin-notifications-error" role="alert">{error}</p>}
-    {loading ? <p className="admin-notifications-empty" role="status">Loading notificationsâ€¦</p> : items.length ? <div className="admin-notification-list">{items.map(item => <article key={item.id} className={`admin-notification-row ${item.read ? "is-read" : "is-unread"} ${selected.has(item.id) ? "is-selected" : ""}`}>
+    {loading ? <p className="admin-notifications-empty" role="status">Loading notifications...</p> : items.length ? <div className="admin-notification-list">{items.map(item => <article key={item.id} className={`admin-notification-row ${item.read ? "is-read" : "is-unread"} ${selected.has(item.id) ? "is-selected" : ""}`}>
       <label className="admin-notification-select"><input type="checkbox" checked={selected.has(item.id)} onChange={() => setSelected(current => { const next = new Set(current); next.has(item.id) ? next.delete(item.id) : next.add(item.id); return next; })} aria-label={`Select ${item.title}`} /></label>
       <span className={`admin-notification-icon admin-notification-icon--${item.kind}`} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{notificationIcons[item.kind] || notificationIcons.system}</svg></span>
       <div className="admin-notification-content">
