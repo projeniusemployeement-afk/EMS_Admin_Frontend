@@ -124,10 +124,8 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
         <p>{item.body}</p>
         <time dateTime={item.time}>{new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }).format(new Date(item.time))}</time>
       </div>
-      <span className={`admin-notification-read-indicator ${item.read ? "is-read" : "is-unread"}`} aria-label={item.read ? "Read" : "Unread"} title={item.read ? "Read" : "Unread"} />
-      {destinations.has(item.actionUrl) && <button type="button" className="admin-notification-open" onClick={() => openNotification(item)}>Open</button>}
-      {item.read ? <button type="button" className="admin-notification-open" onClick={() => markUnread(item)}>Mark unread</button> : <button type="button" className="admin-notification-open" onClick={() => markRead(item)}>Mark read</button>}
-      <button type="button" className="admin-notification-open" aria-label={`Delete ${item.title}`} onClick={() => deleteItem(item)}>Delete</button>
+      <div className="admin-notification-primary-actions"><span className={`admin-notification-read-indicator ${item.read ? "is-read" : "is-unread"}`} aria-label={item.read ? "Read" : "Unread"} title={item.read ? "Read" : "Unread"} />{destinations.has(item.actionUrl) && <button type="button" className="admin-notification-open" onClick={() => openNotification(item)}>Open</button>}</div>
+      <div className="admin-notification-secondary-actions">{item.read ? <button type="button" className="admin-notification-open" onClick={() => markUnread(item)}>Mark as Unread</button> : <button type="button" className="admin-notification-open" onClick={() => markRead(item)}>Mark as Read</button>}<button type="button" className="admin-notification-open admin-notification-delete" onClick={() => deleteItem(item)}>Delete</button></div>
     </article>)}</div> : <p className="admin-notifications-empty">No notifications yet.</p>}
   </section>;
 }
