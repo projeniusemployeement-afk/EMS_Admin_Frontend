@@ -13,6 +13,7 @@ const blank = {
   designation: "",
   joinedDate: "",
   phone: "",
+  workLocation: "",
   role: "admin",
   status: "active",
   permissions: {},
@@ -75,7 +76,7 @@ export default function AccountForm({
       designation: (form.designation === "Other" ? form.customDesignation : form.designation).trim(),
       joinedDate: form.joinedDate || "",
       phone: form.phone.trim(),
-      ...(editing ? { workLocation: form.workLocation || "" } : {}),
+      workLocation: form.workLocation || "",
       ...(!editing ? { role: staffOnly ? "staff" : form.role, status: form.status, permissions: staffOnly ? {} : form.role === "admin" ? form.permissions ?? {} : {} } : (!statusReadOnly ? { status: form.status } : {}))
     };
     setSaving(true);
@@ -134,7 +135,7 @@ export default function AccountForm({
     {form.designation === "Other" && <label className="admin-field">Custom designation<input value={form.customDesignation || ""} onChange={change("customDesignation")} required /></label>}
     <label className="admin-field">Date of Joining<input type="date" value={form.joinedDate || ""} onChange={change("joinedDate")} required={!editing && form.role === "staff"} /><small>{form.role === "staff" ? "Required for employee accounts." : "Optional for Admin accounts."}</small></label>
     <label className="admin-field">Phone number<input type="tel" inputMode="numeric" autoComplete="tel" value={form.phone || ""} onChange={event => setForm(current => ({ ...current, phone: event.target.value.replace(/\D/g, "").slice(0, 10) }))} maxLength="10" minLength="10" pattern="\d{10}" title="Enter exactly 10 digits." required aria-invalid={Boolean(form.phone && !/^\d{10}$/.test(form.phone))} /><small>Enter exactly 10 digits.</small></label>
-    {editing && <label className="admin-field">Work location<input value={form.workLocation || ""} maxLength="120" onChange={change("workLocation")} placeholder="Enter work location if available" /></label>}
+    <label className="admin-field">Work location<input value={form.workLocation || ""} maxLength="120" onChange={change("workLocation")} placeholder="Enter work location if available" /></label>
     {editing ? <label className="admin-field">Role{statusReadOnly ? <input className="admin-generated-input" value={form.role === "staff" ? "Staff" : "Admin"} readOnly /> : <select value={form.role} onChange={changeRole}><option value="admin">Admin</option><option value="staff">Staff</option></select>}</label> : !staffOnly && <label className="admin-field">Role<select value={form.role} onChange={changeRole}>
         {!staffOnly && <option value="admin">Admin</option>}
         <option value="staff">Staff</option>
