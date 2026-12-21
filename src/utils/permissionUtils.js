@@ -47,6 +47,10 @@ export const ADMIN_PAGES = [{
   id: "user-access",
   label: "User access",
   path: "/user-access"
+}, {
+  id: "support-requests",
+  label: "Support Requests",
+  path: "/support-requests"
 }];
 export function canAccessPage(account, pageId) {
   if (!isAdminPortalAccount(account)) return false;

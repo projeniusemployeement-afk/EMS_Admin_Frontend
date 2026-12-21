@@ -167,7 +167,7 @@ export default function AppRoutes() {
   async function setEventStatus(id, status) { const item = events.find(event => event.id === id); return item ? saveEvent({ ...item, status }) : false; }
   async function updateAccount(id, changes, options = {}) { try {
     if (id === account?.id) { const result = options.onError ? await adminApi.request("/users/me", { method: "PATCH", body: changes }) : await mutate("/users/me", "PATCH", changes); const next = normalizeUser(result.user); setAccount(next); if (options.onError) setDataError(""); return next; }
-    const profile = Object.fromEntries(["name", "email", "department", "designation", "joinedDate", "phone"].filter(key => key in changes).map(key => [key, changes[key]]));
+    const profile = Object.fromEntries(["name", "email", "department", "designation", "joinedDate", "phone", "workLocation"].filter(key => key in changes).map(key => [key, changes[key]]));
     let result = accounts.find(user => user.id === id);
     if (Object.keys(profile).length) result = await mutate(`/users/accounts/${id}`, "PATCH", profile);
     if ("permissions" in changes) result = await mutate(`/users/accounts/${id}/permissions`, "PATCH", { permissions: changes.permissions });

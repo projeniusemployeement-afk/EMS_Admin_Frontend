@@ -12,6 +12,7 @@ import AdminProfilePage from "../page/AdminProfilePage.jsx";
 import SettingsPage from "../page/AdminSettingsPage.jsx";
 import UserAccessPage from "../page/UserAccessManagementPage.jsx";
 import AccessDeniedPage from "../page/AccessDeniedPage.jsx";
+import SupportRequestsPage from "../page/SupportRequestsPage.jsx";
 export const routeConfig = [{
   path: "/home",
   label: "Home",
@@ -90,6 +91,12 @@ export const routeConfig = [{
   group: "Administration",
   page: UserAccessPage,
   permission: "/user-access"
+}, {
+  path: "/support-requests",
+  label: "Support Requests",
+  group: "Administration",
+  page: SupportRequestsPage,
+  permission: "/support-requests"
 }];
 export const routePages = Object.fromEntries(routeConfig.map(route => [route.path, route.page]));
 export const AccessDenied = AccessDeniedPage;
