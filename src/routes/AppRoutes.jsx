@@ -159,6 +159,39 @@ export default function AppRoutes() {
   }, [account, refreshUnreadNotifications]);
   const fail = error => { setDataError(error.message || "The request could not be completed."); return false; };
   async function mutate(pathname, method, body) { try { const result = await adminApi.request(pathname, { method, body }); setDataError(""); return result; } catch (error) { fail(error); throw error; } }
+  async function fetchEmployeeByAccountId(employeeId) {
+    const result = await adminApi.request(`/users/employees?q=${encodeURIComponent(employeeId)}&page=1&limit=10`, { includeMeta: true });
+    return (result?.data || []).find(item => String(item.employeeId || "").toLowerCase() === String(employeeId || "").toLowerCase()) || null;
+  }
+  function syncEmployeeAccount(saved, previousRole) {
+    if (!canAccessPage(account, "employees")) return;
+    if (previousRole === "staff" && saved.role !== "staff") {
+      setEmployees(current => current.filter(employee => String(employee.userId) !== String(saved._id) && String(employee.employeeId).toLowerCase() !== String(saved.employeeId).toLowerCase()));
+      return;
+    }
+    if (saved.role !== "staff") return;
+    const existing = employees.find(employee => String(employee.userId) === String(saved._id) || String(employee.employeeId).toLowerCase() === String(saved.employeeId).toLowerCase());
+    if (!existing) {
+      void fetchEmployeeByAccountId(saved.employeeId).then(item => {
+        if (item) setEmployees(current => [normalizeEmployee(item), ...current.filter(employee => String(employee._id) !== String(item._id))]);
+      }).catch(fail);
+      return;
+    }
+    setEmployees(current => current.map(employee => String(employee._id) !== String(existing._id) ? employee : normalizeEmployee({
+      ...employee,
+      employeeId: saved.employeeId,
+      loginId: saved.loginId,
+      userId: saved._id,
+      name: saved.name,
+      email: saved.email,
+      department: saved.department,
+      designation: saved.designation,
+      joinedDate: saved.joinedDate || "",
+      phone: saved.phone || "",
+      workLocation: saved.workLocation || "",
+      status: employee.status === "On leave" ? "On leave" : saved.status === "active" ? "Active" : "Inactive"
+    })));
+  }
   async function updateEmployee(item) { try { const saved = await mutate(`/users/employees/${encodeURIComponent(item._id || employees.find(employee => employee.id === item.id)?._id)}`, "PATCH", { ...item, employeeId: item.employeeId || item.id }); setEmployees(current => current.map(employee => employee.id === item.id ? normalizeEmployee(saved) : employee)); setSelectedEmployee(null); setNotice("Employee details updated."); return true; } catch { return false; } }
   async function reviewLeave(id, status, reason) { try { const saved = await mutate(`/leaves/${id}/review`, "PATCH", { status, reason }); setLeaves(current => current.map(item => item.id === id ? normalizeLeave(saved) : item)); setNotice(`Leave request ${status.toLowerCase()}.`); return true; } catch { return false; } }
   async function reviewLeaveCancellation(id, status, reason) { try { const saved = await mutate(`/leaves/${id}/cancellation-review`, "PATCH", { status, reason }); setLeaves(current => current.map(item => item.id === id ? normalizeLeave(saved) : item)); setNotice(`Leave cancellation ${status.toLowerCase()}.`); return true; } catch { return false; } }
@@ -167,19 +200,15 @@ export default function AppRoutes() {
   async function setEventStatus(id, status) { const item = events.find(event => event.id === id); return item ? saveEvent({ ...item, status }) : false; }
   async function updateAccount(id, changes, options = {}) { try {
     if (id === account?.id) { const result = options.onError ? await adminApi.request("/users/me", { method: "PATCH", body: changes }) : await mutate("/users/me", "PATCH", changes); const next = normalizeUser(result.user); setAccount(next); if (options.onError) setDataError(""); return next; }
-    const profile = Object.fromEntries(["name", "email", "department", "designation", "joinedDate", "phone", "workLocation"].filter(key => key in changes).map(key => [key, changes[key]]));
+    const profile = Object.fromEntries(["name", "email", "department", "designation", "joinedDate", "phone", "workLocation", "role"].filter(key => key in changes).map(key => [key, changes[key]]));
     let result = accounts.find(user => user.id === id);
     if (Object.keys(profile).length) result = await mutate(`/users/accounts/${id}`, "PATCH", profile);
     if ("permissions" in changes) result = await mutate(`/users/accounts/${id}/permissions`, "PATCH", { permissions: changes.permissions });
     if ("status" in changes) result = await mutate(`/users/accounts/${id}/status`, "PATCH", { status: changes.status });
-    setAccounts(current => current.map(user => user.id === id ? normalizeUser(result) : user));
-    if (result?.role === "staff" && (Object.keys(profile).length || "status" in changes)) {
-      try {
-        const [freshAccounts] = await Promise.all([getAll("/users/accounts"), refreshData(account)]);
-        setAccounts(freshAccounts.map(normalizeUser));
-      } catch { setDataError("Account changes were saved, but some portal views could not refresh. Reopen the page or retry the connection."); }
-    }
-    return result;
+    const saved = normalizeUser(result);
+    setAccounts(current => current.map(user => user.id === id ? saved : user));
+    syncEmployeeAccount(saved, accounts.find(user => user.id === id)?.role);
+    return saved;
   } catch (error) { options.onError?.(error); return false; } }
   const [accounts, setAccounts] = useState([]);
   const accountSearchRequestRef = useRef(0);
@@ -208,8 +237,8 @@ export default function AppRoutes() {
     if (path !== "/employees") return;
     searchAccounts({ page: 1 }).catch(fail);
   }, [account, path, searchAccounts]);
-  async function createAccount(item) { try { const saved = normalizeUser(await mutate("/users/accounts", "POST", item)); setAccounts(current => [saved, ...current]); if (saved.role === "staff" && canAccessPage(account, "employees")) setEmployees((await getAll("/users/employees")).map(normalizeEmployee)); await refreshUnreadNotifications(); return saved; } catch { return false; } }
-  async function createEmployeeAccount(item) { try { const saved = normalizeUser(await mutate("/users/employees", "POST", { ...item, role: "staff", permissions: {} })); setAccounts(current => [saved, ...current]); setEmployees((await getAll("/users/employees")).map(normalizeEmployee)); await refreshUnreadNotifications(); return saved; } catch { return false; } }
+  async function createAccount(item) { try { const saved = normalizeUser(await mutate("/users/accounts", "POST", item)); setAccounts(current => [saved, ...current]); syncEmployeeAccount(saved); return saved; } catch { return false; } }
+  async function createEmployeeAccount(item) { try { const saved = normalizeUser(await mutate("/users/employees", "POST", { ...item, role: "staff", permissions: {} })); setAccounts(current => [saved, ...current]); syncEmployeeAccount(saved); return saved; } catch { return false; } }
   async function resetAccountPassword(id, details) { try { await mutate(`/users/accounts/${encodeURIComponent(id)}/password`, "PUT", details); return true; } catch { return false; } }
   async function logout() { try { await logoutAdmin(); } catch (error) { fail(error); } finally { setAccount(null); navigate("/login"); } }
   const uiAccount = account;

@@ -123,6 +123,106 @@
   background: var(--admin-surface, #fff);
 }
 
+.admin-account-review-modal {
+  width: min(100%, 680px);
+  max-height: min(90dvh, 760px);
+  overflow: auto;
+}
+
+.admin-account-review-modal .admin-modal-header {
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 16px 24px;
+}
+
+.admin-account-review-modal .admin-modal-header h2 {
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.admin-account-review-modal .admin-account-review-close {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--admin-border, #dce3ed);
+  border-radius: 50%;
+  background: var(--admin-soft, #f2f5f8);
+  color: var(--admin-text, #33445d);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.admin-account-review-modal .admin-account-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  padding: 22px 24px 14px;
+}
+
+.admin-account-review-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 68px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid var(--admin-border, #dce3ed);
+  border-radius: 9px;
+  background: var(--admin-raised, #fff);
+}
+
+.admin-account-review-field small {
+  color: var(--admin-muted, #64748b);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.admin-account-review-field b {
+  width: 100%;
+  min-width: 0;
+  color: var(--admin-text, #17243a);
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.admin-account-review-modal .admin-account-review-hint,
+.admin-account-review-modal .admin-account-review-error {
+  margin: 0 24px 12px;
+}
+
+.admin-account-review-modal .admin-account-review-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: auto 0 0;
+  padding: 17px 24px 26px;
+  border-top: 1px solid var(--admin-border, #dce3ed);
+  background: var(--admin-surface, #fff);
+}
+
+.admin-account-review-actions .admin-button {
+  min-height: 42px;
+  white-space: normal;
+}
+
+.admin-app-shell[data-theme="dark"] .admin-account-review-field {
+  border-color: var(--admin-border, #35465f);
+  background: var(--admin-raised, #1b2a40);
+}
+
+.admin-app-shell[data-theme="dark"] .admin-account-review-field small { color: #b7c3d3; }
+.admin-app-shell[data-theme="dark"] .admin-account-review-field b { color: #e1e9f4; }
+.admin-app-shell[data-theme="dark"] .admin-account-review-actions { border-color: var(--admin-border, #35465f); background: var(--admin-surface, #172337); }
+
 .admin-app-shell[data-theme="dark"] .admin-account-form .admin-account-permissions h3 {
   color: #e4ebf5;
 }
@@ -149,6 +249,15 @@
     margin-left: -18px;
     padding: 12px 18px 16px;
   }
+
+  .admin-account-review-modal { max-height: calc(100dvh - 20px); }
+  .admin-account-review-modal .admin-modal-header { padding: 14px 18px; }
+  .admin-account-review-modal .admin-account-review-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 18px 12px; }
+  .admin-account-review-field { min-height: 0; padding: 10px 12px; }
+  .admin-account-review-modal .admin-account-review-hint,
+  .admin-account-review-modal .admin-account-review-error { margin-right: 18px; margin-left: 18px; }
+  .admin-account-review-modal .admin-account-review-actions { flex-direction: column-reverse; align-items: stretch; gap: 9px; padding: 13px 18px 22px; }
+  .admin-account-review-actions .admin-button { width: 100%; }
 }
 
 /* Keep every account field visibly outlined in both portal themes. */
