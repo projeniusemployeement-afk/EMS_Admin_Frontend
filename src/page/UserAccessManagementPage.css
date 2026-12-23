@@ -1,6 +1,5 @@
 .admin-user-access-page { display: grid; gap: 18px; min-width: 0; }
 .admin-user-access-page > .admin-alert { margin: 0; padding: 13px 16px; border-radius: 9px; line-height: 1.5; }
-.admin-user-access-page .admin-access-feedback { margin: 0; padding: 12px 15px; border: 1px solid var(--admin-border); border-radius: 9px; background: var(--admin-surface); }
 .admin-user-access-page > .admin-card { min-width: 0; overflow: hidden; }
 .admin-user-access-page .admin-card-header { background: var(--admin-surface); }
 .admin-user-access-page .admin-account-filters { display: flex; gap: 10px; margin: 0; padding: 15px 18px; border-bottom: 1px solid var(--admin-border); background: var(--admin-soft); }
@@ -16,6 +15,11 @@
 .admin-account-view dt { margin-bottom:4px;color:var(--admin-muted);font-size:11px;font-weight:650; }
 .admin-account-view dd { margin:0;color:var(--admin-text);font-size:13px;line-height:1.45;overflow-wrap:anywhere; }
 .admin-account-view .admin-account-permissions { grid-column:1/-1; }
+.admin-access-toast { position:fixed; z-index:1200; top:84px; right:24px; width:min(380px,calc(100vw - 32px)); padding:14px 16px; border:1px solid var(--admin-border); border-left-width:4px; border-radius:9px; background:var(--admin-surface); color:var(--admin-text); box-shadow:0 12px 32px rgb(21 34 54 / 18%); font-size:13px; font-weight:650; line-height:1.45; overflow-wrap:anywhere; }
+.admin-access-toast.is-success { border-left-color:#258251; }
+.admin-access-toast.is-error { border-left-color:#b3443e; }
+.admin-app-shell[data-theme="dark"] .admin-access-toast.is-success { border-left-color:#58b781; }
+.admin-app-shell[data-theme="dark"] .admin-access-toast.is-error { border-left-color:#e47b73; }
 @media(max-width:900px) { .admin-user-access-page .admin-account-filters select { flex: 1 1 130px; } }
 @media(max-width:650px) {
   .admin-account-view { grid-template-columns:1fr; }
@@ -24,3 +28,4 @@
   .admin-user-access-page .admin-account-filters input[type="search"], .admin-user-access-page .admin-account-filters select { flex: 1 1 100%; min-width: 0; }
   .admin-user-access-page .admin-account-filters button { width: 100%; }
 }
+@media(max-width:480px) { .admin-access-toast { top:78px; right:12px; width:calc(100vw - 24px); } }

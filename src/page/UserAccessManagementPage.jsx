@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import Pagination from "../components/common/Pagination/Pagination.jsx";
 import Modal from "../components/common/Modal/Modal.jsx";
@@ -20,9 +20,10 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   const [draft, setDraft] = useState({});
   const [confirm, setConfirm] = useState(null);
   const [confirmingStatus, setConfirmingStatus] = useState(false);
-  const [operationError, setOperationError] = useState("");
   const [resetting, setResetting] = useState(null);
-  const [feedback, setFeedback] = useState("");
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+  const [savingPermissions, setSavingPermissions] = useState(false);
   const [query, setQuery] = useState("");
   const [portalFilter, setPortalFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -36,6 +37,14 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   const [accountPages, setAccountPages] = useState(1);
   const [accountTotal, setAccountTotal] = useState(0);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
+
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  function notify(type, message) {
+    setToast(current => current?.type === type && current.message === message ? current : { type, message });
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 3600);
+  }
 
 
   useEffect(() => {
@@ -52,17 +61,22 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
 
   function startPermissions(item) {
     if (item.role !== "admin") return;
-    setFeedback("");
     setSelected(item);
     setDraft(Object.fromEntries(ADMIN_PAGES.map(page => [page.id, item.permissions?.[page.id] === true])));
   }
 
   async function savePermissions() {
-    if (!isSuperAdmin || selected?.role !== "admin") return;
-    const saved = await updateAccount(selected.id, { permissions: draft });
-    if (!saved) return;
-    setSelected(null);
-    setFeedback(`Permissions updated for ${selected.name}.`);
+    if (!isSuperAdmin || selected?.role !== "admin" || savingPermissions) return;
+    setSavingPermissions(true);
+    try {
+      const saved = await updateAccount(selected.id, { permissions: draft }, { onError: error => notify("error", error.message || "Permissions could not be updated. Please try again.") });
+      if (!saved) return;
+      const name = selected.name;
+      setSelected(null);
+      notify("success", `Permissions updated for ${name}.`);
+    } finally {
+      setSavingPermissions(false);
+    }
   }
 
   function setAllPermissions(enabled) {
@@ -71,26 +85,23 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
 
   async function finishCreate(item) {
     if (!canCreateStaff || (!isSuperAdmin && item.role !== "staff")) return false;
-    const saved = await createAccount(item);
+    const saved = await createAccount(item, { onError: error => notify("error", error.message || "The account could not be created. Please try again.") });
     if (!saved) return false;
     setCreating(false);
-    setFeedback(item.role === "staff"
-      ? `Staff Portal account created with Employee ID ${saved.employeeId}. The server stored a password hash; the initial password was not retained in this browser or delivered to the employee.`
-      : "Admin account created. The server stored a password hash; the initial password is no longer available in this browser.");
+    notify("success", item.role === "staff" ? `Staff Portal account created successfully (${saved.employeeId}). The password was not retained or delivered; share it securely.` : "Admin account created successfully. The password is no longer available in this browser; share it securely.");
     return true;
   }
 
   return <div className="admin-user-access-page">
-    <PageHeader title="User access" description={isSuperAdmin ? "Manage administrator and Staff Portal accounts and Admin page permissions." : "Create Staff Portal employee accounts."} actionLabel={canCreateStaff ? (isSuperAdmin ? "Create Account" : "Create Staff Account") : undefined} onAction={() => { setFeedback(""); setCreating(true); }} />
+    <PageHeader title="User access" description={isSuperAdmin ? "Manage administrator and Staff Portal accounts and Admin page permissions." : "Create Staff Portal employee accounts."} actionLabel={canCreateStaff ? (isSuperAdmin ? "Create Account" : "Create Staff Account") : undefined} onAction={() => setCreating(true)} />
     {!isSuperAdmin && <div className="admin-alert">You can create and edit Staff Portal account details here. Admin accounts, account status, passwords, and Admin page permissions remain reserved for the Super Admin.</div>}
-    {feedback && <p className="admin-form-success admin-access-feedback" role="status">{feedback}</p>}
-    {operationError && <div className="admin-alert" role="alert">{operationError}</div>}
+    {toast && <div className={`admin-access-toast is-${toast.type}`} role={toast.type === "error" ? "alert" : "status"} aria-live={toast.type === "error" ? "assertive" : "polite"}>{toast.message}</div>}
     {(isSuperAdmin || canCreateStaff) && <section className="admin-card">
       <div className="admin-card-header"><div><h2>Portal accounts</h2><p>{accountTotal} accounts · passwords are never shown; the server stores password hashes.</p></div></div>
       <div className="admin-toolbar admin-account-filters"><input className="admin-filter-select" type="search" aria-label="Search accounts" placeholder="Search name, email, or employee ID" value={query} onChange={event => { setQuery(event.target.value); setAccountPage(1); }} /><select className="admin-filter-select" aria-label="Department filter" value={departmentFilter} onChange={event => { setDepartmentFilter(event.target.value); setCustomDepartment(""); setAccountPage(1); }}><option value="">All departments</option>{departments.map(department => <option key={department} value={department}>{department}</option>)}<option value="Other">Other</option></select>{departmentFilter === "Other" && <input className="admin-filter-select admin-access-custom-department" aria-label="Custom department filter" placeholder="Enter department" value={customDepartment} onChange={event => { setCustomDepartment(event.target.value); setAccountPage(1); }} />}<select className="admin-filter-select" aria-label="Portal filter" value={portalFilter} onChange={event => { setPortalFilter(event.target.value); setAccountPage(1); }}><option value="">All portals</option><option value="admin">Admin Portal</option><option value="staff">Staff Portal</option></select><select className="admin-filter-select" aria-label="Status filter" value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setAccountPage(1); }}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button className="admin-button admin-button--secondary" type="button" onClick={() => { setQuery(""); setDepartmentFilter(""); setCustomDepartment(""); setPortalFilter(""); setStatusFilter(""); setAccountPage(1); }}>Clear filters</button></div>
       {loadingAccounts && <p role="status">Loading accounts…</p>}
       {accountError && <div className="admin-alert" role="alert">{accountError} <button className="admin-button admin-button--secondary" type="button" onClick={() => setReloadKey(value => value + 1)}>Retry</button></div>}
-      {!loadingAccounts && !accountError && !accounts.length ? <EmptyState title={query || portalFilter || statusFilter || departmentFilter ? "No accounts match these filters" : "No accounts available"} description={query || portalFilter || statusFilter || departmentFilter ? "Adjust the search or filters to view matching accounts." : "Accounts will appear here when they are available."} /> : !loadingAccounts && !accountError && accounts.length > 0 ? <AccountTable accounts={accounts} onView={setViewing} onSelect={startPermissions} onEdit={setEditing} onToggle={item => { setFeedback(""); setOperationError(""); setConfirm(item); }} onResetPassword={setResetting} isSuperAdmin={isSuperAdmin} canManageStaff={!isSuperAdmin && canCreateStaff} /> : null}
+      {!loadingAccounts && !accountError && !accounts.length ? <EmptyState title={query || portalFilter || statusFilter || departmentFilter ? "No accounts match these filters" : "No accounts available"} description={query || portalFilter || statusFilter || departmentFilter ? "Adjust the search or filters to view matching accounts." : "Accounts will appear here when they are available."} /> : !loadingAccounts && !accountError && accounts.length > 0 ? <AccountTable accounts={accounts} onView={setViewing} onSelect={startPermissions} onEdit={setEditing} onToggle={item => setConfirm(item)} onResetPassword={setResetting} isSuperAdmin={isSuperAdmin} canManageStaff={!isSuperAdmin && canCreateStaff} /> : null}
       {!loadingAccounts && accounts.length > 0 && <Pagination page={accountPage} pages={accountPages} onPageChange={setAccountPage} />}
     </section>}
 
@@ -109,7 +120,7 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
       </div>
       <div className="admin-form-actions">
         <button type="button" className="admin-button admin-button--secondary" onClick={() => setSelected(null)}>Close</button>
-        {isSuperAdmin && <button type="button" className="admin-button admin-button--primary" onClick={savePermissions}>Save permissions</button>}
+        {isSuperAdmin && <button type="button" className="admin-button admin-button--primary" onClick={savePermissions} disabled={savingPermissions}>{savingPermissions ? "Saving permissions…" : "Save permissions"}</button>}
       </div>
     </Modal>}
 
@@ -119,18 +130,20 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
 
     {editing && (isSuperAdmin || (canCreateStaff && editing.role === "staff")) && <Modal title={`Edit account · ${editing.name}`} onClose={() => setEditing(null)} wide>
       <AccountForm initial={editing} accounts={accounts} statusReadOnly={!isSuperAdmin} onCancel={() => setEditing(null)} onSave={async item => {
-        if (!await updateAccount(editing.id, item)) return false;
+        const saved = await updateAccount(editing.id, item, { onError: error => notify("error", error.message || "Account details could not be updated. Please try again.") });
+        if (!saved) return false;
         setEditing(null);
-        setFeedback(`Account details saved for ${item.name}.`);
+        notify("success", "Account details updated successfully.");
         return true;
       }} />
     </Modal>}
 
     {resetting && isSuperAdmin && <Modal title={`Reset password · ${resetting.name}`} onClose={() => setResetting(null)}>
       <PasswordResetForm accountName={resetting.name} onCancel={() => setResetting(null)} onSave={async details => {
-        if (!await resetAccountPassword(resetting.id, details)) return false;
+        const saved = await resetAccountPassword(resetting.id, details, { onError: error => notify("error", error.message || "The password could not be reset. Please try again.") });
+        if (!saved) return false;
         setResetting(null);
-        setFeedback(`Password reset for ${resetting.name}. The new password was not retained or delivered by this page; provide it through an approved secure process.`);
+        notify("success", "Password reset successfully. Share the new password through an approved secure process; it is not retained by this page.");
         return true;
       }} />
     </Modal>}
@@ -145,12 +158,11 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
       onConfirm={async () => {
         if (!isSuperAdmin || confirmingStatus) return;
         setConfirmingStatus(true);
-        setOperationError("");
         try {
           const nextStatus = confirm.status === "active" ? "inactive" : "active";
-          const saved = await updateAccount(confirm.id, { status: nextStatus }, { onError: error => setOperationError(error.message || "The account status could not be updated. Try again.") });
+          const saved = await updateAccount(confirm.id, { status: nextStatus }, { onError: error => notify("error", error.message || "The account status could not be updated. Please try again.") });
           if (!saved) return;
-          setFeedback(`${confirm.name}'s account was ${nextStatus === "inactive" ? "deactivated" : "reactivated"}.`);
+          notify("success", nextStatus === "inactive" ? "Account deactivated successfully." : "Account reactivated successfully.");
           setConfirm(null);
         } finally {
           setConfirmingStatus(false);

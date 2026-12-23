@@ -158,7 +158,7 @@ export default function AppRoutes() {
     return () => window.clearInterval(timer);
   }, [account, refreshUnreadNotifications]);
   const fail = error => { setDataError(error.message || "The request could not be completed."); return false; };
-  async function mutate(pathname, method, body) { try { const result = await adminApi.request(pathname, { method, body }); setDataError(""); return result; } catch (error) { fail(error); throw error; } }
+  async function mutate(pathname, method, body, { reportError = true } = {}) { try { const result = await adminApi.request(pathname, { method, body }); setDataError(""); return result; } catch (error) { if (reportError) fail(error); throw error; } }
   async function fetchEmployeeByAccountId(employeeId) {
     const result = await adminApi.request(`/users/employees?q=${encodeURIComponent(employeeId)}&page=1&limit=10`, { includeMeta: true });
     return (result?.data || []).find(item => String(item.employeeId || "").toLowerCase() === String(employeeId || "").toLowerCase()) || null;
@@ -202,9 +202,9 @@ export default function AppRoutes() {
     if (id === account?.id) { const result = options.onError ? await adminApi.request("/users/me", { method: "PATCH", body: changes }) : await mutate("/users/me", "PATCH", changes); const next = normalizeUser(result.user); setAccount(next); if (options.onError) setDataError(""); return next; }
     const profile = Object.fromEntries(["name", "email", "department", "designation", "joinedDate", "phone", "workLocation", "role"].filter(key => key in changes).map(key => [key, changes[key]]));
     let result = accounts.find(user => user.id === id);
-    if (Object.keys(profile).length) result = await mutate(`/users/accounts/${id}`, "PATCH", profile);
-    if ("permissions" in changes) result = await mutate(`/users/accounts/${id}/permissions`, "PATCH", { permissions: changes.permissions });
-    if ("status" in changes) result = await mutate(`/users/accounts/${id}/status`, "PATCH", { status: changes.status });
+    if (Object.keys(profile).length) result = await mutate(`/users/accounts/${id}`, "PATCH", profile, { reportError: !options.onError });
+    if ("permissions" in changes) result = await mutate(`/users/accounts/${id}/permissions`, "PATCH", { permissions: changes.permissions }, { reportError: !options.onError });
+    if ("status" in changes) result = await mutate(`/users/accounts/${id}/status`, "PATCH", { status: changes.status }, { reportError: !options.onError });
     const saved = normalizeUser(result);
     setAccounts(current => current.map(user => user.id === id ? saved : user));
     syncEmployeeAccount(saved, accounts.find(user => user.id === id)?.role);
@@ -237,9 +237,9 @@ export default function AppRoutes() {
     if (path !== "/employees") return;
     searchAccounts({ page: 1 }).catch(fail);
   }, [account, path, searchAccounts]);
-  async function createAccount(item) { try { const saved = normalizeUser(await mutate("/users/accounts", "POST", item)); setAccounts(current => [saved, ...current]); syncEmployeeAccount(saved); return saved; } catch { return false; } }
+  async function createAccount(item, options = {}) { try { const saved = normalizeUser(await mutate("/users/accounts", "POST", item, { reportError: !options.onError })); setAccounts(current => [saved, ...current]); syncEmployeeAccount(saved); return saved; } catch (error) { options.onError?.(error); return false; } }
   async function createEmployeeAccount(item) { try { const saved = normalizeUser(await mutate("/users/employees", "POST", { ...item, role: "staff", permissions: {} })); setAccounts(current => [saved, ...current]); syncEmployeeAccount(saved); return saved; } catch { return false; } }
-  async function resetAccountPassword(id, details) { try { await mutate(`/users/accounts/${encodeURIComponent(id)}/password`, "PUT", details); return true; } catch { return false; } }
+  async function resetAccountPassword(id, details, options = {}) { try { await mutate(`/users/accounts/${encodeURIComponent(id)}/password`, "PUT", details, { reportError: !options.onError }); return true; } catch (error) { options.onError?.(error); return false; } }
   async function logout() { try { await logoutAdmin(); } catch (error) { fail(error); } finally { setAccount(null); navigate("/login"); } }
   const uiAccount = account;
   const props = { account: uiAccount, profilePhotoUrl, onProfilePhotoChange: next => { setProfilePhotoUrl(previous => { if (previous) URL.revokeObjectURL(previous); return next; }); }, accounts, searchAccounts, timeZone, employees, attendance, attendanceLoading, leaves, events, calendarLoading, calendarRefreshKey, settings, dashboardOverview, loadDashboardMonth: async month => { navigate(`/dashboard?month=${encodeURIComponent(month)}`); try { const result = await adminApi.request(`/dashboard/overview?month=${encodeURIComponent(month)}`); setDashboardOverview(result); setDataError(""); return result; } catch (error) { setDataError(error.message || "Dashboard data could not be loaded."); throw error; } }, notice, setNotice, setEmployees, setAttendance, setLeaves, saveEvent, deleteEvent, setEventStatus, updateEmployee, reviewLeave, reviewLeaveCancellation, updateAccount, createAccount, createEmployeeAccount, resetAccountPassword, onLogout: logout, selectedEmployee, setSelectedEmployee, navigate, unreadNotificationCount, refreshUnreadNotifications, loadWorkReports: query => { const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== "" && value !== undefined)); return adminApi.request(`/work-reports/admin?${params}`, { includeMeta: true }); }, sendWorkSuggestion: (staffUserId, workDate, message) => adminApi.request(`/work-reports/admin/${encodeURIComponent(staffUserId)}/${encodeURIComponent(workDate)}/suggestions`, { method: "POST", body: { message } }), setSettings: async value => { const next = { ...(typeof value === "function" ? value(settings) : value) }; if (next.absenceCutoffTime === "") delete next.absenceCutoffTime; const result = await saveAndConfirmSettings((url, options) => adminApi.request(url, { method: options.method, body: options.body }), next); if (!result.saved) { setDataError(result.error); return false; } const saved = normalizeSettings(result.saved); setSettings(saved); setDataError(""); return saved; }, isSuperAdmin: account?.role === "super_admin" };
