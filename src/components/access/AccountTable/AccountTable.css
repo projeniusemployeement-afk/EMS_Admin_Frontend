@@ -1,6 +1,10 @@
 .admin-account-table { max-width:100%; }
 .admin-account-table .admin-table-actions { gap:5px; }
-.admin-account-table .admin-table { min-width: 940px; }
+.admin-account-table .admin-table { min-width: 1120px; }
+.admin-account-table .admin-table th:last-child,
+.admin-account-table .admin-table td:last-child { min-width: 310px; white-space: nowrap; }
+.admin-account-access-actions { display:flex; align-items:center; flex-wrap:nowrap !important; gap:7px !important; width:max-content; min-width:max-content; }
+.admin-account-access-actions .admin-button { flex:0 0 auto; white-space:nowrap; }
 .admin-account-table .admin-table th, .admin-account-table .admin-table td { vertical-align: middle; }
 .admin-account-table .admin-table th:first-child, .admin-account-table .admin-table td:first-child { min-width:170px;max-width:230px; }
 .admin-account-name-cell .admin-account-name { width:100%; }
@@ -12,7 +16,6 @@
 .admin-app-shell[data-theme="dark"] .admin-account-role--super_admin { color:#dfc9ff;background:#392c4e;border-color:#4a3a62; }
 .admin-app-shell[data-theme="dark"] .admin-account-role--admin { color:#bed4ff;background:#26395c;border-color:#354a70; }
 .admin-app-shell[data-theme="dark"] .admin-account-role--staff { color:#b8e4c7;background:#203d32;border-color:#2b5543; }
-.admin-account-table .admin-table-actions { flex-wrap: wrap; }
 .admin-user-access-page .admin-account-filters { padding: 14px; border-bottom: 1px solid var(--admin-border); background: var(--admin-soft); }
 .admin-user-access-page .admin-account-filters input[type="search"] { flex: 1 1 250px; min-width: min(100%,220px); }
-@media(max-width:720px) { .admin-account-table .admin-table { min-width: 940px; } .admin-account-table .admin-table-actions { min-width: 220px; } }
+@media(max-width:720px) { .admin-account-table .admin-table { min-width: 1120px; } }

@@ -76,7 +76,7 @@ export default function AccountForm({
       designation: (form.designation === "Other" ? form.customDesignation : form.designation).trim(),
       joinedDate: form.joinedDate || "",
       phone: form.phone.trim(),
-      workLocation: form.workLocation || "",
+      ...(!editing || form.workLocation !== (initial.workLocation || "") ? { workLocation: form.workLocation.trim() } : {}),
       ...(!editing ? { role: staffOnly ? "staff" : form.role, status: form.status, permissions: staffOnly ? {} : form.role === "admin" ? form.permissions ?? {} : {} } : (!statusReadOnly ? { status: form.status } : {}))
     };
     setSaving(true);
