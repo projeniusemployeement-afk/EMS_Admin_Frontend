@@ -57,11 +57,15 @@ export default function AppRoutes() {
   const [selectedEmployee, setSelectedEmployee] = useState(null);
   const [toast, setToast] = useState(null);
   const [path, setPath] = useState(() => window.location.pathname === "/" ? "/home" : window.location.pathname);
+  const routePathRef = useRef(path);
+  const routeVersionRef = useRef(0);
+  if (routePathRef.current !== path) { routePathRef.current = path; routeVersionRef.current += 1; }
+  const routeVersion = routeVersionRef.current;
   const [dataError, setDataError] = useState("");
   const [setupRequired, setSetupRequired] = useState(false);
   const [setupStatusLoading, setSetupStatusLoading] = useState(true);
   const [setupStatusError, setSetupStatusError] = useState("");
-  const navigate = useCallback(next => { const target = new URL(next, window.location.href); window.history.pushState({}, "", `${target.pathname}${target.search}${target.hash}`); setToast(null); setPath(target.pathname); window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
+  const navigate = useCallback(next => { const target = new URL(next, window.location.href); window.history.pushState({}, "", `${target.pathname}${target.search}${target.hash}`); if (routePathRef.current !== target.pathname) { routePathRef.current = target.pathname; routeVersionRef.current += 1; } setToast(null); setPath(target.pathname); window.scrollTo({ top: 0, behavior: "smooth" }); }, []);
   const refreshData = useCallback(async user => {
     const routes = routeConfig.filter(route => canAccessPage(user, route.permission.slice(1)));
     const tasks = [];
@@ -131,15 +135,22 @@ export default function AppRoutes() {
   useEffect(() => {
     let active = true;
     getCurrentAdmin().then(user => user && establishSession(user)).catch(error => { if (error.status !== 401) setDataError(error.message); }).finally(() => active && setLoading(false));
-    const expire = () => { setAccount(null); if (window.location.pathname !== "/initial-setup") { setToast(null); setPath("/login"); } setDataError("Your session expired. Sign in again."); };
-    const pop = () => { setToast(null); setPath(window.location.pathname === "/" ? "/home" : window.location.pathname); };
+    const expire = () => { setAccount(null); if (window.location.pathname !== "/initial-setup") { if (routePathRef.current !== "/login") { routePathRef.current = "/login"; routeVersionRef.current += 1; } setToast(null); setPath("/login"); } setDataError("Your session expired. Sign in again."); };
+    const pop = () => { const nextPath = window.location.pathname === "/" ? "/home" : window.location.pathname; if (routePathRef.current !== nextPath) { routePathRef.current = nextPath; routeVersionRef.current += 1; } setToast(null); setPath(nextPath); };
     const click = event => { const link = event.target.closest?.("a[data-admin-link]"); if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === "_blank") return; event.preventDefault(); navigate(link.href); };
     window.addEventListener("admin-session-expired", expire); window.addEventListener("popstate", pop); document.addEventListener("click", click);
     return () => { active = false; window.removeEventListener("admin-session-expired", expire); window.removeEventListener("popstate", pop); document.removeEventListener("click", click); };
   }, [establishSession, navigate]);
   useEffect(() => { writeStoredValue(ADMIN_THEME_KEY, theme); }, [theme]);
   useLayoutEffect(() => { setToast(null); setDataError(""); }, [path]);
-  const notify = useCallback((type, message, pagePath = path) => setToast({ type, message, path: pagePath }), [path]);
+  const notify = useCallback((type, message, pagePath = path) => {
+    if (routeVersionRef.current !== routeVersion || routePathRef.current !== pagePath) return;
+    setToast(current => {
+      if (routeVersionRef.current !== routeVersion || routePathRef.current !== pagePath) return current;
+      if (current?.path === pagePath && current.type === type && current.message === message) return current;
+      return { type, message, path: pagePath };
+    });
+  }, [path, routeVersion]);
   const setNotice = useCallback(message => { if (message) notify("success", message); else setToast(current => current?.path === path ? null : current); }, [notify, path]);
   const canRouteAccess = route => canAccessPage(account, route.permission.slice(1));
   const visibleRoutes = useMemo(() => routeConfig.filter(route => canAccessPage(account, route.permission.slice(1))), [account]);
@@ -244,7 +255,7 @@ export default function AppRoutes() {
   async function resetAccountPassword(id, details, options = {}) { try { await mutate(`/users/accounts/${encodeURIComponent(id)}/password`, "PUT", details, { reportError: !options.onError }); return true; } catch (error) { options.onError?.(error); return false; } }
   async function logout() { try { await logoutAdmin(); } catch (error) { fail(error); } finally { setAccount(null); navigate("/login"); } }
   const uiAccount = account;
-  const props = { account: uiAccount, profilePhotoUrl, onProfilePhotoChange: next => { setProfilePhotoUrl(previous => { if (previous) URL.revokeObjectURL(previous); return next; }); }, accounts, searchAccounts, timeZone, employees, attendance, attendanceLoading, leaves, events, calendarLoading, calendarRefreshKey, settings, dashboardOverview, loadDashboardMonth: async month => { navigate(`/dashboard?month=${encodeURIComponent(month)}`); try { const result = await adminApi.request(`/dashboard/overview?month=${encodeURIComponent(month)}`); setDashboardOverview(result); setDataError(""); return result; } catch (error) { setDataError(error.message || "Dashboard data could not be loaded."); throw error; } }, setNotice, notify, setEmployees, setAttendance, setLeaves, saveEvent, deleteEvent, setEventStatus, updateEmployee, reviewLeave, reviewLeaveCancellation, updateAccount, createAccount, createEmployeeAccount, resetAccountPassword, onLogout: logout, selectedEmployee, setSelectedEmployee, navigate, unreadNotificationCount, refreshUnreadNotifications, loadWorkReports: query => { const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== "" && value !== undefined)); return adminApi.request(`/work-reports/admin?${params}`, { includeMeta: true }); }, sendWorkSuggestion: async (staffUserId, workDate, message) => { try { const result = await adminApi.request(`/work-reports/admin/${encodeURIComponent(staffUserId)}/${encodeURIComponent(workDate)}/suggestions`, { method: "POST", body: { message } }); notify("success", "Suggestion sent."); return result; } catch (error) { notify("error", error.message || "Suggestion could not be sent."); throw error; } }, setSettings: async value => { const next = { ...(typeof value === "function" ? value(settings) : value) }; if (next.absenceCutoffTime === "") delete next.absenceCutoffTime; const result = await saveAndConfirmSettings((url, options) => adminApi.request(url, { method: options.method, body: options.body }), next); if (!result.saved) { setDataError(result.error); notify("error", result.error || "Settings could not be saved."); return false; } const saved = normalizeSettings(result.saved); setSettings(saved); setDataError(""); notify("success", "Settings saved."); return saved; }, isSuperAdmin: account?.role === "super_admin" };
+  const props = { account: uiAccount, profilePhotoUrl, onProfilePhotoChange: next => { setProfilePhotoUrl(previous => { if (previous) URL.revokeObjectURL(previous); return next; }); }, accounts, searchAccounts, timeZone, employees, attendance, attendanceLoading, leaves, events, calendarLoading, calendarRefreshKey, settings, dashboardOverview, loadDashboardMonth: async month => { navigate(`/dashboard?month=${encodeURIComponent(month)}`); try { const result = await adminApi.request(`/dashboard/overview?month=${encodeURIComponent(month)}`); setDashboardOverview(result); setDataError(""); return result; } catch (error) { setDataError(error.message || "Dashboard data could not be loaded."); throw error; } }, setNotice, notify, setEmployees, setAttendance, setLeaves, saveEvent, deleteEvent, setEventStatus, updateEmployee, reviewLeave, reviewLeaveCancellation, updateAccount, createAccount, createEmployeeAccount, resetAccountPassword, onLogout: logout, selectedEmployee, setSelectedEmployee, navigate, unreadNotificationCount, refreshUnreadNotifications, loadWorkReports: query => { const params = new URLSearchParams(Object.entries(query).filter(([, value]) => value !== "" && value !== undefined)); return adminApi.request(`/work-reports/admin?${params}`, { includeMeta: true }); }, sendWorkSuggestion: async (staffUserId, workDate, message) => { try { const result = await adminApi.request(`/work-reports/admin/${encodeURIComponent(staffUserId)}/${encodeURIComponent(workDate)}/suggestions`, { method: "POST", body: { message } }); notify(result?.notified === false ? "warning" : "success", result?.notified === false ? "Suggestion saved, but the staff notification could not be created." : "Suggestion sent and staff member notified."); return result; } catch (error) { notify("error", error.message || "Suggestion could not be sent."); throw error; } }, setSettings: async value => { const next = { ...(typeof value === "function" ? value(settings) : value) }; if (next.absenceCutoffTime === "") delete next.absenceCutoffTime; const result = await saveAndConfirmSettings((url, options) => adminApi.request(url, { method: options.method, body: options.body }), next); if (!result.saved) { setDataError(result.error); notify("error", result.error || "Settings could not be saved."); return false; } const saved = normalizeSettings(result.saved); setSettings(saved); setDataError(""); notify("success", "Settings saved."); return saved; }, isSuperAdmin: account?.role === "super_admin" };
   const toggleTheme = () => setTheme(current => current === "dark" ? "light" : "dark");
   const refreshSetupStatus = useCallback(async () => {
     setSetupStatusLoading(true);

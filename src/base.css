@@ -89,7 +89,7 @@ body {
 .admin-login-shell label { font-size: var(--font-size-label); font-weight: var(--font-weight-label); line-height: var(--line-height-control); }
 .admin-login-shell input { font-size: var(--font-size-input); font-weight: var(--font-weight-body); line-height: var(--line-height-control); }
 .admin-login-shell button { font-size: var(--font-size-button); font-weight: var(--font-weight-button); line-height: var(--line-height-control); }
-.admin-page-toast { font-size: var(--font-size-helper); font-weight: var(--font-weight-body); line-height: var(--line-height-small); letter-spacing: 0; }
+.admin-page-toast { font-size: 15px; font-weight: 500; line-height: 1.5; letter-spacing: 0; }
 .admin-login-shell .admin-login-card h1 { font-size: var(--font-size-page-title); font-weight: var(--font-weight-page-title); line-height: var(--line-height-title); letter-spacing: 0; }
 .admin-login-shell .admin-login-card label { font-size: var(--font-size-label); font-weight: var(--font-weight-label); line-height: var(--line-height-control); }
 .admin-login-shell .admin-login-card input { font-size: var(--font-size-input); font-weight: var(--font-weight-body); line-height: var(--line-height-control); }

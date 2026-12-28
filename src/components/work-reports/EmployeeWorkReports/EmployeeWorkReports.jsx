@@ -44,7 +44,6 @@ export default function EmployeeWorkReports({ loadWorkReports, sendWorkSuggestio
   const [error, setError] = useState("");
   const [drafts, setDrafts] = useState({});
   const [sending, setSending] = useState("");
-  const [suggestionFeedback, setSuggestionFeedback] = useState({});
   const [page, setPage] = useState(1);
   const [selectedDetail, setSelectedDetail] = useState(null);
   const [selectedSuggestionEmployee, setSelectedSuggestionEmployee] = useState(null);
@@ -114,7 +113,6 @@ export default function EmployeeWorkReports({ loadWorkReports, sendWorkSuggestio
     const message = (drafts[employee.staffUserId] || "").trim();
     if (!message || !sendWorkSuggestion || !periodHasToday) return;
     setSending(employee.staffUserId);
-    setSuggestionFeedback(current => ({ ...current, [employee.staffUserId]: null }));
     try {
       const suggestion = await sendWorkSuggestion(employee.staffUserId, today, message);
       setRows(current => {
@@ -123,10 +121,9 @@ export default function EmployeeWorkReports({ loadWorkReports, sendWorkSuggestio
         return [...current, { id: `suggestion-${employee.staffUserId}-${today}`, staffUserId: employee.staffUserId, employeeId: employee.employeeId, employeeName: employee.employeeName, department: employee.department, workDate: today, morningUpdate: "", eveningUpdate: "", suggestions: [suggestion] }];
       });
       setDrafts(current => ({ ...current, [employee.staffUserId]: "" }));
-      setSuggestionFeedback(current => ({ ...current, [employee.staffUserId]: { ok: true, text: suggestion.notified === false ? "Suggestion saved, but the staff notification could not be created." : "Suggestion sent and staff member notified." } }));
       setSelectedSuggestionEmployee(null);
-    } catch (sendError) {
-      setSuggestionFeedback(current => ({ ...current, [employee.staffUserId]: { ok: false, text: sendError.message || "Suggestion could not be sent." } }));
+    } catch {
+      // The page-scoped toast reports the failed send.
     } finally { setSending(""); }
   }
 
@@ -165,7 +162,7 @@ export default function EmployeeWorkReports({ loadWorkReports, sendWorkSuggestio
           const suggestions = employee.reports.flatMap(report => (report.suggestions || []).map(item => ({ ...item, workDate: report.workDate }))).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
           return <tr key={employee.staffUserId}><td data-label="Employee"><span className="admin-table-primary">{employee.employeeName}</span><span className="admin-table-secondary">{employee.employeeId}</span></td><td data-label="Department">{employee.department || "—"}</td><td data-label="Latest report">{employee.latestWorkDate ? formatDate(employee.latestWorkDate) : "No updates"}</td><td data-label="Morning update">{updateCell(employee, "morning")}</td><td data-label="Evening update">{updateCell(employee, "evening")}</td><td data-label="Admin suggestions" className="work-suggestion-cell">
             <div className="work-suggestion-history">{suggestions.slice(0, 2).map(item => <article key={item.id}><p>{item.message}</p><small>{item.adminName} · {formatDate(item.workDate)} · {formatTimestamp(item.createdAt, timeZone)}</small></article>)}</div>
-            {periodHasToday ? <div className="work-suggestion-compose"><span className="work-suggestion-label">Guide next focus</span><button className="admin-button admin-button--secondary" type="button" onClick={() => setSelectedSuggestionEmployee(employee)}>Write suggestion</button>{suggestionFeedback[employee.staffUserId] && <p className={`work-suggestion-feedback${suggestionFeedback[employee.staffUserId].ok ? " is-success" : " is-error"}`} role={suggestionFeedback[employee.staffUserId].ok ? "status" : "alert"}>{suggestionFeedback[employee.staffUserId].text}</p>}</div> : <span className="work-report-missing">Suggestions can only be added for the current work date.</span>}
+            {periodHasToday ? <div className="work-suggestion-compose"><span className="work-suggestion-label">Guide next focus</span><button className="admin-button admin-button--secondary" type="button" onClick={() => setSelectedSuggestionEmployee(employee)}>Write suggestion</button></div> : <span className="work-report-missing">Suggestions can only be added for the current work date.</span>}
           </td></tr>;
         })}</tbody></table></div> : <EmptyState title="No employees match" description="No active employees match this date range, department, and search." />}
         {!loading && employeeRows.length > 0 && <Pagination page={paginated.page} pages={paginated.pageCount} onPageChange={setPage} className="work-report-pagination" />}

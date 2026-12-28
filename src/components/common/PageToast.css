@@ -1,11 +1,44 @@
-.admin-page-toast { position: fixed; z-index: 1400; top: 84px; right: 24px; display: flex; align-items: flex-start; gap: 12px; width: min(360px, calc(100vw - 32px)); padding: 12px 14px; border: 1px solid var(--admin-border, #dce3ed); border-left: 4px solid var(--toast-color); border-radius: 9px; color: var(--admin-text, #17243a); background: var(--admin-surface, #fff); box-shadow: 0 10px 28px rgb(20 35 58 / 16%); font-size: 13px; font-weight: 600; line-height: 1.45; animation: admin-toast-in .18s ease-out both; }
-.admin-page-toast.is-success { --toast-color: #258251; }
-.admin-page-toast.is-error { --toast-color: #b3443e; }
-.admin-page-toast.is-warning { --toast-color: #a87519; }
-.admin-page-toast.is-info { --toast-color: #3268c9; }
-.admin-page-toast > span { flex: 1; }
-.admin-page-toast button { flex: none; border: 0; padding: 0 2px; color: inherit; background: transparent; font-size: 20px; line-height: 1; cursor: pointer; }
-.admin-app-shell[data-theme="dark"] .admin-page-toast { box-shadow: 0 10px 28px rgb(0 0 0 / 35%); }
+.admin-page-toast {
+  --toast-accent: #3268c9;
+  --toast-tint: #edf3ff;
+  --toast-border: #b9cbed;
+  position: fixed;
+  z-index: 1400;
+  top: 96px;
+  right: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(380px, calc(100vw - 32px));
+  min-height: 64px;
+  padding: 16px;
+  border: 1px solid var(--toast-border);
+  border-left: 4px solid var(--toast-accent);
+  border-radius: 12px;
+  color: var(--admin-text, #17243a);
+  background: var(--admin-surface, #fff);
+  box-shadow: 0 10px 28px rgb(20 35 58 / 16%);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+  animation: admin-toast-in .18s ease-out both;
+}
+.admin-page-toast.is-success { --toast-accent: #2b8054; --toast-tint: #e9f5ee; --toast-border: #bddbc8; }
+.admin-page-toast.is-error { --toast-accent: #b34d48; --toast-tint: #fbefee; --toast-border: #e6c2bf; }
+.admin-page-toast.is-warning { --toast-accent: #a56a18; --toast-tint: #fbf3e6; --toast-border: #e5d1ad; }
+.admin-page-toast.is-info { --toast-accent: #3268c9; --toast-tint: #edf3ff; --toast-border: #b9cbed; }
+.admin-page-toast__icon { width: 22px; height: 22px; flex: 0 0 22px; display: grid; place-items: center; border-radius: 50%; color: var(--toast-accent); background: var(--toast-tint); }
+.admin-page-toast__icon svg { display: block; width: 20px; height: 20px; }
+.admin-page-toast__message { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.admin-page-toast button { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; margin: -4px -4px -4px 0; padding: 0; border: 0; border-radius: 7px; color: var(--admin-muted, #526176); background: transparent; cursor: pointer; }
+.admin-page-toast button:hover { color: var(--admin-text, #17243a); background: var(--toast-tint); }
+.admin-page-toast button:focus-visible { outline: 2px solid var(--toast-accent); outline-offset: 1px; }
+.admin-page-toast button svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.admin-app-shell[data-theme="dark"] .admin-page-toast { --toast-border: #465a77; background: #172337; color: #e5edf8; box-shadow: 0 10px 28px rgb(0 0 0 / 35%); }
+.admin-app-shell[data-theme="dark"] .admin-page-toast.is-success { --toast-tint: #203b30; --toast-accent: #8bc8a2; }
+.admin-app-shell[data-theme="dark"] .admin-page-toast.is-error { --toast-tint: #422b2c; --toast-accent: #ed9a92; }
+.admin-app-shell[data-theme="dark"] .admin-page-toast.is-warning { --toast-tint: #40351f; --toast-accent: #e6bf73; }
+.admin-app-shell[data-theme="dark"] .admin-page-toast.is-info { --toast-tint: #233653; --toast-accent: #a3bcff; }
 @keyframes admin-toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 600px) { .admin-page-toast { top: 78px; right: 12px; width: calc(100vw - 24px); } }
+@media (max-width: 600px) { .admin-page-toast { top: 96px; right: 16px; width: calc(100vw - 32px); } }
 @media (prefers-reduced-motion: reduce) { .admin-page-toast { animation: none; } }

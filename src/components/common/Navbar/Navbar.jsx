@@ -50,6 +50,7 @@ export default function Navbar({ account, profilePhotoUrl, onLogout, theme = "li
       <img className="admin-brand-logo" src={projeniusLogo} alt="ProJenius Innovation Technology Private Limited" />
       <span>ProJenius <small>ADMIN PORTAL</small></span>
     </a>
+    <div className="admin-topbar-breadcrumb"><span>Workspace / </span><strong>Admin portal</strong></div>
     <div className="admin-topbar-right">
       <span className="admin-role-switch">{account?.role?.replaceAll("_", " ")} &#183; {account?.name}</span>
       {canViewNotifications && <div className="admin-notification-bell-wrap" ref={notificationRef}>

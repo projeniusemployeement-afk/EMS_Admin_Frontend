@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import Pagination from "../components/common/Pagination/Pagination.jsx";
 import Modal from "../components/common/Modal/Modal.jsx";
@@ -12,7 +12,7 @@ import { ADMIN_PAGES } from "../utils/permissionUtils.js";
 import "./UserAccessManagementPage.css";
 import "../components/access/PagePermissions/PagePermissions.css";
 
-export default function UserAccessManagementPage({ accounts, createAccount, updateAccount, resetAccountPassword, isSuperAdmin, account, searchAccounts }) {
+export default function UserAccessManagementPage({ accounts, createAccount, updateAccount, resetAccountPassword, isSuperAdmin, account, searchAccounts, notify }) {
   const canCreateStaff = isSuperAdmin || account?.permissions?.["user-access"] === true;
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -21,8 +21,6 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   const [confirm, setConfirm] = useState(null);
   const [confirmingStatus, setConfirmingStatus] = useState(false);
   const [resetting, setResetting] = useState(null);
-  const [toast, setToast] = useState(null);
-  const toastTimer = useRef(null);
   const [savingPermissions, setSavingPermissions] = useState(false);
   const [query, setQuery] = useState("");
   const [portalFilter, setPortalFilter] = useState("");
@@ -37,15 +35,6 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   const [accountPages, setAccountPages] = useState(1);
   const [accountTotal, setAccountTotal] = useState(0);
   const [loadingAccounts, setLoadingAccounts] = useState(false);
-
-  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
-
-  function notify(type, message) {
-    setToast(current => current?.type === type && current.message === message ? current : { type, message });
-    window.clearTimeout(toastTimer.current);
-    toastTimer.current = window.setTimeout(() => setToast(null), 3600);
-  }
-
 
   useEffect(() => {
     let active = true;
@@ -95,7 +84,6 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
   return <div className="admin-user-access-page">
     <PageHeader title="User access" description={isSuperAdmin ? "Manage administrator and Staff Portal accounts and Admin page permissions." : "Create Staff Portal employee accounts."} actionLabel={canCreateStaff ? (isSuperAdmin ? "Create Account" : "Create Staff Account") : undefined} onAction={() => setCreating(true)} />
     {!isSuperAdmin && <div className="admin-alert">You can create and edit Staff Portal account details here. Admin accounts, account status, passwords, and Admin page permissions remain reserved for the Super Admin.</div>}
-    {toast && <div className={`admin-access-toast is-${toast.type}`} role={toast.type === "error" ? "alert" : "status"} aria-live={toast.type === "error" ? "assertive" : "polite"}>{toast.message}</div>}
     {(isSuperAdmin || canCreateStaff) && <section className="admin-card">
       <div className="admin-card-header"><div><h2>Portal accounts</h2><p>{accountTotal} accounts · passwords are never shown; the server stores password hashes.</p></div></div>
       <div className="admin-toolbar admin-account-filters"><input className="admin-filter-select" type="search" aria-label="Search accounts" placeholder="Search name, email, or employee ID" value={query} onChange={event => { setQuery(event.target.value); setAccountPage(1); }} /><select className="admin-filter-select" aria-label="Department filter" value={departmentFilter} onChange={event => { setDepartmentFilter(event.target.value); setCustomDepartment(""); setAccountPage(1); }}><option value="">All departments</option>{departments.map(department => <option key={department} value={department}>{department}</option>)}<option value="Other">Other</option></select>{departmentFilter === "Other" && <input className="admin-filter-select admin-access-custom-department" aria-label="Custom department filter" placeholder="Enter department" value={customDepartment} onChange={event => { setCustomDepartment(event.target.value); setAccountPage(1); }} />}<select className="admin-filter-select" aria-label="Portal filter" value={portalFilter} onChange={event => { setPortalFilter(event.target.value); setAccountPage(1); }}><option value="">All portals</option><option value="admin">Admin Portal</option><option value="staff">Staff Portal</option></select><select className="admin-filter-select" aria-label="Status filter" value={statusFilter} onChange={event => { setStatusFilter(event.target.value); setAccountPage(1); }}><option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select><button className="admin-button admin-button--secondary" type="button" onClick={() => { setQuery(""); setDepartmentFilter(""); setCustomDepartment(""); setPortalFilter(""); setStatusFilter(""); setAccountPage(1); }}>Clear filters</button></div>

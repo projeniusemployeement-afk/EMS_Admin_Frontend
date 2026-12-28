@@ -42,7 +42,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     if (!item.read) return;
     setItems(current => current.map(row => row.id === item.id ? { ...row, read: false } : row));
     try { await adminApi.request(`/notifications/${encodeURIComponent(item.id)}/unread`, { method: "PATCH", body: {} }); await refreshUnreadNotifications(); notify?.("success", "Notification marked as unread."); }
-    catch (requestError) { setError(requestError.message || "Notification could not be marked as unread."); notify?.("error", requestError.message || "Notification could not be marked as unread."); refresh(); }
+    catch (requestError) { notify?.("error", requestError.message || "Notification could not be marked as unread."); refresh(); }
   }
   async function markRead(item) {
     if (item.read) return;
@@ -51,9 +51,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
       await adminApi.request(`/notifications/${item.id}/read`, { method: "PATCH", body: {} });
       await refreshUnreadNotifications();
       notify?.("success", "Notification marked as read.");
-      notify?.("success", "Notification marked as read.");
     } catch (requestError) {
-      setError(requestError.message || "Notification could not be marked as read.");
       notify?.("error", requestError.message || "Notification could not be marked as read.");
       refresh();
     }
@@ -65,9 +63,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
       await adminApi.request("/notifications/read-all", { method: "PATCH", body: {} });
       await refreshUnreadNotifications();
       notify?.("success", "All notifications marked as read.");
-      notify?.("success", "All notifications marked as read.");
     } catch (requestError) {
-      setError(requestError.message || "Notifications could not be marked as read.");
       notify?.("error", requestError.message || "Notifications could not be marked as read.");
       refresh();
     }
@@ -82,7 +78,6 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
       notify?.("success", "Notification deleted.");
     } catch (requestError) {
       setItems(previous);
-      setError(requestError.message || "Notification could not be deleted.");
       notify?.("error", requestError.message || "Notification could not be deleted.");
     }
   }
@@ -94,7 +89,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
       setItems([]);
       await refreshUnreadNotifications?.();
       notify?.("success", "All notifications deleted.");
-    } catch (requestError) { setError(requestError.message || "Notifications could not be deleted."); notify?.("error", requestError.message || "Notifications could not be deleted."); }
+    } catch (requestError) { notify?.("error", requestError.message || "Notifications could not be deleted."); }
     finally { setDeletingAll(false); }
   }
   async function deleteSelected() {
@@ -107,7 +102,7 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
       setSelected(new Set());
       await refreshUnreadNotifications?.();
       notify?.("success", `${result?.deleted || 0} selected notification${result?.deleted === 1 ? "" : "s"} deleted.`);
-    } catch (requestError) { setError(requestError.message || "Selected notifications could not be deleted."); notify?.("error", requestError.message || "Selected notifications could not be deleted."); }
+    } catch (requestError) { notify?.("error", requestError.message || "Selected notifications could not be deleted."); }
     finally { setDeletingSelected(false); }
   }
   function openNotification(item) {

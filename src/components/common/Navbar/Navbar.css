@@ -47,4 +47,17 @@
 @media (max-width: 480px) { .admin-brand-logo { width: 40px; height: 40px; } .admin-brand { gap: 6px; font-size: 13px; } .admin-role-switch select { max-width: 112px; } .admin-avatar { flex-basis:32px;width:32px;height:32px; } .admin-signout,.admin-theme-toggle,.admin-notification-bell { width: 32px; height: 32px;flex-basis:32px; } .admin-notification-popover { right:-80px; } }
 @media (max-width: 650px) { .admin-topbar { padding: 0 16px; } .admin-role-switch { font-size: 0; } .admin-role-switch select { max-width: 145px; font-size: 11px; } .admin-topbar-right { gap: 8px; } }
 .admin-app-shell .admin-brand-logo { width: 48px; height: 48px; }
-@media (max-width: 480px) { .admin-app-shell .admin-brand-logo { width: 40px; height: 40px; } }
+.admin-brand small { font-size: 14px; }
+.admin-role-switch { max-width: 150px; overflow: hidden; color: #17243a; font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.admin-app-shell[data-theme="dark"] .admin-role-switch { color: #e4ebf5; }
+.admin-app-shell .admin-avatar { width: 36px; height: 36px; flex-basis: 36px; }
+.admin-app-shell .admin-notification-bell > svg { width: 20px; height: 20px; }
+.admin-app-shell .admin-theme-toggle svg { width: 19px; height: 19px; }
+.admin-topbar-breadcrumb { min-width: 0; flex: 1 1 auto; margin: 0; padding: 0 12px; overflow: hidden; color: #526176; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.admin-topbar-breadcrumb strong { color: #17243a; font-weight: 650; }
+.admin-app-shell[data-theme="dark"] .admin-topbar-breadcrumb { color: #aab8cb; }
+.admin-app-shell[data-theme="dark"] .admin-topbar-breadcrumb strong { color: #e4ebf5; }
+@media (max-width: 850px) { .admin-app-shell .admin-topbar { padding-inline: 24px; } }
+@media (max-width: 650px) { .admin-app-shell .admin-role-switch { display: flex; font-size: 14px; } }
+@media (max-width: 600px) { .admin-app-shell .admin-topbar { padding-inline: 14px; } .admin-topbar-breadcrumb,.admin-role-switch { display: none; } .admin-app-shell .admin-brand { gap: 7px; font-size: 15px; } .admin-app-shell .admin-brand-logo { width: 40px; height: 40px; } .admin-app-shell .admin-avatar,.admin-app-shell .admin-signout,.admin-app-shell .admin-theme-toggle,.admin-app-shell .admin-notification-bell { width: 32px; height: 32px; flex-basis: 32px; } .admin-app-shell .admin-topbar-right { gap: 6px; } }
+@media (max-width: 390px) { .admin-app-shell .admin-topbar-right { gap: 4px; } }
