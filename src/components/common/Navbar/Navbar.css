@@ -46,3 +46,5 @@
 .admin-app-shell[data-theme="dark"] .admin-notification-popover-item:hover,.admin-app-shell[data-theme="dark"] .admin-notification-popover-item.is-unread,.admin-app-shell[data-theme="dark"] .admin-notification-popover-all:hover { background:#1d2d44; }
 @media (max-width: 480px) { .admin-brand-logo { width: 40px; height: 40px; } .admin-brand { gap: 6px; font-size: 13px; } .admin-role-switch select { max-width: 112px; } .admin-avatar { flex-basis:32px;width:32px;height:32px; } .admin-signout,.admin-theme-toggle,.admin-notification-bell { width: 32px; height: 32px;flex-basis:32px; } .admin-notification-popover { right:-80px; } }
 @media (max-width: 650px) { .admin-topbar { padding: 0 16px; } .admin-role-switch { font-size: 0; } .admin-role-switch select { max-width: 145px; font-size: 11px; } .admin-topbar-right { gap: 8px; } }
+.admin-app-shell .admin-brand-logo { width: 48px; height: 48px; }
+@media (max-width: 480px) { .admin-app-shell .admin-brand-logo { width: 40px; height: 40px; } }

@@ -384,3 +384,44 @@
 
 @media (max-width:750px) { .admin-app-shell .admin-main-inner { padding:25px 18px 36px; } }
 
+/* Shared shell geometry and scroll model, matched to Staff Portal. */
+.admin-app-shell { --admin-page: #f4f7fb; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+.admin-shell-body { height: calc(100vh - 80px); height: calc(100dvh - 80px); min-height: 0; overflow: hidden; }
+.admin-app-shell .admin-topbar { height: 80px; min-height: 80px; padding-inline: 32px; }
+.admin-app-shell .admin-sidebar { position: relative; top: auto; width: 250px; flex: 0 0 250px; height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #586982 transparent; scrollbar-width: thin; }
+.admin-app-shell .admin-main { min-width: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #9aa9bd transparent; scrollbar-width: thin; }
+.admin-app-shell .admin-main-inner { width: min(100%, 1440px); min-width: 0; padding: 32px 32px 44px; margin: 0 auto; }
+.admin-app-shell .admin-card { border-radius: 15px; }
+.admin-app-shell .admin-card-body { padding: 22px; }
+.admin-app-shell .admin-card-header { padding: 17px 22px; }
+.admin-app-shell .admin-sidebar { background: #111e35; border-color: #293956; }
+.admin-app-shell .admin-sidebar-caption,.admin-app-shell .admin-nav-group-title { color: #71809a; }
+.admin-app-shell .admin-nav-group { margin-bottom: 20px; }
+.admin-app-shell .admin-nav-link { min-height: 46px; padding-inline: 12px; gap: 12px; border-radius: 8px; color: #b4bfd2; }
+.admin-app-shell .admin-nav-link:hover { color: #fff; background: #1a2b49; }
+.admin-app-shell .admin-nav-link--active { color: #fff; background: #273a60; box-shadow: inset 3px 0 #829fff; }
+.admin-app-shell .admin-nav-icon { width: 20px; height: 20px; flex-basis: 20px; }
+.admin-app-shell .admin-nav-icon svg { width: 20px; height: 20px; }
+.admin-app-shell .admin-sidebar-bottom { border-color: #293956; }
+.admin-app-shell .admin-sidebar-user b { color: #e2eafa; }
+.admin-app-shell .admin-sidebar-user small { color: #aab9ce; }
+.admin-app-shell .admin-sidebar::-webkit-scrollbar,.admin-app-shell .admin-main::-webkit-scrollbar { width: 8px; }
+.admin-app-shell .admin-sidebar::-webkit-scrollbar-thumb { border: 2px solid #111e35; border-radius: 8px; background: #586982; }
+.admin-app-shell .admin-main::-webkit-scrollbar-thumb { border: 2px solid var(--admin-page); border-radius: 8px; background: #9aa9bd; }
+.admin-app-shell[data-theme="dark"] { --admin-page: #0e1726; }
+.admin-app-shell[data-theme="dark"] .admin-sidebar { background: #111e35; border-color: #293956; }
+@media (max-width: 850px) {
+  .admin-app-shell .admin-topbar { padding-inline: 24px; }
+  .admin-app-shell .admin-sidebar { width: 66px; flex-basis: 66px; padding: 17px 8px; }
+  .admin-app-shell .admin-main-inner { padding: 28px 24px 40px; }
+}
+@media (max-width: 600px) {
+  .admin-app-shell .admin-topbar { padding-inline: 14px; }
+  .admin-app-shell .admin-sidebar { width: 58px; flex-basis: 58px; padding: 12px 5px; }
+  .admin-app-shell .admin-main-inner { padding: 22px 16px 32px; }
+}
+@media (max-width: 390px) {
+  .admin-app-shell .admin-sidebar { width: 52px; flex-basis: 52px; padding-inline: 4px; }
+  .admin-app-shell .admin-main-inner { padding-inline: 12px; }
+}
+
