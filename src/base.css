@@ -20,3 +20,88 @@ body {
 #root {
   min-height: 100vh;
 }
+
+/* Admin Portal's independent copy of the cross-portal typography contract. */
+.admin-app-shell,
+.admin-login-shell {
+  --font-family-primary: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-size-page-title: 30px;
+  --font-size-page-heading: 24px;
+  --font-size-section-heading: 20px;
+  --font-size-card-heading: 18px;
+  --font-size-body: 15px;
+  --font-size-table: 14px;
+  --font-size-label: 14px;
+  --font-size-input: 15px;
+  --font-size-button: 14px;
+  --font-size-navigation: 14px;
+  --font-size-tabs: 14px;
+  --font-size-helper: 13px;
+  --font-size-badge: 12px;
+  --font-size-metadata: 12px;
+  --font-weight-page-title: 700;
+  --font-weight-heading: 600;
+  --font-weight-body: 400;
+  --font-weight-label: 500;
+  --font-weight-button: 600;
+  --font-weight-navigation: 500;
+  --line-height-title: 1.25;
+  --line-height-heading: 1.35;
+  --line-height-body: 1.5;
+  --line-height-control: 1.4;
+  --line-height-small: 1.4;
+  font-family: var(--font-family-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-body);
+}
+
+.admin-app-shell .admin-main-inner h1,
+.admin-app-shell .admin-page-header h1,
+.admin-login-shell :is(h1,h2) {
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-page-title);
+  line-height: var(--line-height-title);
+  letter-spacing: 0;
+}
+.admin-app-shell .admin-main-inner h2 { font-size: var(--font-size-section-heading); font-weight: var(--font-weight-heading); line-height: var(--line-height-heading); letter-spacing: 0; }
+.admin-app-shell :is(.admin-card-header,.admin-card-body,.admin-modal-header,.admin-page-header) h2,
+.admin-app-shell :is(.admin-card-header,.admin-card-body,.admin-modal-header) h3 { font-size: var(--font-size-card-heading); font-weight: var(--font-weight-heading); line-height: var(--line-height-heading); }
+.admin-app-shell .admin-main-inner h3 { font-size: var(--font-size-card-heading); font-weight: var(--font-weight-heading); line-height: var(--line-height-heading); }
+.admin-app-shell .admin-main-inner :is(p,li,dd,blockquote) { font-size: var(--font-size-body); font-weight: var(--font-weight-body); line-height: var(--line-height-body); }
+.admin-app-shell .admin-main-inner :is(th,td) { font-size: var(--font-size-table); line-height: var(--line-height-body); }
+.admin-app-shell .admin-main-inner th { font-weight: var(--font-weight-heading); }
+.admin-app-shell .admin-main-inner label,
+.admin-app-shell .admin-main-inner .admin-field { font-size: var(--font-size-label); font-weight: var(--font-weight-label); line-height: var(--line-height-control); }
+.admin-app-shell .admin-main-inner :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),select,textarea) { font-size: var(--font-size-input); font-weight: var(--font-weight-body); line-height: var(--line-height-control); }
+.admin-app-shell .admin-main-inner button { font-size: var(--font-size-button); font-weight: var(--font-weight-button); line-height: var(--line-height-control); }
+.admin-app-shell .admin-sidebar .admin-nav-link,
+.admin-app-shell .admin-topbar .admin-role-switch { font-size: var(--font-size-navigation); font-weight: var(--font-weight-navigation); line-height: var(--line-height-control); }
+.admin-app-shell .admin-main-inner [role="tab"],
+.admin-app-shell .admin-main-inner [role="tablist"] button { font-size: var(--font-size-tabs); font-weight: var(--font-weight-navigation); line-height: var(--line-height-control); }
+.admin-app-shell .admin-main-inner small,
+.admin-app-shell .admin-main-inner .admin-form-hint,
+.admin-app-shell .admin-main-inner .admin-table-secondary { font-size: var(--font-size-helper); line-height: var(--line-height-small); }
+.admin-app-shell .admin-main-inner time,
+.admin-app-shell .admin-main-inner [class*="timestamp"] { font-size: var(--font-size-metadata); font-weight: var(--font-weight-body); line-height: var(--line-height-small); }
+.admin-app-shell .admin-main-inner [class*="badge"],
+.admin-app-shell .admin-main-inner [class*="status"] { font-size: var(--font-size-badge); font-weight: var(--font-weight-heading); line-height: var(--line-height-small); }
+.admin-login-shell label { font-size: var(--font-size-label); font-weight: var(--font-weight-label); line-height: var(--line-height-control); }
+.admin-login-shell input { font-size: var(--font-size-input); font-weight: var(--font-weight-body); line-height: var(--line-height-control); }
+.admin-login-shell button { font-size: var(--font-size-button); font-weight: var(--font-weight-button); line-height: var(--line-height-control); }
+.admin-page-toast { font-size: var(--font-size-helper); font-weight: var(--font-weight-body); line-height: var(--line-height-small); letter-spacing: 0; }
+.admin-login-shell .admin-login-card h1 { font-size: var(--font-size-page-title); font-weight: var(--font-weight-page-title); line-height: var(--line-height-title); letter-spacing: 0; }
+.admin-login-shell .admin-login-card label { font-size: var(--font-size-label); font-weight: var(--font-weight-label); line-height: var(--line-height-control); }
+.admin-login-shell .admin-login-card input { font-size: var(--font-size-input); font-weight: var(--font-weight-body); line-height: var(--line-height-control); }
+.admin-login-shell .admin-login-card button { font-size: var(--font-size-button); font-weight: var(--font-weight-button); line-height: var(--line-height-control); }
+.admin-app-shell .admin-footer { font-size: var(--font-size-metadata); font-weight: var(--font-weight-body); line-height: var(--line-height-small); }
+.admin-app-shell .admin-notification-popover-heading b { font-size: var(--font-size-card-heading); font-weight: var(--font-weight-heading); line-height: var(--line-height-heading); }
+.admin-app-shell .admin-notification-popover-heading span,
+.admin-app-shell .admin-notification-popover-copy b { font-size: var(--font-size-helper); line-height: var(--line-height-small); }
+.admin-app-shell .admin-notification-popover-copy small { font-size: var(--font-size-helper); line-height: var(--line-height-small); }
+.admin-app-shell .admin-notification-popover-copy time { font-size: var(--font-size-metadata); font-weight: var(--font-weight-body); line-height: var(--line-height-small); }
+@media (max-width: 850px) { .admin-app-shell .admin-sidebar .admin-nav-link { font-size: 0; } }
+.admin-app-shell .admin-main-inner :is(h1,h2,h3,p,li,dd,blockquote,th,td,label,input,select,textarea,button,small,time,[role="tab"],[class*="badge"],[class*="status"]) { letter-spacing: 0; }
+.admin-app-shell .admin-main-inner small,.admin-app-shell .admin-main-inner time { font-weight: 400; }
+.admin-app-shell .admin-page-header h2 { font-size: 24px; font-weight: 600; line-height: 1.35; }
+.admin-login-shell .admin-login-card :is(h1,p,label,input,button,small) { letter-spacing: 0; }
