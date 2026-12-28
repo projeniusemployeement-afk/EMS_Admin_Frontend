@@ -10,6 +10,7 @@ export default function AdminSettingsPage({
   settings,
   setSettings,
   setNotice,
+  notify,
   account,
   calendarRefreshKey = 0
 }) {
@@ -21,20 +22,21 @@ export default function AdminSettingsPage({
     if (!value) return;
     try {
       const savedSettings = await setSettings(current => ({ ...current, absenceCutoffTime: value }));
-      setNotice(savedSettings ? "Shared staff check-in deadline saved." : "The check-in deadline could not be saved. Choose a valid time and retry.");
-    } catch (error) { setNotice(error.message || "The check-in deadline could not be saved. Try again."); }
+      if (savedSettings) setNotice("Shared staff check-in deadline saved.");
+      else notify?.("error", "The check-in deadline could not be saved. Choose a valid time and retry.");
+    } catch (error) { notify?.("error", error.message || "The check-in deadline could not be saved. Try again."); }
   }
   async function saveWorkReportSettings() {
     setReportError("");
     const validationError = validateWorkReportSettings(reportDraft);
-    if (validationError) { setReportError(validationError); return; }
+    if (validationError) { setReportError(validationError); notify?.("warning", validationError); return; }
     setReportSaving(true);
     try {
       const savedSettings = await setSettings(current => ({ ...current, ...reportDraft }));
       if (!savedSettings) { setReportError("Daily Work Report timings could not be saved. Check the time ranges and try again."); return; }
       setReportDraft({ morningUpdateEnabled: savedSettings.morningUpdateEnabled, morningUpdateStartTime: savedSettings.morningUpdateStartTime, morningUpdateEndTime: savedSettings.morningUpdateEndTime, eveningUpdateEnabled: savedSettings.eveningUpdateEnabled, eveningUpdateStartTime: savedSettings.eveningUpdateStartTime, eveningUpdateEndTime: savedSettings.eveningUpdateEndTime });
       setNotice("Daily Work Report timings saved.");
-    } catch (error) { setReportError(error.message || "Daily Work Report timings could not be saved. Try again."); }
+    } catch (error) { setReportError(error.message || "Daily Work Report timings could not be saved. Try again."); notify?.("error", error.message || "Daily Work Report timings could not be saved. Try again."); }
     finally { setReportSaving(false); }
   }
   function changeReportSetting(key, value) { setReportDraft(current => ({ ...current, [key]: value })); }

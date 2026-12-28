@@ -12,7 +12,8 @@ export default function AdminProfilePage({
   profilePhotoUrl,
   onProfilePhotoChange,
   updateAccount,
-  setNotice
+  setNotice,
+  notify
 }) {
   const [form, setForm] = useState({
     name: account.name,
@@ -95,17 +96,17 @@ export default function AdminProfilePage({
       await adminApi.request("/users/me/photo", { method: "PUT", body });
       const blob = await adminApi.request("/users/me/photo", { responseType: "blob" });
       const next = URL.createObjectURL(blob); onProfilePhotoChange?.(next); setPreviewUrl(null); setPendingPhoto(null); if (fileRef.current) fileRef.current.value = ""; showNotice("Profile photo saved.");
-    } catch (error) { showPhotoError(error.message || "Profile photo could not be saved."); }
+    } catch (error) { const message = error.message || "Profile photo could not be saved."; showPhotoError(message); notify?.("error", message); }
     finally { setPhotoBusy(false); }
   }
   async function removePhoto() {
     setRemoveConfirmOpen(false);
     setPhotoBusy(true);
     try { await adminApi.request("/users/me/photo", { method: "DELETE" }); onProfilePhotoChange?.(null); setPreviewUrl(null); setPendingPhoto(null); if (fileRef.current) fileRef.current.value = ""; showNotice("Profile photo removed."); }
-    catch (error) { showPhotoError(error.message || "Profile photo could not be removed."); }
+    catch (error) { const message = error.message || "Profile photo could not be removed."; showPhotoError(message); notify?.("error", message); }
     finally { setPhotoBusy(false); }
   }
-  async function downloadCard() { try { await downloadEmployeeCard({ employee: { name: account.name, id: account.employeeId || account.loginId, department: account.department, designation: account.designation || (account.role === "super_admin" ? "Super Admin" : "Admin"), joinedDate: account.joinedDate }, photoUrl: profilePhotoUrl, requireJoiningDate: false }); } catch (error) { showNotice(error.message || "The ID card could not be generated."); } }
+  async function downloadCard() { try { await downloadEmployeeCard({ employee: { name: account.name, id: account.employeeId || account.loginId, department: account.department, designation: account.designation || (account.role === "super_admin" ? "Super Admin" : "Admin"), joinedDate: account.joinedDate }, photoUrl: profilePhotoUrl, requireJoiningDate: false }); notify?.("success", "ID card downloaded."); } catch (error) { const message = error.message || "The ID card could not be generated."; showNotice(message); notify?.("error", message); } }
   async function changePassword(event) {
     event.preventDefault();
     clearMessageTimer("password-message"); setPasswordMessage("");
@@ -115,8 +116,8 @@ export default function AdminProfilePage({
     if (Object.keys(errors).length) return;
     try {
       await adminApi.request("/users/me/password", { method: "PUT", body: { currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword } });
-      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" }); setPasswordErrors({}); setPasswordTouched({}); setPasswordVisibility({ currentPassword: false, newPassword: false, confirmPassword: false }); showPasswordMessage("Password changed successfully.", "success");
-    } catch (error) { showPasswordMessage(error.message || "Password could not be changed."); }
+      setPasswordForm({ currentPassword: "", newPassword: "", confirmPassword: "" }); setPasswordErrors({}); setPasswordTouched({}); setPasswordVisibility({ currentPassword: false, newPassword: false, confirmPassword: false }); showPasswordMessage("Password changed successfully.", "success"); notify?.("success", "Password changed successfully.");
+    } catch (error) { const message = error.message || "Password could not be changed."; showPasswordMessage(message); notify?.("error", message); }
   }
   const set = key => event => {
     setSaved(false); clearMessageTimer("saved"); setProfileError("");

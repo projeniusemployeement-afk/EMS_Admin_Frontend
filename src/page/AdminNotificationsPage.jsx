@@ -11,11 +11,10 @@ const notificationIcons = {
 };
 const destinations = new Set(["/leave", "/calendar", "/attendance", "/employees"]);
 
-export default function AdminNotificationsPage({ navigate, refreshUnreadNotifications }) {
+export default function AdminNotificationsPage({ navigate, refreshUnreadNotifications, notify }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [deletingAll, setDeletingAll] = useState(false);
   const [selected, setSelected] = useState(() => new Set());
   const [deletingSelected, setDeletingSelected] = useState(false);
@@ -42,8 +41,8 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
   async function markUnread(item) {
     if (!item.read) return;
     setItems(current => current.map(row => row.id === item.id ? { ...row, read: false } : row));
-    try { await adminApi.request(`/notifications/${encodeURIComponent(item.id)}/unread`, { method: "PATCH", body: {} }); await refreshUnreadNotifications(); }
-    catch (requestError) { setError(requestError.message || "Notification could not be marked as unread."); refresh(); }
+    try { await adminApi.request(`/notifications/${encodeURIComponent(item.id)}/unread`, { method: "PATCH", body: {} }); await refreshUnreadNotifications(); notify?.("success", "Notification marked as unread."); }
+    catch (requestError) { setError(requestError.message || "Notification could not be marked as unread."); notify?.("error", requestError.message || "Notification could not be marked as unread."); refresh(); }
   }
   async function markRead(item) {
     if (item.read) return;
@@ -51,8 +50,11 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     try {
       await adminApi.request(`/notifications/${item.id}/read`, { method: "PATCH", body: {} });
       await refreshUnreadNotifications();
+      notify?.("success", "Notification marked as read.");
+      notify?.("success", "Notification marked as read.");
     } catch (requestError) {
       setError(requestError.message || "Notification could not be marked as read.");
+      notify?.("error", requestError.message || "Notification could not be marked as read.");
       refresh();
     }
   }
@@ -62,8 +64,11 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     try {
       await adminApi.request("/notifications/read-all", { method: "PATCH", body: {} });
       await refreshUnreadNotifications();
+      notify?.("success", "All notifications marked as read.");
+      notify?.("success", "All notifications marked as read.");
     } catch (requestError) {
       setError(requestError.message || "Notifications could not be marked as read.");
+      notify?.("error", requestError.message || "Notifications could not be marked as read.");
       refresh();
     }
   }
@@ -74,33 +79,35 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
     try {
       await adminApi.request(`/notifications/${encodeURIComponent(item.id)}`, { method: "DELETE" });
       await refreshUnreadNotifications();
+      notify?.("success", "Notification deleted.");
     } catch (requestError) {
       setItems(previous);
       setError(requestError.message || "Notification could not be deleted.");
+      notify?.("error", requestError.message || "Notification could not be deleted.");
     }
   }
   async function deleteAll() {
     if (!items.length || !window.confirm(`Delete all ${items.length} notifications for your account? This cannot be undone.`)) return;
-    setDeletingAll(true); setError(""); setNotice("");
+    setDeletingAll(true); setError("");
     try {
       await adminApi.request("/notifications", { method: "DELETE" });
       setItems([]);
       await refreshUnreadNotifications?.();
-      setNotice("All notifications for this account were deleted.");
-    } catch (requestError) { setError(requestError.message || "Notifications could not be deleted."); }
+      notify?.("success", "All notifications deleted.");
+    } catch (requestError) { setError(requestError.message || "Notifications could not be deleted."); notify?.("error", requestError.message || "Notifications could not be deleted."); }
     finally { setDeletingAll(false); }
   }
   async function deleteSelected() {
     const ids = items.filter(item => selected.has(item.id)).map(item => item.id);
     if (!ids.length || deletingSelected || !window.confirm(`Delete ${ids.length} selected notification${ids.length === 1 ? "" : "s"}? This cannot be undone.`)) return;
-    setDeletingSelected(true); setError(""); setNotice("");
+    setDeletingSelected(true); setError("");
     try {
       const result = await adminApi.request("/notifications/selected/delete", { method: "POST", body: { ids } });
       setItems(current => current.filter(item => !ids.includes(item.id)));
       setSelected(new Set());
       await refreshUnreadNotifications?.();
-      setNotice(`${result?.deleted || 0} selected notification${result?.deleted === 1 ? "" : "s"} deleted.`);
-    } catch (requestError) { setError(requestError.message || "Selected notifications could not be deleted."); }
+      notify?.("success", `${result?.deleted || 0} selected notification${result?.deleted === 1 ? "" : "s"} deleted.`);
+    } catch (requestError) { setError(requestError.message || "Selected notifications could not be deleted."); notify?.("error", requestError.message || "Selected notifications could not be deleted."); }
     finally { setDeletingSelected(false); }
   }
   function openNotification(item) {
@@ -120,7 +127,6 @@ export default function AdminNotificationsPage({ navigate, refreshUnreadNotifica
         <button type="button" className="admin-notifications-action is-destructive" onClick={deleteAll} disabled={!items.length || deletingAll}>{deletingAll ? "Deleting…" : "Delete All"}</button>
       </div>
     </header>
-    {notice && <p className="admin-notifications-success" role="status">{notice}</p>}
     {error && <p className="admin-notifications-error" role="alert">{error}</p>}
     {loading ? <p className="admin-notifications-empty" role="status">Loading notifications...</p> : items.length ? <div className="admin-notification-list">{items.map(item => <article key={item.id} className={`admin-notification-row ${item.read ? "is-read" : "is-unread"} ${selected.has(item.id) ? "is-selected" : ""}`}>
       <label className="admin-notification-select"><input type="checkbox" checked={selected.has(item.id)} onChange={() => setSelected(current => { const next = new Set(current); next.has(item.id) ? next.delete(item.id) : next.add(item.id); return next; })} aria-label={`Select ${item.title}`} /></label>

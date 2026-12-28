@@ -14,7 +14,7 @@ import "./AttendanceSummaryPage.css";
 const showValue = value => value == null ? "Unavailable" : value;
 const asDayValue = value => value == null ? "Unavailable" : `${value} day(s)`;
 
-export default function AttendanceSummaryPage({ employees = [] }) {
+export default function AttendanceSummaryPage({ employees = [], notify }) {
   const [month, setMonth] = useState(toMonthKey());
   const [employeeSearch, setEmployeeSearch] = useState("");
   const [department, setDepartment] = useState("");
@@ -110,11 +110,12 @@ export default function AttendanceSummaryPage({ employees = [] }) {
     const rows = summaryExportRows(filteredTotals);
     const blob = createCsvBlob({ headers: MONTHLY_ATTENDANCE_COLUMNS, rows, metadata: [["From", appliedTotalsRange.from], ["To", appliedTotalsRange.to], ["Employee search", employeeSearch || "All employees"], ["Department filter", department || "All departments"], ["Generated", new Date().toLocaleString()]] });
     downloadBlob(blob, `attendance-totals-${appliedTotalsRange.from}-to-${appliedTotalsRange.to}.csv`);
+    notify?.("success", "Attendance totals exported.");
   }
   async function exportPdf() {
     setExportError("");
-    try { await downloadReportPdf({ title: "Employee Attendance Totals", subtitle: `${appliedTotalsRange.from} to ${appliedTotalsRange.to} | Employee search: ${employeeSearch || "All employees"} | Department: ${department || "All departments"}`, columns: MONTHLY_ATTENDANCE_COLUMNS, rows: summaryExportRows(filteredTotals), summary: [["Date range", `${appliedTotalsRange.from} to ${appliedTotalsRange.to}`], ["Permission workflow", "Unavailable"], ["Late deduction policy", "0.5 day per pair of delayed check-ins in each calendar month"]] }, `attendance-totals-${appliedTotalsRange.from}-to-${appliedTotalsRange.to}.pdf`); }
-    catch (reason) { setExportError(reason.message || "The PDF report could not be created."); }
+    try { await downloadReportPdf({ title: "Employee Attendance Totals", subtitle: `${appliedTotalsRange.from} to ${appliedTotalsRange.to} | Employee search: ${employeeSearch || "All employees"} | Department: ${department || "All departments"}`, columns: MONTHLY_ATTENDANCE_COLUMNS, rows: summaryExportRows(filteredTotals), summary: [["Date range", `${appliedTotalsRange.from} to ${appliedTotalsRange.to}`], ["Permission workflow", "Unavailable"], ["Late deduction policy", "0.5 day per pair of delayed check-ins in each calendar month"]] }, `attendance-totals-${appliedTotalsRange.from}-to-${appliedTotalsRange.to}.pdf`); notify?.("success", "Attendance totals PDF downloaded."); }
+    catch (reason) { setExportError(reason.message || "The PDF report could not be created."); notify?.("error", reason.message || "The PDF report could not be created."); }
   }
 
   return <>

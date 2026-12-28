@@ -6,7 +6,7 @@ import "../components/support/SupportRequests.css";
 const categories = ["Attendance", "Leave Management", "Profile", "Login & Account Access", "Calendar", "Notifications", "Technical Issue", "Other"];
 const statuses = ["Open", "In Progress", "Resolved"];
 const formatDate = value => value ? new Date(value).toLocaleString() : "—";
-export default function SupportRequestsPage({ account }) {
+export default function SupportRequestsPage({ account, notify }) {
   const [filters, setFilters] = useState({ q: "", status: "", category: "", from: "", to: "" });
   const [data, setData] = useState({ data: [], summary: { total: 0, open: 0, inProgress: 0, resolved: 0 } });
   const [ticket, setTicket] = useState(null), [reply, setReply] = useState(""), [status, setStatus] = useState(""), [loading, setLoading] = useState(false), [saving, setSaving] = useState(false), [error, setError] = useState(""), [attachment, setAttachment] = useState("");
@@ -14,7 +14,7 @@ export default function SupportRequestsPage({ account }) {
   useEffect(() => { load(); }, [load]);
   useEffect(() => { let active = true, url; if (ticket?.attachmentUrl) adminApi.request(ticket.attachmentUrl, { responseType: "blob" }).then(blob => { url = URL.createObjectURL(blob); if (active) setAttachment(url); else URL.revokeObjectURL(url); }).catch(() => active && setAttachment("")); else setAttachment(""); return () => { active = false; if (url) URL.revokeObjectURL(url); }; }, [ticket]);
   async function open(item) { try { const full = await adminApi.request(`/support/admin/${encodeURIComponent(item.id)}`); setTicket(full); setStatus(full.status); setReply(""); } catch (e) { setError(e.message || "Ticket details could not be loaded."); } }
-  async function update(e) { e.preventDefault(); if (saving || (!reply.trim() && status === ticket.status)) return; setSaving(true); setError(""); try { const result = await adminApi.request(`/support/admin/${encodeURIComponent(ticket.id)}`, { method: "PATCH", body: { ...(status !== ticket.status ? { status } : {}), ...(reply.trim() ? { reply: reply.trim() } : {}) } }); setTicket(result); setReply(""); await load(); } catch (e) { setError(e.message || "Ticket could not be updated."); } finally { setSaving(false); } }
+  async function update(e) { e.preventDefault(); if (saving || (!reply.trim() && status === ticket.status)) return; const sentReply = Boolean(reply.trim()); setSaving(true); setError(""); try { const result = await adminApi.request(`/support/admin/${encodeURIComponent(ticket.id)}`, { method: "PATCH", body: { ...(status !== ticket.status ? { status } : {}), ...(reply.trim() ? { reply: reply.trim() } : {}) } }); setTicket(result); setReply(""); notify?.("success", sentReply ? "Support response sent." : "Support request updated."); await load(); } catch (e) { setError(e.message || "Ticket could not be updated."); notify?.("error", e.message || "Ticket could not be updated."); } finally { setSaving(false); } }
   const summary = data.summary || {};
   return <section className="admin-support-page"><header className="admin-support-heading"><div><span>WORKSPACE SUPPORT</span><h1>Support Requests</h1><p>Review, respond to and resolve employee support requests.</p></div></header>
     {error && <div className="admin-support-error" role="alert">{error}</div>}

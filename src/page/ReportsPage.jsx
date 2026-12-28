@@ -30,7 +30,7 @@ function attendanceLocation(record) {
   return locationLabel(record.location);
 }
 
-export default function ReportsPage({ attendance, employees }) {
+export default function ReportsPage({ attendance, employees, notify }) {
   const today = toDateKey();
   const [from, setFrom] = useState(`${today.slice(0, 7)}-01`);
   const [to, setTo] = useState(today);
@@ -86,7 +86,7 @@ export default function ReportsPage({ attendance, employees }) {
   function exportCsv() {
     const rows = reportRecords.map(item => [item.date, item.employeeId, item.employee?.name ?? "", item.employee?.department ?? "", item.checkIn || "", item.checkOut || "", item.status || attendanceStatus(item.checkIn), attendanceLocation(item)]);
     const blob = createCsvBlob({ headers: ["Date", "Employee ID", "Employee", "Department", "Check-in", "Check-out", "Status", "Location"], rows, metadata: [["Period", `${from} to ${to}`], ["Department filter", department || "All departments"], ["Employee search", employeeSearch || "All employees"], ["Company working days", workingDaysLabel]] });
-    downloadBlob(blob, `attendance-report-${from}-to-${to}.csv`);
+    downloadBlob(blob, `attendance-report-${from}-to-${to}.csv`); notify?.("success", "Attendance report exported.");
   }
 
   async function exportPdf() {
@@ -101,7 +101,8 @@ export default function ReportsPage({ attendance, employees }) {
       { title: `Department comparison (${comparisonMetric.toLowerCase()})`, maxValue: comparisonMetric === "Average Working Hours" ? Math.max(1, ...departmentData.map(item => item.averageWorkingHours || 0)) : 100, groups: departmentData.map(item => ({ label: item.department, values: [{ label: comparisonMetric, value: item[{ "Present Percentage": "presentPercentage", "Delayed Percentage": "delayedPercentage", "Absent Percentage": "absentPercentage", "Average Working Hours": "averageWorkingHours" }[comparisonMetric]], color: "#315fc9" }] })), series: [{ label: comparisonMetric, color: "#315fc9" }] }
     ];
     const summaryMetrics = [["Attendance records", summary.total], ["Attended", summary.attended], ["Delayed", summary.delayed], ["On-time rate", summary.onTimeRate == null ? "N/A" : `${summary.onTimeRate}%`], ["Absent", summary.absent], ["Approved leave", summary.approvedLeave], ["Permission days", summary.permissionDays], ["Half-days", summary.halfDays], ["Incomplete checkouts", summary.incompleteCheckouts], ["Working days", workingDaysLabel]];
-    await downloadReportPdf({ title: "Attendance Report", subtitle: `Period ${from} to ${to} | Department: ${department || "All departments"} | Employee search: ${employeeSearch || "All employees"}`, columns, rows, summary: summaryMetrics, charts }, `attendance-report-${from}-to-${to}.pdf`);
+    try { await downloadReportPdf({ title: "Attendance Report", subtitle: `Period ${from} to ${to} | Department: ${department || "All departments"} | Employee search: ${employeeSearch || "All employees"}`, columns, rows, summary: summaryMetrics, charts }, `attendance-report-${from}-to-${to}.pdf`); notify?.("success", "Attendance report PDF downloaded."); }
+    catch (error) { notify?.("error", error.message || "Attendance report PDF could not be downloaded."); }
   }
   return <ReportsLayout>
     <PageHeader title="Attendance analytics" description="Explore recorded attendance patterns by date, department, and employee." actions={<div className="admin-reports-page-export-actions"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/><path d="M3 7h4M3 11h3M3 15h4"/></svg>Export CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/></svg>Download PDF</button></div>} />

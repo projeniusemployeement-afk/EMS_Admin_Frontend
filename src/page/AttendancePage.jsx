@@ -50,7 +50,7 @@ const auditChangeSummary = (item, fields) => fields.filter(field => !(field === 
   if (["checkInAt", "checkOutAt"].includes(field)) return "Timestamp: Updated";
   return `${auditFieldLabel(field)}: Updated`;
 });
-export default function AttendancePage({ employees = [] }) {
+export default function AttendancePage({ employees = [], notify }) {
   const query = new URLSearchParams(window.location.search);
   const [range, setRange] = useState(() => {
     const now = new Date();
@@ -117,8 +117,8 @@ export default function AttendancePage({ employees = [] }) {
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(attendancePage, pageCount);
   const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
-  
-  
+
+
   useEffect(() => { setAttendancePage(1); }, [range.from, range.to, department, status, search, checkoutFilter, onTimeFilter]);
   useEffect(() => { if (safePage !== attendancePage) setAttendancePage(safePage); }, [safePage, attendancePage]);
   const loadAudit = async (page = auditPage, filters = auditFilters) => {
@@ -156,13 +156,15 @@ export default function AttendancePage({ employees = [] }) {
   function exportCsv() {
     if (!exportRows.length) { setRangeError("There are no attendance records matching the selected filters to export."); return; }
     downloadBlob(createCsvBlob({ headers: exportHeaders, rows: exportRows, metadata: attendanceExportMetadata() }), `Attendance_Report_${toDateKey()}.csv`);
+    notify?.("success", "Attendance report exported.");
   }
   async function exportPdf() {
     if (!exportRows.length) { setRangeError("There are no attendance records matching the selected filters to export."); return; }
     setRangeError("");
     try {
       await downloadReportPdf({ title: "Attendance Report", subtitle: `Date range ${formatDateDMY(range.from)} to ${formatDateDMY(range.to)} | Department: ${department} | Status: ${status} | Search: ${search || "All employees"}`, columns: exportHeaders.map((header, index) => ({ header, weight: [1.05, 1.45, 1.4, 1, 1, 1, 1.05, 1, 1.2, 1.6, 1][index] })), rows: exportRows, summary: [["Matching records", filtered.length], ["Date range", `${formatDateDMY(range.from)} to ${formatDateDMY(range.to)}`], ["Department", department], ["Status", status], ["Generated", formatDateTimeDMY(new Date())]] }, `Attendance_Report_${toDateKey()}.pdf`);
-    } catch (error) { setRangeError(error.message || "The attendance PDF could not be generated."); }
+      notify?.("success", "Attendance report PDF downloaded.");
+    } catch (error) { setRangeError(error.message || "The attendance PDF could not be generated."); notify?.("error", error.message || "The attendance PDF could not be generated."); }
   }
   async function exportAuditPdf() {
     setAuditError("");
@@ -187,7 +189,8 @@ export default function AttendancePage({ employees = [] }) {
       const rows = entries.flatMap(item => fields(item).map(field => [item.employeeId, item.employeeName || "Name unavailable", formatDateDMY(item.workDate || item.previousValues?.date), item.adminEmployeeId || item.adminId, item.adminName || "Name unavailable", item.adminRole || "Role unavailable", `${item.action === "manual_created" ? "Admin manually marked attendance" : "Attendance correction"}: ${auditFieldLabel(field)} changed`, auditFieldLabel(field), formatValue(item.previousValues?.[field], field), formatValue(item.updatedValues?.[field], field), item.modifiedAt ? formatDateDMY(item.modifiedAt) : "Not recorded", item.modifiedAt ? new Date(item.modifiedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }) : "Not recorded", item.reason || "No reason recorded"]));
       const subtitle = `Employee search: ${auditFilters.employeeSearch || "All"}; Admin search: ${auditFilters.adminSearch || "All"}; Attendance date: ${auditFilters.from ? formatDateDMY(auditFilters.from) : "Any"} to ${auditFilters.to ? formatDateDMY(auditFilters.to) : "Any"}. History available since ${first.historySince ? formatDateDMY(first.historySince) : "no recorded history"}.`;
       await downloadReportPdf({ title: "Attendance Audit History", subtitle, columns: ["Employee ID", "Employee Name", "Attendance Date", "Admin ID", "Admin Name", "Admin Role", "Action Performed", "Field Changed", "Previous Value", "New Value", "Modified Date", "Modified Time", "Reason"].map((header, index) => ({ header, weight: [0.9, 1.2, 0.9, 0.9, 1.1, 0.8, 1, 0.9, 1.2, 1.2, 0.9, 0.9, 1.2][index] })), rows, summary: [["Matching audit entries", entries.length], ["History available since", first.historySince ? formatDateTimeDMY(first.historySince) : "No recorded history"], ["Generated", formatDateTimeDMY(new Date())]] }, `Attendance_Audit_History_${toDateKey()}.pdf`);
-    } catch (error) { setAuditError(error.message || "The attendance audit PDF could not be generated."); }
+      notify?.("success", "Attendance audit PDF downloaded.");
+    } catch (error) { setAuditError(error.message || "The attendance audit PDF could not be generated."); notify?.("error", error.message || "The attendance audit PDF could not be generated."); }
   }
   const summary = summarizeAttendance(filtered);
   const auditFirstRecord = auditTotal ? (auditPage - 1) * 10 + 1 : 0;
@@ -201,19 +204,21 @@ export default function AttendancePage({ employees = [] }) {
       const next = normalizeRangeAttendance(saved);
       setRangeAttendance(current => current.map(item => item.id === next.id ? next : item));
       setEditingRecord(null);
+      notify?.("success", "Attendance record updated.");
       return true;
-    } catch (error) { setRangeError(error.message || "Attendance correction failed."); throw error; }
+    } catch (error) { setRangeError(error.message || "Attendance correction failed."); notify?.("error", error.message || "Attendance correction failed."); throw error; }
   }
   async function decideCorrectionRequest(item, status) {
     const reason = requestDecision[item.id] || "";
-    if (status === "Rejected" && !reason.trim()) return setRangeError("A rejection reason is required.");
+    if (status === "Rejected" && !reason.trim()) { setRangeError("A rejection reason is required."); notify?.("warning", "A rejection reason is required."); return; }
     try {
       await adminApi.reviewAttendanceCorrectionRequest(item.id, { status, reason });
       setCorrectionRequests(current => current.filter(request => request.id !== item.id));
       const refreshed = await adminApi.getAll(`/attendance/organization?from=${range.from}&to=${range.to}`);
       setRangeAttendance(refreshed.map(normalizeRangeAttendance));
       setRangeError("");
-    } catch (error) { setRangeError(error.message || "Correction request could not be reviewed."); }
+      notify?.("success", `Attendance correction ${status.toLowerCase()}.`);
+    } catch (error) { setRangeError(error.message || "Correction request could not be reviewed."); notify?.("error", error.message || "Correction request could not be reviewed."); }
   }
   return <>
   <PageHeader title="Attendance" description="Review daily check-in, checkout and arrival classifications." actions={<div className="admin-attendance-export-actions"><button className="admin-button admin-button--secondary" type="button" onClick={exportCsv} disabled={rangeLoading || !rangeLoaded || !filtered.length}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/><path d="M3 7h4M3 11h3M3 15h4"/></svg>Export CSV</button><button className="admin-button admin-button--primary" type="button" onClick={exportPdf} disabled={rangeLoading || !rangeLoaded || !filtered.length}><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/><path d="M3 7v14"/></svg>Download PDF</button></div>} />

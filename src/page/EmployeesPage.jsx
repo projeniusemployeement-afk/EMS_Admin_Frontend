@@ -22,7 +22,8 @@ export default function EmployeesPage({
   createEmployeeAccount,
   accounts = [],
   account,
-  isSuperAdmin = false
+  isSuperAdmin = false,
+  notify
 }) {
   const canCreateEmployee = isSuperAdmin || account?.permissions?.["user-access"] === true;
   const [search, setSearch] = useState("");
@@ -78,6 +79,7 @@ export default function EmployeesPage({
       metadata: [["Department filter", department], ["Status filter", status], ["Search", search || "None"], ["Employees", filtered.length]]
     });
     downloadBlob(blob, "employee-directory.csv");
+    notify?.("success", "Employee directory exported.");
   }
   async function exportPdf() {
     const columns = [
@@ -85,13 +87,14 @@ export default function EmployeesPage({
       { header: "Designation", weight: 1.15 }, { header: "Joining date", weight: 0.85 }, { header: "Status", weight: 0.8 },
       { header: "Email", weight: 1.55, fontSize: 7 }, { header: "Phone", weight: 0.9 }, { header: "Login ID", weight: 1.0 }
     ];
-    await downloadReportPdf({
+    try { await downloadReportPdf({
       title: "Employee Directory",
       subtitle: `${filtered.length} employees | Department: ${department} | Status: ${status}${search ? ` | Search: ${search}` : ""}`,
       orientation: "landscape",
       columns,
       rows: employeeExportRows()
-    }, "employee-directory.pdf");
+    }, "employee-directory.pdf"); notify?.("success", "Employee directory PDF downloaded."); }
+    catch (error) { notify?.("error", error.message || "Employee directory PDF could not be downloaded."); }
   }
   return <>
 <PageHeader title="Employees" description="View and manage employee accounts created through User access." actionLabel={canCreateEmployee ? "Create Employee" : undefined} onAction={() => { setCreateFeedback(""); setCreating(true); }} />
