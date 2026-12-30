@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
-import Pagination from "../components/common/Pagination/Pagination.jsx";
 import { attendanceStatus, filterAttendanceRecords, summarizeAttendance, validateAttendanceRecords } from "../utils/attendanceUtils.js";
 import { formatDateDMY, toDateKey, toMonthKey } from "../utils/dateUtils.js";
 import { formatTime12Hour } from "../utils/timeFormat.js";
@@ -18,6 +17,25 @@ import DateDmyInput from "../components/attendance/DateDmyInput/DateDmyInput.jsx
 import { adminApi } from "../services/api.js";
 import "../components/attendance/AttendanceSummary/AttendanceSummary.css";
 import "./AttendancePage.css";
+
+function AttendancePagination({ page, pages, onPageChange, disabled = false, label = "Pagination" }) {
+  const safePages = Math.max(1, Number(pages) || 1);
+  const safePage = Math.min(safePages, Math.max(1, Number(page) || 1));
+  const numbers = safePages <= 6 ? Array.from({ length: safePages }, (_, index) => index + 1)
+    : safePage <= 4 ? [1, 2, 3, 4, "ellipsis-end", safePages]
+      : safePage >= safePages - 3 ? [1, "ellipsis-start", safePages - 3, safePages - 2, safePages - 1, safePages]
+        : [1, "ellipsis-start", safePage - 1, safePage, safePage + 1, "ellipsis-end", safePages];
+  return <nav className="admin-attendance-pagination" aria-label={label}>
+    <span>Page {safePage} of {safePages}</span>
+    <div className="admin-attendance-page-controls">
+      <button className="admin-button admin-button--secondary" type="button" disabled={disabled || safePage <= 1} onClick={() => onPageChange(Math.max(1, safePage - 1))}>Previous</button>
+      {numbers.map((number, index) => typeof number === "string"
+        ? <span className="admin-pagination-ellipsis" key={number}>{"…"}</span>
+        : <button key={`${number}-${index}`} className={`admin-button ${number === safePage ? "admin-button--primary" : "admin-button--secondary"}`} aria-current={number === safePage ? "page" : undefined} type="button" disabled={disabled} onClick={() => onPageChange(number)}>{number}</button>)}
+      <button className="admin-button admin-button--secondary" type="button" disabled={disabled || safePage >= safePages} onClick={() => onPageChange(Math.min(safePages, safePage + 1))}>Next</button>
+    </div>
+  </nav>;
+}
 const normalizeRangeAttendance = item => {
   const coordinates = typeof item.location === "string" ? item.location : "";
   const location = item.location && typeof item.location === "object" ? item.location : {};
@@ -304,7 +322,7 @@ export default function AttendancePage({ employees = [], notify }) {
                         })}</tbody>
         </table>
       </div> : <EmptyState title="No attendance records" description="There are no records for the selected filters." />}
-        <Pagination page={safePage} pages={pageCount} onPageChange={setAttendancePage} />
+        <AttendancePagination page={safePage} pages={pageCount} onPageChange={setAttendancePage} label="Attendance records pagination" />
       </>}</div>
   </div>
   <section className="admin-card admin-attendance-audit-panel">
@@ -319,7 +337,7 @@ export default function AttendancePage({ employees = [], notify }) {
       </div>
       {auditHistorySince && <p className="admin-attendance-history-note">Recorded audit history available since {formatDateDMY(auditHistorySince)}.</p>}{auditError && <p className="admin-form-error" role="alert">{auditError}</p>}
       {auditLoading ? <p role="status">Loading audit history…</p> : auditItems.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Employee</th><th>Attendance Date</th><th>Modified By</th><th>Action</th><th>Changes</th><th>Modified On</th><th>Reason</th></tr></thead><tbody>{auditItems.map(item => { const fields = item.changedFields?.length ? item.changedFields : Object.keys(item.previousValues || {}).filter(field => JSON.stringify(item.previousValues?.[field]) !== JSON.stringify(item.updatedValues?.[field])); return <tr key={item._id}><td><span className="admin-table-primary">{item.employeeName || "Name unavailable"}</span><span className="admin-table-secondary">{item.employeeId || "ID unavailable"}</span></td><td>{formatDateDMY(item.workDate || item.previousValues?.date)}</td><td><span className="admin-table-primary">{item.adminName || "Name unavailable"}</span><span className="admin-table-secondary">{item.adminEmployeeId || item.adminId || "ID unavailable"}</span></td><td>{item.action === "manual_created" ? "Admin manually marked attendance" : "Attendance correction"}</td><td><ul className="admin-attendance-audit-summary">{auditChangeSummary(item, fields).map((line, index) => <li key={`${item._id}-${index}`}>{line}</li>)}</ul><button type="button" className="admin-button admin-button--text" onClick={() => setAuditDetail(item)}>View Details</button></td><td>{item.modifiedAt ? <>{formatDateDMY(item.modifiedAt)}<span className="admin-table-secondary">{new Date(item.modifiedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true })}</span></> : "Not recorded"}</td><td>{item.reason || "Not recorded"}</td></tr>; })}</tbody></table></div> : <p>No recorded attendance changes match these filters.</p>}
-      <Pagination page={auditPage} pages={auditPages} onPageChange={setAuditPage} disabled={auditLoading} />
+      <AttendancePagination page={auditPage} pages={auditPages} onPageChange={setAuditPage} disabled={auditLoading} label="Attendance audit history pagination" />
     </div>}
   </section>
   {photoRecord && <AttendancePhotoPreview record={photoRecord} onClose={() => setPhotoRecord(null)} />}

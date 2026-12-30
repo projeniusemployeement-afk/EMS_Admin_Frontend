@@ -45,9 +45,11 @@
 .work-suggestion-feedback { margin:0;font-size:10px; }
 .work-suggestion-feedback.is-success { color:#287348; }
 .work-suggestion-feedback.is-error { color:#a33e35; }
-.work-report-pagination { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;color:#718198;font-size:10px; }
-.work-report-pagination>div { display:flex;gap:7px; }
-.work-report-pagination .admin-button { padding:6px 10px;font-size:10px; }
+.work-report-pagination { display:flex;justify-content:flex-end;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 18px;border-top:1px solid var(--admin-border,#dce3ed);color:var(--admin-muted,#526176);font-size:11px;line-height:1.2; }
+.work-report-pagination > div { display:flex;align-items:center;gap:7px;flex-wrap:wrap; }
+.work-report-pagination .admin-button { min-width:30px;min-height:28px;padding:5px 9px;font-size:11px;line-height:1.2; }
+.work-report-pagination .admin-button:disabled { opacity:.48;cursor:not-allowed; }
+.work-report-pagination .admin-pagination-ellipsis { padding:0 2px; }
 .work-report-modal-backdrop { position:fixed;z-index:1200;inset:0;display:grid;place-items:center;padding:20px;background:rgba(12,20,33,.58); }
 .work-report-details-modal { width:min(760px,100%);max-height:min(82vh,800px);overflow:auto;border:1px solid #dfe6ef;border-radius:12px;background:#fff;box-shadow:0 22px 70px rgba(0,0,0,.24); }
 .work-report-details-modal>header { position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:16px 18px;border-bottom:1px solid #e6ebf2;background:#fff; }
@@ -88,7 +90,8 @@
   .work-reports-table td { display:grid;grid-template-columns:minmax(78px,.45fr) minmax(0,1fr);gap:8px;padding:8px;border-bottom:1px solid #edf0f4;font-size:10px; }
   .work-reports-table td::before { content:attr(data-label);color:#718198;font-size:9px;font-weight:700;text-transform:uppercase; }
   .work-reports-table td:first-child,.work-reports-table td:last-child { grid-column:1/-1; }
-  .work-report-pagination { align-items:flex-start;flex-direction:column; }
+  .work-report-pagination { justify-content:center; }
+  .work-report-pagination > div { justify-content:center; }
 }
 @media(max-width:480px) { .work-reports-filters { grid-template-columns:1fr; }.work-report-summary { grid-template-columns:1fr 1fr; }.work-reports-table tr { grid-template-columns:1fr; }.work-reports-table td:first-child,.work-reports-table td:last-child { grid-column:auto; }.work-report-details-modal>header { padding:13px; }.work-report-modal-backdrop { padding:10px; } }
 

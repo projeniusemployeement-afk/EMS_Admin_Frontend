@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import "../components/common/Pagination/Pagination.css";
 import Layout from "../components/common/Layout/Layout.jsx";
 import { routeConfig, AccessDenied } from "./routeConfig.js";
 import { canAccessPage } from "../utils/permissionUtils.js";

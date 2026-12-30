@@ -11,8 +11,13 @@ import { downloadReportPdf } from "../utils/reportExportBrowser.js";
 import { createCsvBlob } from "../utils/csvExport.js";
 import { downloadBlob } from "../utils/pdfExport.js";
 import { adminApi } from "../services/api.js";
-import Pagination from "../components/common/Pagination/Pagination.jsx";
 import "./ReportsPage.css";
+
+function MissingCheckoutPagination({ page, pages, onPageChange }) {
+  const count = Math.max(1, Number(pages) || 1), current = Math.min(count, Math.max(1, Number(page) || 1));
+  const nums = count <= 6 ? Array.from({ length: count }, (_, i) => i + 1) : current <= 4 ? [1, 2, 3, 4, "end", count] : current >= count - 3 ? [1, "start", count - 3, count - 2, count - 1, count] : [1, "start", current - 1, current, current + 1, "end", count];
+  return <nav className="admin-missing-checkout-pagination" aria-label="Missing check-outs pagination"><span>Page {current} of {count}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={current <= 1} onClick={() => onPageChange(current - 1)}>Previous</button>{nums.map((n, i) => typeof n === "string" ? <span className="admin-pagination-ellipsis" key={n}>{String.fromCharCode(0x2026)}</span> : <button key={`${n}-${i}`} className={`admin-button ${n === current ? "admin-button--primary" : "admin-button--secondary"}`} type="button" aria-current={n === current ? "page" : undefined} onClick={() => onPageChange(n)}>{n}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={current >= count} onClick={() => onPageChange(current + 1)}>Next</button></div></nav>;
+}
 
 const MISSING_CHECKOUT_PAGE_SIZE = 10;
 
@@ -142,7 +147,7 @@ export default function ReportsPage({ attendance, employees, notify }) {
     <section className="admin-report-section-title"><div><h2>Missing check-outs</h2><p>Employees with a recorded check-in and no check-out for the selected filters.</p></div></section>
     <div className="admin-card admin-report-detail"><div className="admin-card-body">
       {visibleMissingCheckoutRows.length ? <><div className="admin-report-table-wrap"><table className="admin-report-table"><thead><tr><th>Date</th><th>Employee</th><th>Employee ID</th><th>Department</th><th>Check-in</th><th>Status</th></tr></thead><tbody>{visibleMissingCheckoutRows.map((item, index) => <tr key={item.id || `${item.date}-${item.employeeId}-${index}`}><td>{formatDate(item.date)}</td><td>{item.employee?.name || "Employee profile unavailable"}</td><td>{item.employeeId}</td><td>{item.employee?.department || "Unassigned"}</td><td>{formatTime12Hour(item.checkIn) || "?"}</td><td>{item.status || attendanceStatus(item.checkIn)}</td></tr>)}</tbody></table></div>
-      <Pagination page={missingCheckoutPage} pages={missingCheckoutPageCount} onPageChange={setMissingCheckoutPage} /></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
+      <MissingCheckoutPagination page={missingCheckoutPage} pages={missingCheckoutPageCount} onPageChange={setMissingCheckoutPage} /></> : <p className="admin-report-empty">No missing check-outs match these filters.</p>}
     </div></div>
 
   </ReportsLayout>;

@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import PageHeader from "../../common/PageHeader/PageHeader.jsx";
-import Pagination from "../../common/Pagination/Pagination.jsx";
 import EmptyState from "../../common/EmptyState/EmptyState.jsx";
 import { formatDate } from "../../../utils/dateUtils.js";
 import { downloadReportPdf } from "../../../utils/reportExportBrowser.js";
@@ -8,6 +7,12 @@ import { createCsvBlob } from "../../../utils/csvExport.js";
 import { downloadBlob } from "../../../utils/pdfExport.js";
 import { groupWorkReports, paginateWorkReportEmployees, summarizeWorkReportEmployees } from "../../../utils/workReportsUtils.js";
 import "./EmployeeWorkReports.css";
+
+function WorkReportPagination({ page, pages, onPageChange }) {
+  const count = Math.max(1, Number(pages) || 1), current = Math.min(count, Math.max(1, Number(page) || 1));
+  const nums = count <= 6 ? Array.from({ length: count }, (_, i) => i + 1) : current <= 4 ? [1, 2, 3, 4, "end", count] : current >= count - 3 ? [1, "start", count - 3, count - 2, count - 1, count] : [1, "start", current - 1, current, current + 1, "end", count];
+  return <nav className="work-report-pagination" aria-label="Employee work reports pagination"><span>Page {current} of {count}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={current <= 1} onClick={() => onPageChange(current - 1)}>Previous</button>{nums.map((n, i) => typeof n === "string" ? <span className="admin-pagination-ellipsis" key={n}>{"…"}</span> : <button key={`${n}-${i}`} className={`admin-button ${n === current ? "admin-button--primary" : "admin-button--secondary"}`} type="button" aria-current={n === current ? "page" : undefined} onClick={() => onPageChange(n)}>{n}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={current >= count} onClick={() => onPageChange(current + 1)}>Next</button></div></nav>;
+}
 
 function indiaToday() {
   const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).map(part => [part.type, part.value]));
@@ -165,7 +170,7 @@ export default function EmployeeWorkReports({ loadWorkReports, sendWorkSuggestio
             {periodHasToday ? <div className="work-suggestion-compose"><span className="work-suggestion-label">Guide next focus</span><button className="admin-button admin-button--secondary" type="button" onClick={() => setSelectedSuggestionEmployee(employee)}>Write suggestion</button></div> : <span className="work-report-missing">Suggestions can only be added for the current work date.</span>}
           </td></tr>;
         })}</tbody></table></div> : <EmptyState title="No employees match" description="No active employees match this date range, department, and search." />}
-        {!loading && employeeRows.length > 0 && <Pagination page={paginated.page} pages={paginated.pageCount} onPageChange={setPage} className="work-report-pagination" />}
+        {!loading && employeeRows.length > 0 && <WorkReportPagination page={paginated.page} pages={paginated.pageCount} onPageChange={setPage} />}
       </div>
     </section>
     {selectedDetail && <div className="work-report-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setSelectedDetail(null); }}><section className="work-report-details-modal" role="dialog" aria-modal="true" aria-labelledby="work-report-details-title"><header><div><h2 id="work-report-details-title">{selectedDetail.type === "morning" ? "Morning updates" : "Evening updates"}</h2><p>{selectedDetail.employee.employeeName} · {selectedDetail.employee.employeeId}</p></div><button className="admin-button admin-button--secondary" type="button" onClick={() => setSelectedDetail(null)} aria-label="Close update details">Close</button></header><div className="work-report-detail-list">{selectedDetail.employee[`${selectedDetail.type}Reports`].map(report => <article key={report.id}><div className="work-report-detail-meta"><b>{formatDate(report.workDate)}</b><StatusBadge status={report[`${selectedDetail.type}SubmissionStatus`] || "Submitted"} /><span>{formatTimestamp(report[`${selectedDetail.type}SubmittedAt`], timeZone)}</span></div><p>{report[`${selectedDetail.type}Update`]}</p></article>)}</div></section></div>}

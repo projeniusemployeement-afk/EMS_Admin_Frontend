@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
-import Pagination from "../components/common/Pagination/Pagination.jsx";
 import Modal from "../components/common/Modal/Modal.jsx";
 import ConfirmDialog from "../components/common/ConfirmDialog/ConfirmDialog.jsx";
 import AccountForm from "../components/access/AccountForm/AccountForm.jsx";
@@ -11,6 +10,12 @@ import PagePermissions from "../components/access/PagePermissions/PagePermission
 import { ADMIN_PAGES } from "../utils/permissionUtils.js";
 import "./UserAccessManagementPage.css";
 import "../components/access/PagePermissions/PagePermissions.css";
+
+function AccountPagination({ page, pages, onPageChange }) {
+  const count = Math.max(1, Number(pages) || 1), current = Math.min(count, Math.max(1, Number(page) || 1));
+  const nums = count <= 6 ? Array.from({ length: count }, (_, i) => i + 1) : current <= 4 ? [1, 2, 3, 4, "end", count] : current >= count - 3 ? [1, "start", count - 3, count - 2, count - 1, count] : [1, "start", current - 1, current, current + 1, "end", count];
+  return <nav className="admin-account-pagination" aria-label="User access accounts pagination"><span>Page {current} of {count}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={current <= 1} onClick={() => onPageChange(current - 1)}>Previous</button>{nums.map((n, i) => typeof n === "string" ? <span className="admin-pagination-ellipsis" key={n}>{"…"}</span> : <button key={`${n}-${i}`} className={`admin-button ${n === current ? "admin-button--primary" : "admin-button--secondary"}`} type="button" aria-current={n === current ? "page" : undefined} onClick={() => onPageChange(n)}>{n}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={current >= count} onClick={() => onPageChange(current + 1)}>Next</button></div></nav>;
+}
 
 export default function UserAccessManagementPage({ accounts, createAccount, updateAccount, resetAccountPassword, isSuperAdmin, account, searchAccounts, notify }) {
   const canCreateStaff = isSuperAdmin || account?.permissions?.["user-access"] === true;
@@ -90,7 +95,7 @@ export default function UserAccessManagementPage({ accounts, createAccount, upda
       {loadingAccounts && <p role="status">Loading accounts…</p>}
       {accountError && <div className="admin-alert" role="alert">{accountError} <button className="admin-button admin-button--secondary" type="button" onClick={() => setReloadKey(value => value + 1)}>Retry</button></div>}
       {!loadingAccounts && !accountError && !accounts.length ? <EmptyState title={query || portalFilter || statusFilter || departmentFilter ? "No accounts match these filters" : "No accounts available"} description={query || portalFilter || statusFilter || departmentFilter ? "Adjust the search or filters to view matching accounts." : "Accounts will appear here when they are available."} /> : !loadingAccounts && !accountError && accounts.length > 0 ? <AccountTable accounts={accounts} onView={setViewing} onSelect={startPermissions} onEdit={setEditing} onToggle={item => setConfirm(item)} onResetPassword={setResetting} isSuperAdmin={isSuperAdmin} canManageStaff={!isSuperAdmin && canCreateStaff} /> : null}
-      {!loadingAccounts && accounts.length > 0 && <Pagination page={accountPage} pages={accountPages} onPageChange={setAccountPage} />}
+      {!loadingAccounts && accounts.length > 0 && <AccountPagination page={accountPage} pages={accountPages} onPageChange={setAccountPage} />}
     </section>}
 
     {viewing && <Modal title={`Account details · ${viewing.name}`} onClose={() => setViewing(null)} wide><div className="admin-account-view"><section><h3>Account Information</h3><dl>{[["Account type", viewing.role === "staff" ? "Staff" : viewing.role === "super_admin" ? "Super Admin" : "Admin"], ["Full name", viewing.name], ["Employee/Admin ID", viewing.employeeId || viewing.loginId], ["Account status", viewing.status]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "Not provided"}</dd></div>)}</dl></section><section><h3>Contact Information</h3><dl>{[["Work email", viewing.email], ["Phone", viewing.phone]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "Not provided"}</dd></div>)}</dl></section><section><h3>Employment Information</h3><dl>{[["Department", viewing.department], ["Designation", viewing.designation], ["Work location", viewing.workLocation], ["Joining date", viewing.joinedDate]].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || "Not provided"}</dd></div>)}</dl></section><section><h3>Portal and Access Information</h3><dl><div><dt>Portal</dt><dd>{viewing.portal === "staff-portal" ? "Staff Portal" : "Admin Portal"}</dd></div>{viewing.role === "admin" && <div className="admin-account-permissions"><dt>Page permissions</dt><dd>{ADMIN_PAGES.filter(page => viewing.permissions?.[page.id]).map(page => page.label).join(", ") || "None"}</dd></div>}</dl></section><section><h3>Login Information</h3><dl><div><dt>Last login</dt><dd>{viewing.lastLoginAt ? new Date(viewing.lastLoginAt).toLocaleString() : "Never logged in"}</dd></div></dl></section></div><div className="admin-form-actions"><button type="button" className="admin-button admin-button--secondary" onClick={() => setViewing(null)}>Close</button></div></Modal>}

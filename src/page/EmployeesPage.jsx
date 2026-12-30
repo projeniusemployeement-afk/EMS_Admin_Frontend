@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import Pagination from "../components/common/Pagination/Pagination.jsx";
 import PageHeader from "../components/common/PageHeader/PageHeader.jsx";
 import SearchBar from "../components/common/SearchBar/SearchBar.jsx";
 import Modal from "../components/common/Modal/Modal.jsx";
@@ -13,6 +12,12 @@ import { downloadBlob } from "../utils/pdfExport.js";
 import AccountForm from "../components/access/AccountForm/AccountForm.jsx";
 import "../components/employees/EmployeeDetails/EmployeeDetails.css";
 import "./EmployeesPage.css";
+
+function EmployeesPagination({ page, pages, onPageChange }) {
+  const safePages = Math.max(1, Number(pages) || 1), safePage = Math.min(safePages, Math.max(1, Number(page) || 1));
+  const numbers = safePages <= 6 ? Array.from({ length: safePages }, (_, i) => i + 1) : safePage <= 4 ? [1, 2, 3, 4, "ellipsis-end", safePages] : safePage >= safePages - 3 ? [1, "ellipsis-start", safePages - 3, safePages - 2, safePages - 1, safePages] : [1, "ellipsis-start", safePage - 1, safePage, safePage + 1, "ellipsis-end", safePages];
+  return <nav className="admin-employee-pagination" aria-label="Employee list pagination"><span>Page {safePage} of {safePages}</span><div><button className="admin-button admin-button--secondary" type="button" disabled={safePage <= 1} onClick={() => onPageChange(safePage - 1)}>Previous</button>{numbers.map((n, i) => typeof n === "string" ? <span className="admin-pagination-ellipsis" key={n}>{"…"}</span> : <button key={`${n}-${i}`} className={`admin-button ${n === safePage ? "admin-button--primary" : "admin-button--secondary"}`} type="button" aria-current={n === safePage ? "page" : undefined} onClick={() => onPageChange(n)}>{n}</button>)}<button className="admin-button admin-button--secondary" type="button" disabled={safePage >= safePages} onClick={() => onPageChange(safePage + 1)}>Next</button></div></nav>;
+}
 export default function EmployeesPage({
   employees,
   updateEmployee,
@@ -138,7 +143,7 @@ export default function EmployeesPage({
       <EmployeeTable employees={pageItems} onView={item => {
           setSelectedEmployee(item);
           setModal("details"); }} />
-      <Pagination page={page} pages={pageCount} onPageChange={setPage} className="admin-employee-pagination" />
+      <EmployeesPagination page={page} pages={pageCount} onPageChange={setPage} />
     </div>
 </div>{modal === "details" && selectedEmployee && <Modal title="Employee details" onClose={() => setModal("")}>
     <EmployeeDetails employee={selectedEmployee} photoUrl={photoUrl} photoLoading={photoLoading} onDownloadIdCard={downloadEmployeeIdCard} />

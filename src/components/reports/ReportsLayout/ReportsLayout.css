@@ -14,9 +14,6 @@
 .admin-report-table { width:100%;border-collapse:collapse;min-width:680px; }
 .admin-report-table th,.admin-report-table td { padding:11px 13px;border-bottom:1px solid #edf0f4;text-align:left;font-size:11px;color:#526178; }
 .admin-report-table th { color:#78869a;background:#f8faff;font-size:10px;font-weight:600; }
-.admin-report-pagination { display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;color:#8996a8;font-size:10px; }
-.admin-report-pagination>div { display:flex;gap:7px; }
-.admin-report-pagination .admin-button { padding:6px 10px;font-size:10px; }
 .admin-report-empty { padding:24px;text-align:center;color:#8996a8;font-size:12px; }
 .admin-report-leave-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px; }
 .admin-report-leave-grid>div { display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border:1px solid #e8edf3;border-radius:8px;background:#fff;color:#748298;font-size:10px; }
